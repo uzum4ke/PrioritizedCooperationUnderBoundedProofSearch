@@ -1,0 +1,29 @@
+{
+  "fixture_blocks": 2,
+  "linked_formulas": 18,
+  "independent_diagonal_identities": 5,
+  "combs": 768,
+  "division_instances": 774,
+  "shortlex_pairs": 10000,
+  "compiler_comparisons": 11,
+  "universal_reflexivity_bytes": 37699,
+  "certificate_sha256": "4e53190edcc8d809b89415959b0a825b9afeb8bacb386a9aa7118ecb60477b36",
+  "budget_one_outcomes": [
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ]
+}

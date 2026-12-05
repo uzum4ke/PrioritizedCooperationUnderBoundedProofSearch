@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M1 scaffold).
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 and M1 done).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -30,8 +30,8 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 
 | ID | Milestone | Size | Status | Date | Link / notes |
 |---|---|---|---|---|---|
-| M0 | Library audit, toolchain decision, inputs | S | In progress | 2026-12-05 | Toolchain settled: Lean and Mathlib `v4.36.0` with Foundation `175a8c13` build together. Still open: the audit of (a) to (f), the source archive, re-sizing. |
-| M1 | Repository scaffold and proof hygiene | S | In progress | 2026-12-05 | All deliverables in place and every CI step passes locally except `axiom-audit`, which has not been run locally. Mark Done after the first green GitHub Actions run (the repo has no remote yet). |
+| M0 | Library audit, toolchain decision, inputs | S | Done | 2026-12-05 | Audit verdicts, outside checks and re-sizing in [section 5, M0](#m0-library-audit-toolchain-decision-inputs-s). Archive in [`manuscript/`](manuscript/README.md). The pinned set builds (this repo's CI; Foundation's own CI at the pinned commit). Decisions 4 and 6 proposed, awaiting confirmation. |
+| M1 | Repository scaffold and proof hygiene | S | Done | 2026-12-05 | First green CI on GitHub: [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166) on commit [`02f5dd8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/02f5dd8). Blueprint lists all 35 numbered items. |
 | M2 | Menus, sources and words | S | Not started | | |
 | M3 | Guest language: printers, parsers, recognizers | M | Not started | | |
 | M4 | Surface syntax and certificate checker | M | Not started | | |
@@ -48,9 +48,9 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M15 | Contextual installation | L | Not started | | |
 | M16 | Compared calculus and padded checker | M | Not started | | Gate G2 |
 | M17a | Arithmetization trial run and representation decision | M | Not started | | Freezes Phase 5 statements |
-| M17b | Definable functions with provable equations | L | Not started | | |
-| M18 | Internal syntax and diagonalization | L | Not started | | |
-| M19 | Bridge to Foundation's provability | M | Not started | | |
+| M17b | Definable functions with provable equations | L | Not started | | Re-sized in M0: stays L. Recursion and sequences reuse Foundation; the definitional extension and (15) are new. |
+| M18 | Internal syntax and diagonalization | L | Not started | | Re-sized in M0: stays L. The diagonal lemma follows Foundation's template; the surface syntax is new and may grow. |
+| M19 | Bridge to Foundation's provability | L | Not started | | Re-sized in M0 (was M): the converse half is proved inside an arbitrary model, so M24 can reuse it (decision 6). |
 | M20 | Closed checker installed | L | Not started | | |
 | M21 | Return predicate installed | L | Not started | | |
 | M22a | Range identity (4) with the budget free | L | Not started | | |
@@ -58,8 +58,8 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M22c | Lemma 16 | L | Not started | | |
 | M22d | Corollary 20 membership computation | M | Not started | | |
 | M23 | Unconditional theorems | M | Not started | | Gate G3 |
-| M24 | Limits of internalization | L | Not started | | |
-| M25 | Constructive companions | M–L | Not started | | Off the critical path |
+| M24 | Limits of internalization | M | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. |
+| M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. |
 | M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
 | M27a | Compilation invariant | L | Optional | | Phase 6, pending decision 1 |
 | M27b | Run formula characterizes machine runs | L | Optional | | Phase 6, pending decision 1 |
@@ -148,6 +148,30 @@ graph LR
 - **Toolchain:** find a Lean toolchain, Mathlib commit and Foundation commit that build together. Foundation pins its own Mathlib, so this choice replaces the repo's current `v4.37.0-rc2` pin.
 - **Inputs:** add to the repo the accompanying source archive: `source/*.py`, `cde-names.json.gz`, `link-receipt.json` and `manuscript.tex`. M6 needs these, and so do M26 and M28 if Phase 6 is kept. `check.py` reads `manuscript.tex` directly.
 - **Done when:** each of (a) to (f) is marked "available", "adapt" or "build"; the pinned set builds; the archive is in the repo; M17b to M19, M24 and M25 are re-sized.
+
+**M0 results (2026-12-05).** Foundation at commit `175a8c13`; paths are relative to `Foundation/FirstOrder/`.
+
+| Item | Verdict | What Foundation has | What this project must add |
+|---|---|---|---|
+| (a) PA, standard model, completeness | available | `𝗣𝗔` (`Arithmetic/Schemata.lean`), `models_Peano : ℕ ⊧* 𝗣𝗔`, soundness `Theory.Proof.sound`, completeness `Theory.Proof.complete`, and `Arithmetic.complete` (true in every model of `T` gives `T ⊢ φ`; `Arithmetic/Basic/Model.lean`), which is the route of D3. | A check that the manuscript's signature and axioms match ℒₒᵣ and `𝗣𝗔` (`equiv_of_models` makes this cheap). |
+| (b) Arbitrary model of IΣ1, internal syntax | adapt | `Arithmetic/Bootstrapping/` (about 13.6k lines): internal terms, formulas, substitution and proofs (`Provable`) in every model of `𝗜𝚺₁`; `internalize_provability` and `provable_iff_provable` relate internal and external provability. | The surface coding: Horner numerals, `inst`, `d`, the wire format, line-list proofs and proof-length accounting, built with Foundation's coding-independent toolkit (`PR.Blueprint`, `Fixpoint`, HFS sequences, the `definability` tactic). Foundation's `⌜·⌝` is a global instance, so the surface coding needs its own notation or local instances. |
+| (c) Diagonal lemma with free parameters | adapt | `parameterized_diagonal` (`Bootstrapping/FixedPoint.lean`), for Foundation's coding. | A proof for the surface `d`. Foundation's proof depends on the coding only through a Σ1 definition of the substitution function and one ground calculation, so it carries over. |
+| (d) Second incompleteness from abstract conditions | adapt | `Incompleteness/ProvabilityAbstraction/Basic.lean`: `Provability` (D1), `HBL2`, `HBL3`, `Diagonalization`, then `con_unprovable` and `löb_theorem` for any predicate satisfying them; Foundation's own instance gives `consistent_unprovable`. | Using it for the payload predicate needs a numbering, a diagonalization instance, D1, D2 and above all D3 (formalized Σ1-completeness) for the payload calculus. Decision 6 proposes a route that avoids this. |
+| (e) HA, Gödel–Gentzen, A-translation | build | Only LJ, intuitionistic theories and the Gödel–Gentzen translation for pure logic (`Provable.gödel_gentzen`, `LJ/GoedelGentzen.lean`). | HA, the negative translation at the level of theories, Friedman's A-translation, Π2-conservativity and number realizability. |
+| (f) Provably total functions with provable recursion equations | adapt (recursion, sequences); build (definitional extension) | `Arithmetic/HFS/PRF.lean`: primitive recursion with a Σ1-defined result and its recursion equations in every model of `𝗜𝚺₁`; HFS sequences (`HFS/Seq.lean`). | Each function is set up by hand: there is no general "every primitive recursive function is provably total" theorem. Sequences are HFS-coded, not van Oosten's remainder coding (relevant only to Phase 6). The extension by the eight ground symbols, `F ↦ F°` and (15) are absent. |
+
+Foundation contains no `axiom` declaration, no `native_decide` and no live `sorry`; the seven textual occurrences of `sorry` are in comments.
+
+*Outside Foundation.*
+- **Duclaux et al.** Citation confirmed (six authors; arXiv v1 15 November 2026, v2 26 November 2026). Code: https://github.com/ColombanD/open-source-game-theory. It has **no licence**, pins Lean and Mathlib `v4.33.1` with Foundation `58c76ac8`, and the paper says LLM agents wrote most of it. It has a bounded provability predicate (`LenBox`) and a bounded Löb theorem (`family_found`), but stated for PA with constants for the two Prisoner's Dilemma actions. It is a reference, not a dependency.
+- **Open games in Lean 4.** None found. `elazarg/GameTheory` (Apache-2.0, same Lean and Mathlib pin) has normal-form and extensive-form games and mechanism design, but no open games. `bmorphism/paraoptic` (no licence) has a small open-games layer and serves as a design reference only. So M12 builds its own layer; decision 3 recommends plain structures.
+- **Foundation paper.** arXiv:2609.13780 confirmed: Saitou and Noguchi, describing Foundation at its tag `v1`.
+
+*Inputs.* The source archive is in [`manuscript/`](manuscript/README.md). `manuscript.tex` was supplied by the author and compiles to the text of the PDF. The ten `source/*.py` files are extracted verbatim from Appendix H by `scripts/extract_listings.py`. `cde-names.json.gz` and `link-receipt.json` were regenerated by `source/install.py`. Their lengths match the table of Appendix F.3 exactly, `source/check.py` passes with the counts stated in Appendix F, and the report is stored as `source/expected-conformance-report.json`.
+
+*Toolchain.* Lean `v4.36.0`, Mathlib `v4.36.0` (`fc4f59e5`) and Foundation `175a8c13`. Foundation at that commit pins the same toolchain and Mathlib revision, and its CI (`lake build Foundation --wfail`) passed there. A local build of the whole library completed 2,876 of its 3,022 jobs without an error before it was stopped for lack of memory.
+
+*Re-sizing.* M17b stays L, M18 stays L, M19 goes from M to L, M24 from L to M, and M25 from M–L to L (status table).
 
 #### M1. Repository scaffold and proof hygiene (S)
 - **Deliverables:** Lake project with the packages of section 3, on the toolchain chosen in M0. CI that builds, rejects `sorry`, and prints the axioms of headline theorems. A blueprint (dependency graph of statements) seeded from section 7.
@@ -322,7 +346,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | D. Arithmetization | M17a to M19 | M0 only; start M17a design during Phase 1 |
 | E. Compiler port (optional) | M26 | M4 |
 
-**Scale anchor.** Duclaux et al. reportedly use roughly 159,000 lines of Lean for bounded Löb and agent outcomes on Foundation (arXiv:2611.33193; to be confirmed in M0). Expect Phases 4 and 5 to be of the same order.
+**Scale anchor.** Duclaux et al. use about 159,000 lines of Lean for the arithmetized part of their development (bounded Löb and agent outcomes on Foundation), out of about 202,000 in total (arXiv:2611.33193, Appendix C.2; measured in M0). The paper says LLM agents wrote most of it. Expect Phases 4 and 5 to be of the same order.
 
 ---
 
@@ -403,13 +427,13 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | # | Risk | Mitigation |
 |---|---|---|
 | R1 | Volume of reasoning inside PA (the M22 group). | Keep it behind the M13 interface. Prove lemmas over an arbitrary model of PA. Settle automation in M17a before starting. |
-| R2 | Foundation lacks a needed piece (parameterized diagonal lemma for a custom coding, HA with the A-translation, abstract second incompleteness, provable recursion equations), or no Foundation commit matches a usable Mathlib. | M0 audit and toolchain check before any dependent milestone is sized. Contribute upstream where the piece is general. |
+| R2 | Foundation lacks a needed piece (parameterized diagonal lemma for a custom coding, HA with the A-translation, abstract second incompleteness, provable recursion equations), or no Foundation commit matches a usable Mathlib. | M0 audit and toolchain check before any dependent milestone is sized. Contribute upstream where the piece is general. M0 found: a usable commit exists; HA, the A-translation, Π2-conservativity and definitional extensions are absent; the rest exists for Foundation's own coding (section 5, M0 results). |
 | R3 | Formula size. `R_D` is about 2 × 10¹² bytes in the literal installation. | Never unfold `V` or `R_D`; mark them irreducible and reason through (14) and (16). Represent literal formulas as shared descriptions with a verified length function. |
 | R4 | Two provability predicates (payload calculus and Foundation's) must be related inside PA for M24. | Choose the route in M0 (decision 6). If costly, state the consequence of the second incompleteness theorem for the payload predicate directly. |
 | R5 | Compiler verification (M27a–c) dominates the tail of the project. | Phase 6 is optional (decision 1). |
 | R6 | Upstream churn in Mathlib and Foundation. | Pin commits; bump on a schedule, never mid-milestone. |
 | R7 | Formalization uncovers statement errors. | Record every statement change in section 10; re-freeze `Statements` after each change. |
-| R8 | The accompanying source archive is not available. | Obtain it in M0. Without it, M6 can only use the fixtures printed in Appendices G and H, and M26 and M28 cannot be checked against the published formula archive. |
+| R8 | The accompanying source archive is not available. | Obtain it in M0. Without it, M6 can only use the fixtures printed in Appendices G and H, and M26 and M28 cannot be checked against the published formula archive. Resolved in M0: the archive is in `manuscript/`, its data regenerated and checked against the manuscript's numbers. If the original archive turns up, compare its `link-receipt.json`. |
 | R9 | Interface hypotheses in Phase 3 drift from what Phase 5 can provide, or quietly assume conclusions. | D5 (shared formula syntax) and the M13 instantiation check. |
 
 ---
@@ -421,9 +445,9 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 1 | Keep Phase 6 (literal compiler-generated formulas and the Appendix F.3 numbers)? | Make it optional and treat G3 as complete. If dropped, the manuscript should say the F.3 numbers are computed by the reference implementation, not formally verified. | Proposed; adopted provisionally in this plan |
 | 2 | Automation for arithmetization: generic compiler from a small first-order language, a metaprogram over Lean definitions, or hand-written Σ1 definitions. | Decide by the M17a trial run. | Open, settled in M17a |
 | 3 | Depth of the categorical layer (M12): full Mathlib `CategoryTheory` objects, or plain structures with the same universal properties. | Plain structures first; upgrade only if needed. | Open |
-| 4 | Reuse of existing developments: whether the Duclaux et al. code and Foundation's internal proof predicate can replace parts of M18 to M21. | Decide in M0. | Open |
+| 4 | Reuse of existing developments: whether the Duclaux et al. code and Foundation's internal proof predicate can replace parts of M18 to M21. | M0 audit: neither replaces M18 to M21. The Duclaux et al. code has no licence and different pins, and its bounded Löb theorem is specific to the Prisoner's Dilemma: use it as a reference only. Foundation's internal proof predicate is a different calculus and coding with no length accounting: use it as a template. Reuse Foundation's coding-independent toolkit in M17b and M18. | Proposed in M0; to confirm |
 | 5 | Scope of M25: soundness-based extraction only, or also the Friedman-and-realizability route and the effective-topos bridge. | Soundness-based extraction is already in M10; treat the rest as optional. | Open |
-| 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | Decide in M0 after the audit. | Open |
+| 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. | Proposed in M0; to confirm |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. | Adopted in M1 |
 
@@ -441,6 +465,11 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-05** M0 done. The Foundation audit marks (a) available, (b) (c) (d) adapt, (e) build, and (f) adapt for recursion and sequences but build for definitional extensions (section 5, M0 results). The pinned set builds: this repository's CI builds against it, and Foundation's own CI ran `lake build Foundation --wfail` successfully at commit `175a8c13`, whose toolchain and Mathlib revision (`fc4f59e5`, `v4.36.0`) are the ones pinned here. The source archive is in `manuscript/`: the author's `manuscript.tex`, the ten Appendix H files extracted verbatim, and `cde-names.json.gz` and `link-receipt.json` regenerated by `install.py`, with lengths equal to the Appendix F.3 table; `check.py` passes. Re-sized M19 (M to L), M24 (L to M) and M25 (M–L to L); M17b and M18 stay L. Decisions 4 and 6 proposed, awaiting confirmation.
+
+- **2026-12-05** M1 done. The repository is public at https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch. The first push passed every step of "Lean Action CI" (source checks, `lake build --wfail`, tests, `axiom-audit`, the headline axiom printout, the blueprint PDF and web build): [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166). Before the push, a local stand-in for `axiom-audit` with the same selection rule (declarations defined in modules under `PriorityGames`) passed on all 12 declarations.
+- **2026-12-05** CI clean-up after the first push. Removed the template's `create-release.yml` (it failed with a git error and would tag by Lean version; M29 produces the release) and `docs.yml` (no GitHub Pages site for now; the blueprint is attached to every CI run as an artifact). Its `checkdecls` check moved into the main CI: `scripts/check_blueprint.py --lean-decls` writes the blueprint's `\lean{...}` names and `lake exe checkdecls` checks them after the build. Untracked `scripts/__pycache__/`.
+
 - **2026-12-05** Repository moved out of its template subfolder `Untitled/`: the repo root is now `PrioritizedCooperationUnderBoundedProofSearch/`, which is also the GitHub repository name. The Lean package keeps the name `PriorityGames`. `.DS_Store` untracked.
 - **2026-12-05** M1 in progress. Built the scaffold: one Lake library per package of section 3, plus `Meta` (axiom audit tooling), an umbrella `PriorityGames`, `Audit` (`#audit_headlines` over every `@[headline]` declaration), and tests. Also added source checks (`scripts/check_hygiene.py`, `scripts/check_blueprint.py`), CI (`--wfail`, tests, `axiom-audit`, axioms printed in the job summary, blueprint build) and a blueprint with all 35 numbered items and 79 dependency edges. Locally, the build, tests, audits, source checks and blueprint PDF and web all pass. Decision 8 (plain files, no module system) adopted.
 - **2026-12-05** M0 in progress. Toolchain settled: Lean and Mathlib `v4.36.0` with Foundation `175a8c13` (Foundation `master`, which pins Mathlib `v4.36.0`). The repo moved from `v4.37.0-rc2`. Template files `Untitled*` removed; package renamed `PriorityGames`.
@@ -452,7 +481,7 @@ Newest first. One line per change of status, gate, or decision.
 ## 12. Sources
 
 - Foundation library: https://github.com/FormalizedFormalLogic/Foundation
-- Mechanizing Gödel's incompleteness theorems and provability logic: https://arxiv.org/abs/2609.13780
-- Duclaux et al., Formalization, Transparency, and Collusion in Open-Source Game Theory: https://arxiv.org/abs/2611.33193 (citation to be confirmed in M0)
+- Saitou and Noguchi, Mechanizing Gödel's Incompleteness Theorems and Provability Logic (describes Foundation): https://arxiv.org/abs/2609.13780
+- Duclaux et al., Formalization, Transparency, and Collusion in Open-Source Game Theory: https://arxiv.org/abs/2611.33193. Code (no licence): https://github.com/ColombanD/open-source-game-theory
 - Ghani, Hedges, Winschel, Zahn, Compositional game theory: https://arxiv.org/abs/1603.04641
 - van Oosten, Gödel's Incompleteness Theorems (lecture notes): https://webspace.science.uu.nl/~ooste110/syllabi/godelmoeder.pdf

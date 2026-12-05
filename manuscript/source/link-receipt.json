@@ -1,0 +1,23 @@
+{
+  "lengths": {
+    "G_ground_cat": 24991,
+    "G_ground_dec": 28084,
+    "G_ground_len": 22599,
+    "G_ground_quot": 22555,
+    "G_ground_d": 335758,
+    "G_ground_inst": 335872,
+    "G_beta": 361052,
+    "G_good": 709324,
+    "H_V": 189529140,
+    "V": 19580797594,
+    "H_V_padded": 189529158,
+    "V_padded": 19580799452,
+    "H_R_closed": 19582460515,
+    "R_closed": 2023118202315,
+    "H_R_context": 19582460529,
+    "R_context": 2023118203761,
+    "H_R_padded": 19582462381,
+    "R_padded": 2023118395097
+  },
+  "description_sha256": "431b4dc78befad365d11278ff4cd689006b3ca8515876699a23112614e63479f"
+}
