@@ -10,11 +10,16 @@ Reads `blueprint/src/content.tex` and checks that:
 3. every `\\uses{...}` names an existing label and the dependency graph has no cycle.
 
 Run from the repository root: `python3 scripts/check_blueprint.py`. Exit status 1 on failure.
-`lake exe checkdecls blueprint/lean_decls` (docs workflow) separately checks `\\lean{...}` names.
+
+With `--lean-decls PATH`, it also writes every name given in a `\\lean{...}` command to PATH, one
+per line, for `lake exe checkdecls PATH` to check against the built library (CI does this after
+`lake build`). This replaces the `blueprint/lean_decls` file that `leanblueprint web` writes, so
+the check needs no LaTeX toolchain.
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -62,6 +67,7 @@ ITEMS = [
 ]
 
 KINDS = {"definition", "theorem", "proposition", "lemma", "corollary"}
+LEAN = re.compile(r"\\lean\{([^}]*)\}")
 TOKEN = re.compile(
     r"\\(begin|end)\{(\w+\*?)\}|\\(label|uses|milestones)\{([^}]*)\}",
     re.DOTALL,
@@ -135,9 +141,30 @@ def find_cycle(graph: dict[str, list[str]]) -> list[str] | None:
     return None
 
 
+def lean_names(text: str) -> list[str]:
+    """Every name in a `\\lean{...}` command, in order of appearance, without duplicates."""
+    names: list[str] = []
+    for match in LEAN.finditer(text):
+        for name in match.group(1).split(","):
+            name = name.strip()
+            if name and name not in names:
+                names.append(name)
+    return names
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--lean-decls",
+        type=Path,
+        metavar="PATH",
+        help="also write the names of all \\lean{...} commands to PATH, for `lake exe checkdecls`",
+    )
+    args = parser.parse_args()
+
     errors: list[str] = []
-    items = parse(strip_comments(CONTENT.read_text(encoding="utf-8")))
+    text = strip_comments(CONTENT.read_text(encoding="utf-8"))
+    items = parse(text)
     rel = CONTENT.relative_to(ROOT)
 
     if len(items) != len(ITEMS):
@@ -174,6 +201,11 @@ def main() -> int:
         return 1
     edges = sum(len(v) for v in graph.values())
     print(f"check_blueprint: OK ({len(items)} numbered items, {edges} dependency edges)")
+    if args.lean_decls is not None:
+        names = lean_names(text)
+        args.lean_decls.parent.mkdir(parents=True, exist_ok=True)
+        args.lean_decls.write_text("".join(f"{name}\n" for name in names), encoding="utf-8")
+        print(f"check_blueprint: wrote {len(names)} \\lean name(s) to {args.lean_decls}")
     return 0
 
 

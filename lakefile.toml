@@ -30,7 +30,7 @@ git = "https://github.com/FormalizedFormalLogic/Foundation"
 rev = "175a8c13eef6b4f768821cda0b9c1d6c344ae8ff"
 
 # `lake exe checkdecls blueprint/lean_decls` checks that every `\lean{...}` name in the
-# blueprint exists. The docs workflow runs it.
+# blueprint exists. CI writes the list with `scripts/check_blueprint.py --lean-decls` and runs it.
 [[require]]
 name = "checkdecls"
 git = "https://github.com/PatrickMassot/checkdecls.git"

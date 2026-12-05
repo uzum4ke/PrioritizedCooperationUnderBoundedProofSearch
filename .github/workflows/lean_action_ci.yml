@@ -21,8 +21,16 @@ jobs:
       - name: Proof hygiene
         run: python3 scripts/check_hygiene.py
 
+      # The archive's Python files match the Appendix H listings, and its data matches the receipt
+      # (formula lengths and description hash) and passes the independent wire check.
+      - name: Manuscript archive is consistent
+        run: |
+          python3 scripts/extract_listings.py --check
+          cd manuscript && python3 source/read_names.py > /dev/null && python3 source/wirecheck.py
+
+      # Also writes the blueprint's `\lean{...}` names, which `checkdecls` checks after the build.
       - name: Blueprint lists all 35 numbered items
-        run: python3 scripts/check_blueprint.py
+        run: python3 scripts/check_blueprint.py --lean-decls blueprint/lean_decls
 
       # `--wfail` turns every warning into an error, including `declaration uses 'sorry'`.
       # Building `PriorityGames.Audit` runs `#audit_headlines`, which fails on any headline
@@ -34,6 +42,9 @@ jobs:
           test: "true"
           axiom-audit: "true"
           axiom-audit-root: "PriorityGames"
+
+      - name: Every \lean name in the blueprint exists
+        run: ~/.elan/bin/lake exe checkdecls blueprint/lean_decls
 
       - name: Print the axioms of the headline theorems
         run: |
@@ -56,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Same container and commands as leanprover-community/docgen-action.
+      # Same container and commands as leanprover-community/docgen-action's blueprint step.
       - name: Build the blueprint
         uses: xu-cheng/texlive-action@f886de8159e5952a131848a5fa9c3196a2132b5d # v2
         with:

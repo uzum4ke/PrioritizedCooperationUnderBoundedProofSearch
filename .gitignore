@@ -14,3 +14,5 @@
 /blueprint/src/*.pdf
 /blueprint/src/*.synctex.gz
 /blueprint/src/*.xdv
+# Python bytecode from running scripts/*.py.
+__pycache__/
