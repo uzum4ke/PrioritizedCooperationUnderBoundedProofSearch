@@ -1,2 +1,4 @@
 import PriorityGamesTest.AxiomAudit
+import PriorityGamesTest.Checker
+import PriorityGamesTest.Play
 import PriorityGamesTest.Reference

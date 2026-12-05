@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M3 done).
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M5 done; M6 statements drafted, awaiting review).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -21,7 +21,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 
 | Gate | Reached after | Status | Date |
 |---|---|---|---|
-| G1 | M6 | Not started | |
+| G1 | M6 | In progress | Tests pass; statements await review and freezing |
 | G2 | M16 | Not started | |
 | G3 | M23 | Not started | |
 | G4 (optional) | M28 | Optional | |
@@ -34,9 +34,9 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M1 | Repository scaffold and proof hygiene | S | Done | 2026-12-05 | First green CI on GitHub: [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166) on commit [`02f5dd8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/02f5dd8). Blueprint lists all 35 numbered items. |
 | M2 | Menus, sources and words | S | Done | 2026-12-05 | [`Bytes`](PriorityGames/Statements/Bytes.lean), [`Words`](PriorityGames/Statements/Words.lean), [`Menu`](PriorityGames/Statements/Menu.lean); results in [section 5, M2](#m2-menus-sources-and-words-s). `\|W_k\| = N_b(k)` is proved for the nonempty words searched at `k > 0`; with the empty word, `\|W_k\| = 1 + N_b(k)`. Green CI: [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5). |
 | M3 | Guest language: printers, parsers, recognizers | M | Done | 2026-12-05 | [`Guest/`](PriorityGames/Statements/Guest/) and [`Surface/`](PriorityGames/Statements/Surface/); results in [section 5, M3](#m3-guest-language-printers-parsers-recognizers-m). Checked against the Python reference by [`PriorityGamesTest/Reference.lean`](PriorityGamesTest/Reference.lean). Green CI: [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5). |
-| M4 | Surface syntax and certificate checker | M | Not started | | |
-| M5 | Interpreter and installation interface | M | Not started | | |
-| M6 | Statement file (Phases 1–3) and conformance tests | M | Not started | | Gate G1 |
+| M4 | Surface syntax and certificate checker | M | Done | 2026-12-05 | [`Surface/`](PriorityGames/Statements/Surface/): formulas, reader, payload calculus, [`Checker`](PriorityGames/Statements/Surface/Checker.lean), [`Elaborator`](PriorityGames/Statements/Surface/Elaborator.lean); results in [section 5, M4](#m4-surface-syntax-and-certificate-checker-m). Checked by [`PriorityGamesTest/Checker.lean`](PriorityGamesTest/Checker.lean). |
+| M5 | Interpreter and installation interface | M | Done | 2026-12-05 | [`Interpreter/`](PriorityGames/Statements/Interpreter/); `trace_unique` and `firstReturn_frame_injective` (the map `m` is monic); results in [section 5, M5](#m5-interpreter-and-installation-interface-m). |
+| M6 | Statement file (Phases 1–3) and conformance tests | M | In progress | 2026-12-05 | Gate G1. Statements drafted in [`Claims.lean`](PriorityGames/Statements/Claims.lean), awaiting review and freezing; conformance tests pass ([`Play.lean`](PriorityGamesTest/Play.lean) added). See [section 5, M6](#m6-statement-file-phases-13-and-conformance-tests-m--g1). |
 | M7 | Return-label analysis | M | Not started | | |
 | M8 | Stage composition and adequacy | S | Not started | | |
 | M9 | Names and evidence wires | S | Not started | | |
@@ -211,16 +211,36 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 - **Deliverables:** the checker `C(v, w, F)` and the contextual decoder as executable definitions, parametric in the ground-graph registry and the verifier formula.
 - **Done when:** the two worked byte vectors of Appendix B are accepted and the rejection cases of Appendix G are rejected.
 
+**M4 results (2026-12-05).** All in `PriorityGames.Statements.Surface`, executable and sorry-free.
+- *Syntax* (`Term.lean`, `Formula.lean`). Terms with the eight ground symbols and formulas with `=`, `<`, `⊥`, `→`, `∧`, `∨`, `∀`, `∃` over de Bruijn indices; the wire encoding `encode`; substitution as in `definitions.py` (`subst`, `many`, `instantiate`, `general`); the logical lowering `lower`; Horner numerals with their reader (`numer_num`). Template arguments `param j` (wire `?j.`) carry the declarations of the payload format.
+- *Reader and payload* (`Reader.lean`, `Payload.lean`). The wire reader with declarations (`~`), the fourteen schemes (`scheme`) and the record lines of a payload (`Payload.lines`, `payload`).
+- *Checker* (`Checker.lean`). The value-graph translation `graph`, `tr` (`F°`), the six certificate constructors (`cert`), the closed decoder `decode` (`∂*`) and the checker `checkC` (`C(v, w, F)`), parametric in the registry (a list of graph formulas, inputs in argument order then the value) and the verifier formula; `pad = true` gives the padded checker of Appendix C. Recursion is by fuel `|w| + 1`.
+- *Evaluation and elaboration* (`Eval.lean`, `Elaborator.lean`). Values of the ground symbols (`instcode`, `catCode`, `Term.value`, `teval`), truth in ℕ (`Formula.Holds`), and the contextual decoder `elaborate` (11) with `elaborate_at` (the converse half of Lemma 26).
+
+*Tests.* `PriorityGamesTest/Checker.lean` (generated) has 44 `#guard`s mirroring `kernel_checks` and the checker cases of `compiler_checks`: both worked vectors of Appendix B (decoded ends and `checkC`), the rejections (wrong end, `1 < 0`, a mutated and a truncated modus ponens, a wrong payload, the side condition of scheme 4, an undeclared `~1.1`), the contextual words `a@`, `s@`, `b@`, `d@`, `p@`, the joint word with and without padding, exact quotation, the quote and tail words, and the ground functions `inst`, `d`.
+
 #### M5. Interpreter and installation interface (M)
 - **Covers:** Definition 4. The transition (20), traces (13) at the semantic level, the scan (6), the ladder map (5), the query maps `X_a`, `Y_a`, `J_a` of Section 2.1.
 - **Deliverables:** small-step semantics, `Returns`, `Out`. The `Installation` structure: decoder at a frame, word grading, single-end flag, and the specifications of (14) and (16) as predicates on candidate formulas.
 - **Done when:** uniqueness of first-return traces is proved (the map `m` of Section 2 is monic).
+
+**M5 results (2026-12-05).** All in `PriorityGames.Statements.Interpreter`, sorry-free.
+- *Configurations and queries* (`Config.lean`). Frames with the swap `τ`; configurations with the tags `0`–`6` of Appendix D and their list code `κ` (`Config.code`); the query strings and the query maps `X_a`, `Y_a`, `J_a` (`queryX`, `queryY`, `queryJ`); `eventgoal`; the `Installation` structure (decoder at a frame, installed return formula, single-end flag with frame independence) with the grading `decodeAt` and the closed, padded and contextual installations.
+- *Semantics* (`Step.lean`). The transition (20) as `step`; traces (13) as `Trace`; `Returns`, `returnSet`, `Out` and `ObsEq` (Definition 4); `trace_unique` (two traces at one frame are equal and return the same action), `firstReturn_frame_injective` (the map `m : H_D → Γ` is monic) and `retCodes_subsingleton` (`e(x) ∈ Part(A)`); the executable runs `run` and `traceFrom`.
+- *Scan, ladder map and specifications* (`Ladder.lean`). The scan (6) as `search`, the ladder map (5) as `ladderMap`, and (16) and (14) as predicates on candidate formulas in their standard-model reading (`VerifierSpec`, `ReturnSpec`).
+
+*Note.* The reference interpreter fails a trial on a word of fewer than three bytes without decoding it (`transition` in `definitions.py`); `step` does the same. Every principal checker rejects such words, so this changes no outcome; adequacy (Proposition 14) is stated with that hypothesis (`RejectsShort`).
 
 #### M6. Statement file (Phases 1–3) and conformance tests (M) → G1
 - **Covers:** statements of every item proved in Phases 2 and 3, and the unnumbered claims of section 7 that those phases cover. Appendix G fixtures. The wire-format part of "Extent of the executable checks" (Appendix F.4).
 - **Deliverables:** one file stating these theorems. An executable test suite reproducing: the Appendix G assertions, the 768 comb parses, the 10,000 two-character shortlex ranks, and the budget-one outcomes (E,D) and (E,E) in both installations.
 - **Done when:** the Phase 1–3 statements are reviewed and frozen; tests pass in CI.
 - **Not frozen here:** statements of the concrete-installation theorems (Phase 5). Their form depends on the formula representation chosen in M17a, and they are frozen there.
+
+**M6 progress (2026-12-05).** The tests are complete; the statements are drafted and await review.
+- *Tests.* `PriorityGamesTest/Play.lean` (generated, 41 `#guard`s) reproduces `play_checks` and the comb assertions of the Appendix G listing: the budget-one outcomes `(E, D)` against `DU_1` and `(E, E)` against `EU_1` in both installations (by action identifier, `(3, 2)` and `(3, 3)`), each with its trace accepted by `Trace` and rejected when extended, reversed or given the wrong action; the `RM:0` sink and the one-instruction register machine; all 768 comb parses with `Ret = {D, E}`; for all 768 combs, the paired joint target whose first conjunct is the projected root target and differs from the second, with 256 distinct targets per budget; and the remaining `Ret` cases, the joint string and the query-closure identities. With `Reference.lean` (the 10,000 two-character ranks among its 177 guards) and `Checker.lean`, this is the test suite of M6.
+- *Statements.* `PriorityGames/Statements/Claims.lean` states every item of Phases 2 and 3 as a `def … : Prop`; the definitions they need are in `Claims/` (`Support`, `Games`, `Lob`). Phase 2 is stated against the executable interpreter, with the standard-model readings of (14) and (16) and correct ground graphs as hypotheses (`StandardModel`). Phase 3 is stated over `LobData` (provability on Foundation sentences, decision D5, and the formulas of an installation), parametric in the interface laws `Laws` of M13, with Lemmas 16 and 25 entering through their premise displays (`Premise8`, `ContextualPremise`). Not stated here: Lemmas 16 and 25 themselves, Corollary 28 and the PA forms of Propositions 8 and 32 (Phase 5, frozen at M17a).
+- *For the reviewer.* Points that need a decision before freezing: (1) decision 9 below (the Phase 3 conclusions are frozen at G1 and `Laws` at M13); (2) Theorem 27 assumes the contextual premise display, which the manuscript derives from Lemma 25; (3) following D3, the computability of Phase 3 cutoffs and generators, and of the grade map of Proposition 29, is left to the dovetailing printer of M14 and M16 and is not part of the statements; (4) Lemma 34's compared calculus is a stub whose laws M16 fixes; (5) Proposition 33 is stated in its external parts (the literal-bound case is omitted); (6) Proposition 15's tracking claim is `Nat.Partrec` on codes (D4).
 
 ### Phase 2. Results that need only soundness and counting
 
@@ -467,6 +487,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. | Proposed in M0; to confirm |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
+| 9 | Freezing the Phase 3 statements. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze the conclusions of the Phase 3 statements at G1; fix the interface `Laws : LobData → Prop` that they take as a parameter in M13, and re-freeze then. Lemmas 16 and 25 enter through their premise displays. | Proposed in M6; to confirm |
 
 ---
 
@@ -481,6 +502,10 @@ Statement changes and errors found during formalization. Each entry: date, manus
 ## 11. Progress log
 
 Newest first. One line per change of status, gate, or decision.
+
+- **2026-12-05** M6 in progress: conformance tests complete (`PriorityGamesTest/Play.lean`, generated; with `Reference.lean` and `Checker.lean`); statements of Phases 2 and 3 drafted in `PriorityGames/Statements/Claims.lean`, awaiting review. Decision 9 proposed (Phase 3 conclusions frozen at G1, interface laws at M13). Blueprint items link their statements.
+- **2026-12-05** M5 done. The interpreter in `PriorityGames/Statements/Interpreter/`: configurations and query maps, installations, the transition (20), traces (13) with `trace_unique` and `firstReturn_frame_injective`, the scan (6), the ladder map (5), and (14), (16) as predicates. Definition 4 is linked in the blueprint.
+- **2026-12-05** M4 done. Surface formulas and the wire encoding, the reader with declarations, the payload calculus, the certificate checker `C(v, w, F)` and the contextual elaborator (11), parametric in the registry and the verifier formula; both Appendix B vectors are accepted and the rejection cases rejected (`PriorityGamesTest/Checker.lean`).
 
 - **2026-12-05** M2 and M3 pass CI on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5): [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) (build with `--wfail`, tests including the reference `#guard`s, `axiom-audit`, `checkdecls`, blueprint PDF and web).
 - **2026-12-05** M3 done. Guest language in `PriorityGames/Statements/Guest/` and `Surface/`: canonical printer and parser with parse-after-print (18), the compiler `C_o` with the address lemma (19), the literal-variant scanner, `treeview` and `Ret`, the `RM:` syntax, the ladder with `lad`, `head` and `β`, the recognizer (10), the combs with pairwise distinct texts, and the naming fold (1) with its inverse. `PriorityGamesTest/Reference.lean` (generated by `scripts/gen_reference_tests.py`, checked in CI) compares them with the Python reference. Proposition 8's literal part is formalized and linked in the blueprint.

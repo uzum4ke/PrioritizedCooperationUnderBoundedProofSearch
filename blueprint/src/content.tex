@@ -18,6 +18,8 @@ This blueprint lists the 35 numbered items of the manuscript, Definition~1 to Pr
 with the dependencies between them. Under each item, the milestones of \texttt{MILESTONES.md}
 that formalize it are listed (section~7 of that file, the coverage table). Unnumbered claims are
 tracked in the same coverage table and are added here when a milestone states them in Lean.
+A name in \texttt{PriorityGames.Claims} is the statement of a result (milestone M6), not its proof:
+such an item gets \texttt{\textbackslash leanok} only when a theorem proving the statement exists.
 
 The closed installation is written $\Sstar$ and the contextual one $D_{\mathrm{loc}}$.
 $L_k$ is the ladder at budget $k$, and $\ell(k)$ is the binary length of $k$, with
@@ -40,6 +42,8 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Ordered coordination, protection and uniformity]
   \label{thm:main}
+  \lean{PriorityGames.Claims.Theorem2_1, PriorityGames.Claims.Theorem2_2,
+    PriorityGames.Claims.Theorem2_3, PriorityGames.Claims.Theorem2_4}
   \uses{def:menu-source-budget}
   For every menu there is one family $L_k$ with the following properties.
   \begin{enumerate}
@@ -76,6 +80,9 @@ $\ell(0) = 1$.
 
 \begin{definition}[Open game and forward maps]
   \label{def:open-game}
+  \lean{PriorityGames.Claims.OpenGame, PriorityGames.Claims.OpenGame.seq,
+    PriorityGames.Claims.OpenGame.tensor, PriorityGames.Claims.OpenGame.fwd}
+  \leanok
   An open game $G : (X, S) \to (Y, R)$ has a strategy set $\Sigma_G$, play
   $P : \Sigma_G \times X \to Y$, coplay $C : \Sigma_G \times X \times R \to S$, and a
   best-response relation $B(x, k) \subseteq \Sigma_G^2$ for each state $x$ and continuation
@@ -89,6 +96,9 @@ $\ell(0) = 1$.
 
 \begin{definition}[Observed play and literal play]
   \label{def:observed-play}
+  \lean{PriorityGames.Interpreter.returnSet, PriorityGames.Interpreter.ObsEq,
+    PriorityGames.Interpreter.Out, PriorityGames.Interpreter.trace_unique}
+  \leanok
   \uses{def:menu-source-budget}
   Let $Z = \Part(A) = \{U \subseteq A : \forall a, b \in U,\ a = b\}$ and
   $e(s, t) = \{a : R_D(s, t, a)\}$, where $R_D$ is the installed return predicate. On program
@@ -100,6 +110,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Exposing an implementation]
   \label{prop:exposure}
+  \lean{PriorityGames.Claims.Exposure}
   \uses{def:observed-play}
   On annotated forward carriers there is a cartesian, product-preserving comonadic exposure
   $\Lit(X, \sim_X) = (X, =)$. On a representative it returns its underlying function. At a point
@@ -109,6 +120,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[The encounter]
   \label{prop:encounter}
+  \lean{PriorityGames.Claims.Encounter}
   \uses{def:open-game, def:observed-play}
   The play on two exposed inputs is the forward open game with play
   \[ E = (e \times e)(\id \times \tau)\Delta_\Gamma : \Gamma \to Z^2. \]
@@ -123,6 +135,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Source inspection distinguishes equal plays]
   \label{prop:source-inspection}
+  \lean{PriorityGames.Claims.SourceInspection}
   \uses{def:observed-play, prop:exposure, prop:conservative-support}
   For $|A| > 1$, the computed return-set map $\Ret$ is a function on $\Lit P_D$. It cannot
   descend to observational classes in $P_D$.
@@ -138,7 +151,7 @@ $\ell(0) = 1$.
   % M3 formalizes the second sentence (Q on literal byte strings); the rest is M9 and M21, so
   % there is no \leanok yet.
   \lean{PriorityGames.Surface.evalWord_name, PriorityGames.Surface.name_injective,
-    PriorityGames.Surface.unname_name}
+    PriorityGames.Surface.unname_name, PriorityGames.Claims.LiteralRetraction}
   \uses{def:menu-source-budget}
   On source codes $\val \circ \name = \id$ in $\PA$. On literal byte strings $Q$ is monic and
   has a computable inverse on its image. On a fixed printed template its dependence on the budget
@@ -150,6 +163,8 @@ $\ell(0) = 1$.
 
 \begin{definition}[Certificate for a goal]
   \label{def:certificate}
+  \lean{PriorityGames.Claims.Ev, PriorityGames.Claims.EvidenceConventions}
+  \leanok
   \uses{def:menu-source-budget, def:observed-play}
   Let $W_n = \{w \in \Sigma^* : |w| \le n\}$ be the finite forward wire of submitted words at
   grade $n$. Write $D_n \subseteq \Gamma \times W_n$ for the successful domain of the installed
@@ -162,6 +177,7 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Change of source and budget]
   \label{lem:change-of-source}
+  \lean{PriorityGames.Claims.ChangeOfSource}
   \uses{def:certificate}
   Reindexing both the checker and the goal along $v : \Delta \to \Gamma$ gives a canonical
   isomorphism
@@ -174,6 +190,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Leaf support]
   \label{prop:leaf-support}
+  \lean{PriorityGames.Claims.LeafSupport}
   There is a monad morphism $\supp : T_G \Rightarrow \Pf$ whose component at $X$ is the unique
   fold taking leaves to singletons and every guard node to binary union. In particular
   \[ \supp_Y(T[f]) = \bigcup_{x \in \supp_X(T)} \supp_Y(f(x)). \]
@@ -182,6 +199,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Soundness of the return-label wire]
   \label{prop:ret-soundness}
+  \lean{PriorityGames.Claims.RetSoundness}
   \uses{def:observed-play, prop:conservative-support}
   For every source $t$, the return-label wire bounds all its witnessed outputs:
   \[ \bigcup_{z \in C} e(t, z) \subseteq \Ret(t). \]
@@ -190,6 +208,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Conservative support as a monad morphism]
   \label{prop:conservative-support}
+  \lean{PriorityGames.Claims.ConservativeSupport}
   The fold $\alpha : T^?_G \Rightarrow H$ taking a leaf to its singleton, an opaque node to
   $\top$, and a conditional to $\vee$, is a monad morphism. At the installed finite menu $A$ the
   map $c_A : H(A) \to \mathcal{P}(A)$ sends $\top$ to $A$ and a known set to itself. The source
@@ -206,6 +225,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Action adequacy at the installed name]
   \label{prop:action-adequacy}
+  \lean{PriorityGames.Claims.ActionAdequacy}
   \uses{def:menu-source-budget, def:observed-play}
   Let $\gamma_k(t) = (s_k, t)$, let $Z = \Part(A)$, let $\eta_A : A \to Z$ send an action to its
   singleton, and let $D_k : \Gamma \to A$ be the stage composite (5). Then
@@ -216,6 +236,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Protection as a map to the trace wire]
   \label{prop:protection}
+  \lean{PriorityGames.Claims.Protection}
   \uses{def:certificate}
   For both checkers and every grade, joint evidence at $(x, a)$ determines the two first-return
   traces at $(x, a)$ and $(\tau x, a)$. The resulting map commutes with base change and grade
@@ -250,6 +271,7 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Closed half-budget lifting]
   \label{lem:half-budget-lifting}
+  \lean{PriorityGames.Claims.Lemma17, PriorityGames.Claims.HalfBudgetLifting}
   There is an algorithm taking a formula $F(x)$, an integer $K_0$, and a $\PA$ derivation of
   $\forall k > K_0\, (\Box^*_{\lfloor k/2 \rfloor} F(k) \to F(k))$ to an integer $K$ and a $\PA$
   derivation of $\forall k > K\, F(k)$. From the latter it prints a closed $\Sstar$ certificate
@@ -264,6 +286,7 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Logarithmic certificates in $\Sstar$]
   \label{thm:log-certificates}
+  \lean{PriorityGames.Claims.Theorem18}
   % Theorem 2 is cited only for its setting (the printed opponents B^{i,T}); its proof uses this
   % theorem, so a \uses edge here would be a cycle.
   For each fixed printed opponent of Theorem~\ref{thm:main}, the two installed calls admit
@@ -280,6 +303,7 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Lengths of the first accepted words]
   \label{cor:first-word-lengths}
+  \lean{PriorityGames.Claims.Corollary19}
   For these encounters in $\Sstar$, each first accepted word has length $\Theta(\ell(k))$ on the
   tail.
 \end{corollary}
@@ -294,6 +318,7 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Different priorities below a common first choice]
   \label{cor:common-first-choice}
+  \lean{PriorityGames.Claims.Corollary20}
   Two fixed orderings of the same finite menu of size at least two, with common first action
   $a$, give $(a, a)$ on a constructible tail. One cutoff works for all such pairs on that menu.
 \end{corollary}
@@ -309,6 +334,7 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Effective finite support]
   \label{thm:finite-support}
+  \lean{PriorityGames.Claims.FiniteSupport}
   Let $b = |\Sigma| > 1$, $N_b(k) = \sum_{j=1}^{k} b^j$, and
   $E_k = \{t \in C : L_k(t) \ne a_r\}$. For each positive $k$ the single-end convention gives
   $|E_k| \le N_b(k)$. In $\Sstar$ the total end decoder also computes a finite listing of $E_k$,
@@ -324,6 +350,7 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Sharp order of quantifiers]
   \label{thm:order-of-quantifiers}
+  \lean{PriorityGames.Claims.SharpOrder}
   In $\Sstar$, for $r \ge 2$ and each fixed $i < r$, there is no finite cutoff valid for all
   recognized printed fallback trees. At every $k > 0$, at least $2^m - N_b(k)$ of the length-$m$
   combs yield $(a_r, a_r)$ whenever this lower bound is positive. Each individual fixed comb
@@ -338,6 +365,7 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Computing the least cutoff for a given tree]
   \label{cor:least-cutoff}
+  \lean{PriorityGames.Claims.LeastCutoff}
   For each fixed printed template, its certified upper cutoff $U$ computes the least nonnegative
   cutoff for all positive common budgets:
   \[ \Kmin(i, T) = \max\bigl(\{0\} \cup
@@ -352,6 +380,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[A direct lower bound for the printed combs]
   \label{prop:comb-lower-bound}
+  \lean{PriorityGames.Claims.CombLowerBound}
   \uses{cor:least-cutoff}
   Let $n = m + 1$ count all guards of a printed comb, including its root. For every $k > 0$ in
   $\Sstar$ and $|u| = m$,
@@ -381,6 +410,7 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Conservative elaboration]
   \label{lem:conservative-elaboration}
+  \lean{PriorityGames.Claims.Lemma26, PriorityGames.Surface.elaborate_at}
   The contextual checker is primitive recursive. For every accepted $D_x(c, H)$ one can construct
   an ordinary $\PA$ derivation of $H^\circ$. Conversely every $\Sstar$ word of end $H$ gives an
   accepted contextual certificate of $H$ at every frame by prefixing @.
@@ -393,6 +423,7 @@ $\ell(0) = 1$.
 
 \begin{theorem}[One contextual cutoff for all recognized trees]
   \label{thm:contextual-cutoff}
+  \lean{PriorityGames.Claims.Theorem27}
   For each fixed menu there is an effective $K_A$ such that, in the contextual installation, at
   every $k > K_A$ the ladder coordinates at $a_i$ with every $t$ for which $i < r$ and
   $g_i(k, t) = 1$. Its nondefault returns are reciprocated against arbitrary partial opponents at
@@ -423,6 +454,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Comparison at a fixed arithmetic endpoint]
   \label{prop:fixed-endpoint}
+  \lean{PriorityGames.Claims.Proposition29}
   \uses{def:certificate}
   For the same surface sentence at a given frame, closed evidence embeds in contextual evidence
   at cost one character, and contextual evidence admits an effective transformation to closed
@@ -443,6 +475,8 @@ $\ell(0) = 1$.
 
 \begin{definition}[Designer game]
   \label{def:designer-game}
+  \lean{PriorityGames.Claims.designerGame, PriorityGames.Claims.DesignerBestResponse}
+  \leanok
   \uses{def:open-game, prop:encounter}
   For $j = 1, 2$, let $\delta_j : (1, 1) \to (D, R)$ be the utility-maximising decision that
   chooses a literal program: its strategies are $D$, its play is the chosen source, and its best
@@ -456,6 +490,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Two different designer incentives]
   \label{prop:designer-incentives}
+  \lean{PriorityGames.Claims.DesignerIncentives}
   \uses{def:designer-game}
   At every $k$ beyond the common benchmark cutoff, $(L_k, \mathrm{DUPOC}_k)$ is a pure Nash
   equilibrium in this open game for Critch, Dennis and Russell's three-action payoffs below. At
@@ -481,6 +516,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Erasure to ordinary arithmetic]
   \label{prop:erasure}
+  \lean{PriorityGames.Claims.CheckerSoundness}
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
   sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
   $\Sstar$ base encoding.
@@ -492,6 +528,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Uniform bounded quotation]
   \label{prop:bounded-quotation}
+  \lean{PriorityGames.Claims.BoundedQuotation}
   For fixed $\varphi, t$ the accepted input $w : \varphi(\bud)$ with $|w| \le t(k)$ gives a
   certificate $Q_{\varphi,t,k}(w) : B^{t,\varphi}_V(\bud)$ of length at most
   $|w| + a + b \ell(k)$. $\PA$ proves this transformation and bound uniformly in $w, k$. For every
@@ -505,6 +542,7 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Half-budget closure in the compared calculus]
   \label{lem:compared-closure}
+  \lean{PriorityGames.Claims.Lemma34}
   From the display (8) of Lemma~\ref{lem:positive-branches}, read in the compared calculus $S$,
   one constructs $K$ and an $S$-proof of $\forall k > K\, P(k)$.
 \end{lemma}
@@ -517,6 +555,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Trace adequacy]
   \label{prop:trace-adequacy}
+  \lean{PriorityGames.Claims.TraceAdequacy}
   \uses{def:menu-source-budget, prop:action-adequacy}
   Let $W$ be the free monoid of event lists and $M_A^W X = W \times (A + X)$. There is a Kleisli
   lift of the stage composite (5) to $M_A^W$ whose log at the installed caller name is exactly

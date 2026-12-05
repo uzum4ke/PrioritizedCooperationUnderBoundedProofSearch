@@ -28,8 +28,8 @@ jobs:
           python3 scripts/extract_listings.py --check
           cd manuscript && python3 source/read_names.py > /dev/null && python3 source/wirecheck.py
 
-      # `PriorityGamesTest/Reference.lean` is generated from the reference and the manuscript's
-      # fixtures; `lake test` below runs its `#guard`s.
+      # `PriorityGamesTest/Reference.lean`, `Checker.lean` and `Play.lean` are generated from the
+      # reference and the manuscript's fixtures; `lake test` below runs their `#guard`s.
       - name: Reference tests match the archive
         run: python3 scripts/gen_reference_tests.py --check
 

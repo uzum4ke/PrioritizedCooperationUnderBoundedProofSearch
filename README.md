@@ -13,19 +13,22 @@ The plan, and the status of each milestone, are in [MILESTONES.md](MILESTONES.md
 | `PriorityGames/{Statements,Abstract,Categorical,Lob,Arith,Install,Literal}/` | One Lake library per package of MILESTONES.md, section 3 |
 | `PriorityGames.lean` | Imports every package |
 | `PriorityGames/Audit.lean` | Prints and checks the axioms of every `@[headline]` declaration |
-| `PriorityGamesTest/` | Tests, run by `lake test`: the axiom-audit commands, and `Reference.lean`, which checks the definitions against the Python reference (generated, do not edit) |
+| `PriorityGamesTest/` | Tests, run by `lake test`: the axiom-audit commands, and `Reference.lean`, `Checker.lean` and `Play.lean`, which check the definitions against the Python reference (generated, do not edit) |
 | `blueprint/src/` | Blueprint: the 35 numbered items of the manuscript and their dependencies |
 | `manuscript/` | The manuscript's source archive: `manuscript.tex`, the Python reference implementation and its data ([README](manuscript/README.md)) |
-| `scripts/` | Source checks run by CI, `extract_listings.py` for the archive, and `gen_reference_tests.py`, which writes `PriorityGamesTest/Reference.lean` |
+| `scripts/` | Source checks run by CI, `extract_listings.py` for the archive, and `gen_reference_tests.py`, which writes the generated test files of `PriorityGamesTest/` |
 
 Each library `L` has a root `PriorityGames/L.lean` that imports every file under
 `PriorityGames/L/`. After adding a file, regenerate the root with
 `lake exe mk_all --lib PriorityGames/L`.
 
 `Statements` holds the executable definitions of the manuscript with their syntactic lemmas:
-byte strings, menus and shortlex words (M2), and the guest language and naming fold (M3, under
-`Guest/` and `Surface/`). `lake test` checks them against the Python reference. To add a case,
-edit `scripts/gen_reference_tests.py` and rerun it.
+byte strings, menus and shortlex words (M2), the guest language and naming fold (M3, under
+`Guest/` and `Surface/`), the surface syntax and certificate checker (M4, `Surface/`), and the
+interpreter with its installations (M5, `Interpreter/`). `Claims.lean` states the results of
+Phases 2 and 3 (M6), with the definitions they need under `Claims/`. `lake test` checks the
+definitions against the Python reference. To add a case, edit `scripts/gen_reference_tests.py`
+and rerun it.
 
 ## Building
 

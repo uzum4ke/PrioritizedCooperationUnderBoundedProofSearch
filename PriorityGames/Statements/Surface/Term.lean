@@ -11,7 +11,11 @@ sentinel codes. The thirteen term tags are `0` to `c` in the wire encoding (`tag
 
 This file fixes the term syntax, its wire encoding, the binary Horner numerals `num` and the values
 of the word fragment (`evalWord`, as `teval` in `definitions.py` on that fragment). Formulas, the
-remaining operations and the full wire format are M4.
+remaining operations and the full wire format are in `Formula.lean` and later files (M4).
+
+Besides the thirteen constructors, a term may be a template argument `param j` (`?j.` on the
+wire, node `(30, j)` in `definitions.py`). It only occurs inside the body of a payload
+declaration and is replaced when the declaration is used.
 -/
 
 namespace PriorityGames.Surface
@@ -41,7 +45,9 @@ inductive Term where
   | beta (t : Term)
   /-- The recognizer `good`. -/
   | good (t u v w : Term)
-  deriving DecidableEq, Repr
+  /-- Argument `j` of a payload declaration (not a wire tag: printed `?j.`). -/
+  | param (j : ℕ)
+  deriving DecidableEq, Repr, Hashable
 
 namespace Term
 
@@ -66,6 +72,7 @@ def encode : Term → Bytes
   | inst t u => b!"a" ++ (t.encode ++ u.encode)
   | beta t => b!"b" ++ t.encode
   | good t u v w => b!"c" ++ (t.encode ++ (u.encode ++ (v.encode ++ w.encode)))
+  | param j => b!"?" ++ (binary j ++ b!".")
 
 /-- The numeral `SS0`. -/
 def two : Term := succ (succ zero)
