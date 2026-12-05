@@ -16,7 +16,7 @@ The plan, and the status of each milestone, are in [MILESTONES.md](MILESTONES.md
 | `PriorityGamesTest/` | Tests, run by `lake test`: the axiom-audit commands, and `Reference.lean`, `Checker.lean` and `Play.lean`, which check the definitions against the Python reference (generated, do not edit) |
 | `blueprint/src/` | Blueprint: the 35 numbered items of the manuscript and their dependencies |
 | `manuscript/` | The manuscript's source archive: `manuscript.tex`, the Python reference implementation and its data ([README](manuscript/README.md)) |
-| `scripts/` | Source checks run by CI, `extract_listings.py` for the archive, and `gen_reference_tests.py`, which writes the generated test files of `PriorityGamesTest/` |
+| `scripts/` | Source checks run by CI, `extract_listings.py` for the archive, `gen_reference_tests.py`, which writes the generated test files of `PriorityGamesTest/`, and `frozen.sha256`, the hashes of the frozen statement files |
 
 Each library `L` has a root `PriorityGames/L.lean` that imports every file under
 `PriorityGames/L/`. After adding a file, regenerate the root with
@@ -27,9 +27,9 @@ byte strings, menus and shortlex words (M2), the guest language and naming fold 
 `Guest/` and `Surface/`), the surface syntax and certificate checker (M4, `Surface/`), and the
 interpreter with its installations (M5, `Interpreter/`). `Claims/` states the results of
 Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, and the
-other files there hold the definitions the statements need. `lake test` checks the
-definitions against the Python reference. To add a case, edit `scripts/gen_reference_tests.py`
-and rerun it.
+other files there hold the definitions the statements need. CI checks the frozen files against
+`scripts/frozen.sha256`. `lake test` checks the definitions against the Python reference. To
+add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
 ## Building
 
@@ -46,6 +46,7 @@ python3 scripts/check_hygiene.py         # no sorry or axiom, import discipline,
 python3 scripts/check_blueprint.py --lean-decls blueprint/lean_decls   # all 35 numbered items
 lake exe checkdecls blueprint/lean_decls # every \lean{...} name in the blueprint exists
 python3 scripts/gen_reference_tests.py --check   # reference tests match the archive
+shasum -a 256 -c scripts/frozen.sha256   # frozen statements unchanged (sha256sum -c on Linux)
 ```
 
 The blueprint needs `pip install leanblueprint`, XeLaTeX and graphviz:

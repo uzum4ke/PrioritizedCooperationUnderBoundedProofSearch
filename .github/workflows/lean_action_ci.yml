@@ -21,6 +21,12 @@ jobs:
       - name: Proof hygiene
         run: python3 scripts/check_hygiene.py
 
+      # The statement files frozen at a gate (MILESTONES.md, decision 9). Changing one is a
+      # statement change: record it in MILESTONES.md section 10, regenerate the hashes and log
+      # the re-freeze.
+      - name: Frozen statements are unchanged
+        run: sha256sum --check --strict scripts/frozen.sha256
+
       # The archive's Python files match the Appendix H listings, and its data matches the receipt
       # (formula lengths and description hash) and passes the independent wire check.
       - name: Manuscript archive is consistent

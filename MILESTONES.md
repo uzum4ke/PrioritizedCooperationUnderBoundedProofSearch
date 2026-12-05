@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M5 done; M6 tests pass and its Phase 2 statements await review; Phase 3 statements now frozen at M13).
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M6 done; gate G1 reached).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -12,6 +12,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 - When an open decision (section 9) is settled, set its status there and log it.
 - If formalization changes a statement or finds an error in the manuscript, record it in **manuscript notes** (section 10).
 - Status values: `Not started`, `In progress`, `Blocked`, `Done`, `Optional`.
+- **Frozen statements** are the files listed with their SHA-256 in `scripts/frozen.sha256`, and CI fails if one of them changes. To change a frozen statement, record the change in section 10, get it reviewed, regenerate the hashes (`shasum -a 256 <files> > scripts/frozen.sha256`) and log the re-freeze. When a later gate freezes more files (M13, M17a), add them to that list.
 
 ---
 
@@ -21,7 +22,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 
 | Gate | Reached after | Status | Date |
 |---|---|---|---|
-| G1 | M6 | In progress | Tests pass; Phase 2 statements await review and freezing |
+| G1 | M6 | Done | 2026-12-05 |
 | G2 | M16 | Not started | |
 | G3 | M23 | Not started | |
 | G4 (optional) | M28 | Optional | |
@@ -36,7 +37,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M3 | Guest language: printers, parsers, recognizers | M | Done | 2026-12-05 | [`Guest/`](PriorityGames/Statements/Guest/) and [`Surface/`](PriorityGames/Statements/Surface/); results in [section 5, M3](#m3-guest-language-printers-parsers-recognizers-m). Checked against the Python reference by [`PriorityGamesTest/Reference.lean`](PriorityGamesTest/Reference.lean). Green CI: [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5). |
 | M4 | Surface syntax and certificate checker | M | Done | 2026-12-05 | [`Surface/`](PriorityGames/Statements/Surface/): formulas, reader, payload calculus, [`Checker`](PriorityGames/Statements/Surface/Checker.lean), [`Elaborator`](PriorityGames/Statements/Surface/Elaborator.lean); results in [section 5, M4](#m4-surface-syntax-and-certificate-checker-m). Checked by [`PriorityGamesTest/Checker.lean`](PriorityGamesTest/Checker.lean). Green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8). |
 | M5 | Interpreter and installation interface | M | Done | 2026-12-05 | [`Interpreter/`](PriorityGames/Statements/Interpreter/); `trace_unique` and `firstReturn_frame_injective` (the map `m` is monic); results in [section 5, M5](#m5-interpreter-and-installation-interface-m). Green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8). |
-| M6 | Statement file (Phases 1–2) and conformance tests | M | In progress | 2026-12-05 | Gate G1. Conformance tests pass ([`Play.lean`](PriorityGamesTest/Play.lean) added; green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117)). Phase 2 statements in [`Claims/Phase2.lean`](PriorityGames/Statements/Claims/Phase2.lean), awaiting review and freezing. The Phase 3 drafts in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean) are frozen at M13 (decision 9). See [section 5, M6](#m6-statement-file-phases-12-and-conformance-tests-m--g1). |
+| M6 | Statement file (Phases 1–2) and conformance tests | M | Done | 2026-12-05 | Gate G1 reached. Phase 2 statements in [`Claims/Phase2.lean`](PriorityGames/Statements/Claims/Phase2.lean), reviewed by the project owner and frozen ([`scripts/frozen.sha256`](scripts/frozen.sha256), checked by CI). Conformance tests pass ([`Play.lean`](PriorityGamesTest/Play.lean) added; green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117)). The Phase 3 drafts in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean) are frozen at M13 (decision 9). See [section 5, M6](#m6-statement-file-phases-12-and-conformance-tests-m--g1). |
 | M7 | Return-label analysis | M | Not started | | |
 | M8 | Stage composition and adequacy | S | Not started | | |
 | M9 | Names and evidence wires | S | Not started | | |
@@ -237,10 +238,10 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 - **Done when:** the Phase 2 statements are reviewed and frozen; tests pass in CI.
 - **Not frozen here:** the Phase 3 statements. They are parametric in the certificate-calculus interface that M13 designs against the APIs planned for M18 and M20, so they are frozen at M13 (decision 9). The statements of the concrete-installation theorems (Phase 5): their form depends on the formula representation chosen in M17a, and they are frozen there.
 
-**M6 progress (2026-12-05).** The tests are complete and pass in CI; the Phase 2 statements await review.
+**M6 results (2026-12-05).** The tests are complete and pass in CI; the Phase 2 statements are reviewed and frozen. Gate G1 is reached.
 - *Tests.* `PriorityGamesTest/Play.lean` (generated, 41 `#guard`s) reproduces `play_checks` and the comb assertions of the Appendix G listing: the budget-one outcomes `(E, D)` against `DU_1` and `(E, E)` against `EU_1` in both installations (by action identifier, `(3, 2)` and `(3, 3)`), each with its trace accepted by `Trace` and rejected when extended, reversed or given the wrong action; the `RM:0` sink and the one-instruction register machine; all 768 comb parses with `Ret = {D, E}`; for all 768 combs, the paired joint target whose first conjunct is the projected root target and differs from the second, with 256 distinct targets per budget; and the remaining `Ret` cases, the joint string and the query-closure identities. With `Reference.lean` (the 10,000 two-character ranks among its 177 guards) and `Checker.lean`, this is the test suite of M6.
 - *Statements.* Every item of Phases 2 and 3 is stated as a `def … : Prop` in the namespace `PriorityGames.Claims`; [`Claims.lean`](PriorityGames/Statements/Claims.lean) imports both files. [`Claims/Phase2.lean`](PriorityGames/Statements/Claims/Phase2.lean) (M7–M12, frozen at G1) is stated against the executable interpreter, with the standard-model readings of (14) and (16) and correct ground graphs as hypotheses (`StandardModel`); its definitions are in `Claims/Support.lean` and `Claims/Games.lean`. [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean) (M13–M16, drafts frozen at M13) is stated over `LobData` (`Claims/Lob.lean`: provability on Foundation sentences, decision D5, and the formulas of an installation), parametric in the interface laws `Laws` that M13 writes, with Lemmas 16 and 25 entering through their premise displays (`Premise8`, `ContextualPremise`). Not stated here: Lemmas 16 and 25 themselves, Corollary 28 and the PA forms of Propositions 8 and 32 (Phase 5, frozen at M17a).
-- *For the reviewer (G1, Phase 2 only).* Points that need a decision before freezing: (1) Proposition 15's tracking claim is `Nat.Partrec` on codes (D4); (2) Propositions 14 and 35 assume that the checker rejects words of fewer than three bytes (`RejectsShort`), matching the reference interpreter (see the M5 note). The points about the Phase 3 drafts moved to M13.
+- *Review and freeze.* The Phase 2 statements were written by Claude and reviewed and approved by the project owner on 2026-12-05, including the two choices put to the reviewer: (1) Proposition 15's tracking claim is `Nat.Partrec` on codes (D4); (2) Propositions 14 and 35 assume that the checker rejects words of fewer than three bytes (`RejectsShort`), matching the reference interpreter (see the M5 note). The frozen files are `Claims/Phase2.lean` and the definitions written for it, `Claims/Support.lean` and `Claims/Games.lean`; their hashes are in `scripts/frozen.sha256`, and CI checks them. The M2–M5 definitions the statements rest on are not hashed, so that later milestones can add syntactic lemmas next to them. The conformance tests guard their behaviour, and a change that alters what a frozen statement says is a statement change (section 10, R7). The points about the Phase 3 drafts moved to M13.
 
 ### Phase 2. Results that need only soundness and counting
 
@@ -470,7 +471,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | R4 | Two provability predicates (payload calculus and Foundation's) must be related inside PA for M24. | Choose the route in M0 (decision 6). If costly, state the consequence of the second incompleteness theorem for the payload predicate directly. |
 | R5 | Compiler verification (M27a–c) dominates the tail of the project. | Phase 6 is optional (decision 1). |
 | R6 | Upstream churn in Mathlib and Foundation. | Pin commits; bump on a schedule, never mid-milestone. |
-| R7 | Formalization uncovers statement errors. | Record every statement change in section 10; re-freeze `Statements` after each change. |
+| R7 | Formalization uncovers statement errors. | Record every statement change in section 10; re-freeze after each change by regenerating `scripts/frozen.sha256` (section "How to update this file"). |
 | R8 | The accompanying source archive is not available. | Obtain it in M0. Without it, M6 can only use the fixtures printed in Appendices G and H, and M26 and M28 cannot be checked against the published formula archive. Resolved in M0: the archive is in `manuscript/`, its data regenerated and checked against the manuscript's numbers. If the original archive turns up, compare its `link-receipt.json`. |
 | R9 | Interface hypotheses in Phase 3 drift from what Phase 5 can provide, or quietly assume conclusions. | D5 (shared formula syntax), the M13 instantiation check, and freezing the Phase 3 statements only once the interface is checked (decision 9). |
 
@@ -504,6 +505,7 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-05** M6 done; gate G1 reached. The project owner reviewed and approved the Phase 2 statements (`PriorityGames/Statements/Claims/Phase2.lean`), including `Nat.Partrec` on codes for Proposition 15 and the short-word hypothesis of Propositions 14 and 35. They are frozen: `scripts/frozen.sha256` holds the hashes of `Claims/Phase2.lean`, `Claims/Support.lean` and `Claims/Games.lean`, and a new CI step fails if one of them changes. Phase 3 statements are frozen at M13 and Phase 5 statements at M17a (decision 9).
 - **2026-12-05** Plan revised; decision 9 adopted. The Phase 3 statements depend on the certificate-calculus interface that M13 designs, so they are frozen at M13 instead of G1; G1 now freezes the Phase 1 and 2 statements. M6 hands over the Phase 3 drafts, and M13 takes over the review points about them (the contextual premise of Theorem 27, the literal-bound case of Proposition 33, the laws of Lemma 34's compared calculus, the computability of Phase 3 cutoffs and generators). `Claims.lean` is split into `Claims/Phase2.lean` and `Claims/Phase3.lean`; the declaration names are unchanged.
 - **2026-12-05** M4, M5 and the M6 tests pass CI on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8): [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) (build with `--wfail`, tests including the `Reference`, `Checker` and `Play` guards, `axiom-audit`, `checkdecls`, blueprint PDF and web).
 - **2026-12-05** M6 in progress: conformance tests complete (`PriorityGamesTest/Play.lean`, generated; with `Reference.lean` and `Checker.lean`); statements of Phases 2 and 3 drafted in `PriorityGames/Statements/Claims.lean`, awaiting review. Decision 9 proposed (Phase 3 conclusions frozen at G1, interface laws at M13). Blueprint items link their statements.
