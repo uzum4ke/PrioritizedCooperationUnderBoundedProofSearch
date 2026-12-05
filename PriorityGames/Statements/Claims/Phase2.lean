@@ -34,7 +34,7 @@ def SourceInspection : Prop :=
 
 /-- **Proposition 11** (leaf support). `supp : T_G ⇒ P_f` is the unique fold taking leaves to
 singletons and guard nodes to binary union; its values are finite and inhabited; it preserves the
-unit and the Kleisli extension (6) (hence naturality and multiplication). -/
+unit and the Kleisli extension, equation (2) (hence naturality and multiplication). -/
 def LeafSupport : Prop :=
   ∀ (G X Y : Type),
     (∀ T : Tree G X, (Tree.supp T).Finite ∧ (Tree.supp T).Nonempty) ∧
@@ -112,6 +112,24 @@ def ChangeOfSource : Prop :=
   ∀ (Γ Δ : Type) (D : Decoder Γ) (H : Γ → Formula) (v : Δ → Γ) (n : ℕ),
     ∃ θ : pullback v (Ev D n H) ≃ Ev (reindex D v) n (H ∘ v),
       ∀ q, (θ q : Δ × Bytes) = ((q : Δ × (Γ × Bytes)).1, (q : Δ × (Γ × Bytes)).2.2)
+
+/-- **Section 3**, proof transformations: the identity is a proof transformation with the
+identity grade function, and the composite of two proof transformations at a frame is one, with
+the composite grade function and the composite maps on fibres. -/
+def ProofTransformations : Prop :=
+  (∀ (Γ : Type) (D : Decoder Γ) (H : Γ → Formula) (x : Γ),
+    ∃ i : ProofTransformation D D H H x, i.ρ = id ∧ ∀ n w, (i.map n w : Bytes) = w) ∧
+  (∀ (Γ : Type) (D D' D'' : Decoder Γ) (H H' H'' : Γ → Formula) (x : Γ)
+    (f : ProofTransformation D D' H H' x) (g : ProofTransformation D' D'' H' H'' x),
+    ∃ c : ProofTransformation D D'' H H'' x, c.ρ = g.ρ ∘ f.ρ ∧
+      ∀ n w, (c.map n w : Bytes) = g.map (f.ρ n) (f.map n w))
+
+/-- **Section 3**, closed evidence: for a single-end checker (closed or padded) the frame enters
+the evidence wire only through the goal, `Ev_n(H) ≅ Γ ×_Sent Pr_n`, with `Pr_n` the words of
+length at most `n` and their ends at any fixed frame `x₀`. -/
+def ClosedEvidence : Prop :=
+  ∀ (I : Installation), I.singleEnd = true → ∀ (x₀ : Frame) (n : ℕ) (H : Frame → Formula),
+    Ev I.decode n H = {p | p.2.length ≤ n ∧ I.decode x₀ p.2 = some (H p.1)}
 
 /-! ## M10. Soundness and protection -/
 

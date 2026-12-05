@@ -309,6 +309,20 @@ def reindex {Γ Δ : Type} (D : Decoder Γ) (v : Δ → Γ) : Decoder Δ := fun 
 def pullback {Γ Δ : Type} (v : Δ → Γ) (S : Set (Γ × Bytes)) : Set (Δ × (Γ × Bytes)) :=
   {q | q.2 ∈ S ∧ v q.1 = q.2.1}
 
+/-- The fibre `Cert_n(H)(x)` of the evidence wire over the frame `x`. -/
+def Cert {Γ : Type} (D : Decoder Γ) (n : ℕ) (H : Γ → Formula) (x : Γ) : Set Bytes :=
+  {w | (x, w) ∈ Ev D n H}
+
+/-- A **proof transformation** at the frame `x` (Section 3), from the evidence of `H` under `D` to
+that of `H'` under `D'`: a monotone grade function `ρ` and maps from the fibre at grade `n` to the
+fibre at grade `ρ n` that commute with the grade inclusions. -/
+structure ProofTransformation {Γ : Type} (D D' : Decoder Γ) (H H' : Γ → Formula) (x : Γ) where
+  ρ : ℕ → ℕ
+  mono : Monotone ρ
+  map : (n : ℕ) → Cert D n H x → Cert D' (ρ n) H' x
+  compat : ∀ n n' (w : Bytes) (h : w ∈ Cert D n H x) (h' : w ∈ Cert D n' H x), n ≤ n' →
+    (map n' ⟨w, h'⟩ : Bytes) = map n ⟨w, h⟩
+
 /-! ## Finite support (Section 8) -/
 
 /-- The exception set `E_k = {t : L_k(t) ≠ a_r}` of the installation `I`. -/

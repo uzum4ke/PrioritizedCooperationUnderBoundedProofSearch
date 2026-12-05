@@ -6,8 +6,8 @@ reference (`manuscript/source/definitions.py`) or a fixture of `manuscript/manus
 computes. The cases follow `manuscript/source/check.py`:
 
 * `PriorityGamesTest/Reference.lean` (M2, M3): `source_checks` and the `rankword` check;
-* `PriorityGamesTest/Checker.lean` (M4): `kernel_checks` and the checker cases of
-  `compiler_checks`;
+* `PriorityGamesTest/Checker.lean` (M4, M6): `kernel_checks`, and the checker cases and the 774
+  quotient-step endpoints of `compiler_checks`;
 * `PriorityGamesTest/Play.lean` (M5, M6): `play_checks` (the budget-one outcomes in both
   installations, mutated traces, the register machine), the 768 comb parses, and the assertions
   of the Appendix G listing about `Ret`, the query strings and the combs.
@@ -297,8 +297,8 @@ def end_lit(e):
 def gen_checker(f):
     L = []
     header(L, "Reference tests for the certificate checker (M4)", "Checker",
-           "The cases follow `kernel_checks`\nand the checker cases of `compiler_checks` in "
-           "`manuscript/source/check.py`.")
+           "The cases follow `kernel_checks`\nand the checker cases and quotient-step endpoints of "
+           "`compiler_checks` in\n`manuscript/source/check.py`.")
     w = L.append
     w("open PriorityGames PriorityGames.Bytes PriorityGames.Surface")
     w("")
@@ -431,8 +431,105 @@ def gen_checker(f):
         assert k.numer(k.num(x)) == (x,)
         w(f"#guard (Term.num {x}).numer == some {x} && (Term.num {x}).encode == {lit(k.encode(k.num(x)))}")
     w("")
+    gen_division(w)
     w("end PriorityGamesTest.Checker")
     return "\n".join(L) + "\n"
+
+
+DIVISORS = (1, 2, 3, 7, 8, 20)
+DIVISION_LEAN = r'''/-! ## Quotient-step endpoints (`compiler_checks`, Appendix F.4)
+
+A port of `prefix_rules` in `division.py`: for each binary digit of `n`, a rule
+`∀x (E(D, r, x, 0) → E(D, r', A(b, x), 0))` or its two-variable form, its numeral arguments and
+its end; then the closing rule. Instantiating each rule at its arguments must give `old → end`,
+chaining from `E(D, 0, 0, 0)` to `v = ⌊p / D⌋` at `p = n̄`. As in `check.py`, this runs for six
+divisors and `n < 129`: the 774 inputs of "Extent of the executable checks". -/
+
+namespace Division
+
+def one : Term := .succ .zero
+def two : Term := .succ one
+
+/-- `E(D, r, p, v)`: `p = D·v + r`. -/
+def E (D r : ℕ) (p v : Term) : Formula := .eq p (.add (.mul (Term.num D) v) (Term.num r))
+
+/-- `A(b, p) = 2·p + b`. -/
+def A (b : Bool) (p : Term) : Term := .add (.mul two p) (if b then one else .zero)
+
+/-- The closing end `v = ⌊p / D⌋`. -/
+def eqEnd (D : ℕ) (p v : Term) : Formula := .eq v (.quot p (Term.num D))
+
+/-- `prefix_rules(D, n)`: the rules, their arguments and their ends. -/
+def prefixRules (D n : ℕ) : List (Formula × List Term × Formula) := Id.run do
+  let bits := if n = 0 then [] else (Nat.toDigits 2 n).map (· == '1')
+  let mut p := 0
+  let mut q := 0
+  let mut r := 0
+  let mut out : Array (Formula × List Term × Formula) := #[]
+  for b in bits do
+    let s := 2 * r + (if b then 1 else 0)
+    let j := s / D
+    let r' := s % D
+    let rule : Formula × List Term :=
+      if q = 0 ∧ j = 0 then
+        (.all (.imp (E D r (.var 0) .zero) (E D r' (A b (.var 0)) .zero)), [Term.num p])
+      else
+        (.all (.all (.imp (E D r (.var 1) (.var 0)) (E D r' (A b (.var 1)) (A (j == 1) (.var 0))))),
+          [Term.num p, Term.num q])
+    p := 2 * p + (if b then 1 else 0)
+    q := 2 * q + j
+    r := r'
+    out := out.push (rule.1, rule.2, E D r (Term.num p) (Term.num q))
+  out := out.push (.all (.all (.imp (E D r (.var 1) (.var 0)) (eqEnd D (.var 1) (.var 0)))),
+    [Term.num p, Term.num q], eqEnd D (Term.num n) (Term.num (n / D)))
+  return out.toList
+
+/-- `instance(rule[1], term)`: drop the outer quantifier and instantiate its variable. -/
+def inst1 (f : Formula) (t : Term) : Formula :=
+  match f with
+  | .all b => b.instantiate t
+  | f => f
+
+/-- The assertions of `compiler_checks` at `(D, n)`. -/
+def chains (D n : ℕ) : Bool :=
+  let step (acc : Bool × Formula) (x : Formula × List Term × Formula) : Bool × Formula :=
+    (acc.1 && (x.2.1.foldl inst1 x.1).encode == (Formula.imp acc.2 x.2.2).encode, x.2.2)
+  let res := (prefixRules D n).foldl step (true, E D 0 .zero .zero)
+  res.1 && res.2 == eqEnd D (Term.num n) (Term.num (n / D))
+
+end Division
+'''
+
+
+def gen_division(w):
+    """The quotient-step endpoints of `compiler_checks`: a Lean port of `prefix_rules`, checked
+    against the reference on samples and then run on all 774 inputs, as `check.py` does."""
+    import division  # noqa: E402
+
+    total = 0
+    for D in DIVISORS:
+        for n in range(129):
+            old = division.E(D, 0, division.zero, division.zero)
+            for rule, args, end in division.prefix_rules(D, n):
+                instance = rule
+                for term in args:
+                    instance = k.instance(instance[1], term)
+                assert k.encode(instance) == k.encode((23, old, end))
+                old = end
+                total += 1
+            assert old == division.eq_end(D, k.num(n), k.num(n // D))
+    for line in DIVISION_LEAN.splitlines():
+        w(line)
+    w("")
+    for D, n in ((7, 128), (3, 127), (20, 5), (1, 0)):
+        rows = ", ".join(
+            f"({lit(k.encode(rule))}, {lit(k.encode(end))})"
+            for rule, _, end in division.prefix_rules(D, n)
+        )
+        w(f"#guard ((Division.prefixRules {D} {n}).map fun x => (x.1.encode, x.2.2.encode)) == [{rows}]")
+    w(f"#guard ({list(DIVISORS)}.map fun D => ((List.range 129).map fun n => (Division.prefixRules D n).length).sum).sum == {total}")
+    w(f"#guard {list(DIVISORS)}.all fun D => (List.range 129).all fun n => Division.chains D n")
+    w("")
 
 
 def gen_play(f):

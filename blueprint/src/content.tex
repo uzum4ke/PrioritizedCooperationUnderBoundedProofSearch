@@ -17,7 +17,9 @@
 This blueprint lists the 35 numbered items of the manuscript, Definition~1 to Proposition~35,
 with the dependencies between them. Under each item, the milestones of \texttt{MILESTONES.md}
 that formalize it are listed (section~7 of that file, the coverage table). Unnumbered claims are
-tracked in the same coverage table and are added here when a milestone states them in Lean.
+tracked in the same coverage table. Once a milestone states one in Lean, its name joins the
+\texttt{\textbackslash lean} list of the numbered item nearest to it in the manuscript, with a
+note after that item.
 A name in \texttt{PriorityGames.Claims} is the statement of a result, not its proof (drafted in
 milestone M6; Phase 2 statements are frozen at gate G1 and Phase 3 statements at M13):
 such an item gets \texttt{\textbackslash leanok} only when a theorem proving the statement exists.
@@ -111,13 +113,17 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Exposing an implementation]
   \label{prop:exposure}
-  \lean{PriorityGames.Claims.Exposure}
+  \lean{PriorityGames.Claims.Exposure,
+    PriorityGames.Claims.ForwardWires}
   \uses{def:observed-play}
   On annotated forward carriers there is a cartesian, product-preserving comonadic exposure
   $\Lit(X, \sim_X) = (X, =)$. On a representative it returns its underlying function. At a point
   $s : 1 \to P_D$, its exposed point is exactly the byte string $s$.
 \end{proposition}
 \milestones{M12}
+\unnumbered{Section~3: forward wires compose by composing their plays and tensor by pairing them,
+  and the discrete objects recover the forward maps of Definition~\ref{def:open-game}
+  (\texttt{ForwardWires}, M12).}
 
 \begin{proposition}[The encounter]
   \label{prop:encounter}
@@ -178,7 +184,8 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Change of source and budget]
   \label{lem:change-of-source}
-  \lean{PriorityGames.Claims.ChangeOfSource}
+  \lean{PriorityGames.Claims.ChangeOfSource,
+    PriorityGames.Claims.ProofTransformations, PriorityGames.Claims.ClosedEvidence}
   \uses{def:certificate}
   Reindexing both the checker and the goal along $v : \Delta \to \Gamma$ gives a canonical
   isomorphism
@@ -186,6 +193,9 @@ $\ell(0) = 1$.
   It commutes with every grade inclusion and with further changes of source.
 \end{lemma}
 \milestones{M9}
+\unnumbered{Section~3: proof transformations compose, with the composite grade function; for the
+  closed checker $\Ev_n(H) \cong \Gamma \times_{\Sent} \mathrm{Pr}_n$
+  (\texttt{ProofTransformations}, \texttt{ClosedEvidence}, M9).}
 
 \chapter{Computing return labels on a source wire}
 
@@ -272,7 +282,8 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Closed half-budget lifting]
   \label{lem:half-budget-lifting}
-  \lean{PriorityGames.Claims.Lemma17, PriorityGames.Claims.HalfBudgetLifting}
+  \lean{PriorityGames.Claims.Lemma17, PriorityGames.Claims.HalfBudgetLifting,
+    PriorityGames.Claims.Thresholds}
   There is an algorithm taking a formula $F(x)$, an integer $K_0$, and a $\PA$ derivation of
   $\forall k > K_0\, (\Box^*_{\lfloor k/2 \rfloor} F(k) \to F(k))$ to an integer $K$ and a $\PA$
   derivation of $\forall k > K\, F(k)$. From the latter it prints a closed $\Sstar$ certificate
@@ -284,6 +295,8 @@ $\ell(0) = 1$.
   The explicit construction is in Appendix~B.2.
 \end{proof}
 \milestones{M14, M20}
+\unnumbered{Appendix~B.2: $a + b\ell(k) \le \lfloor k/h \rfloor$ for $k \ge T_h(a, b) = \max\{64,
+  2ha, (2hb)^2\}$ (\texttt{Thresholds}, M13).}
 
 \begin{theorem}[Logarithmic certificates in $\Sstar$]
   \label{thm:log-certificates}
@@ -381,7 +394,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[A direct lower bound for the printed combs]
   \label{prop:comb-lower-bound}
-  \lean{PriorityGames.Claims.CombLowerBound}
+  \lean{PriorityGames.Claims.CombLowerBound,
+    PriorityGames.Claims.CombCounting}
   \uses{cor:least-cutoff}
   Let $n = m + 1$ count all guards of a printed comb, including its root. For every $k > 0$ in
   $\Sstar$ and $|u| = m$,
@@ -394,6 +408,9 @@ $\ell(0) = 1$.
   Count the bytes of the quoted comb that every accepted word must contain.
 \end{proof}
 \milestones{M11}
+\unnumbered{Section~8: at most $N_b(k)$ of the $2^m$ eligible combs elicit a nondefault commitment
+  at budget $k$, and $m = \lfloor k/(2\ell(k)) \rfloor$ gives a failing template at any positive $k$
+  (\texttt{CombCounting}, M11).}
 
 \chapter{Contextual evidence and its uniform sections}
 
@@ -455,7 +472,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Comparison at a fixed arithmetic endpoint]
   \label{prop:fixed-endpoint}
-  \lean{PriorityGames.Claims.Proposition29}
+  \lean{PriorityGames.Claims.Proposition29,
+    PriorityGames.Claims.NoUniformClosedSection}
   \uses{def:certificate}
   For the same surface sentence at a given frame, closed evidence embeds in contextual evidence
   at cost one character, and contextual evidence admits an effective transformation to closed
@@ -471,6 +489,8 @@ $\ell(0) = 1$.
   bound.
 \end{proof}
 \milestones{M15}
+\unnumbered{Section~9.3: no section of closed evidence over all accepted templates on a common tail
+  (\texttt{NoUniformClosedSection}, M15).}
 
 \chapter{Closing the encounter with designer payoffs}
 
@@ -543,7 +563,8 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Half-budget closure in the compared calculus]
   \label{lem:compared-closure}
-  \lean{PriorityGames.Claims.Lemma34}
+  \lean{PriorityGames.Claims.Lemma34,
+    PriorityGames.Claims.PaddedChecker}
   From the display (8) of Lemma~\ref{lem:positive-branches}, read in the compared calculus $S$,
   one constructs $K$ and an $S$-proof of $\forall k > K\, P(k)$.
 \end{lemma}
@@ -553,6 +574,8 @@ $\ell(0) = 1$.
   $B_k = \Box_{g(k)} \psi(k)$, then argue as in bounded L\"ob (Appendix~C).
 \end{proof}
 \milestones{M16}
+\unnumbered{Appendix~C: the padded checker keeps linear exact quotation but fails logarithmic
+  specialization and the lifting conclusion (\texttt{PaddedChecker}, M16).}
 
 \begin{proposition}[Trace adequacy]
   \label{prop:trace-adequacy}
