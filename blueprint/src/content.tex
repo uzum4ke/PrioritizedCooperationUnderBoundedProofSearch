@@ -27,6 +27,9 @@ $\ell(0) = 1$.
 
 \begin{definition}[Menu, source and budget]
   \label{def:menu-source-budget}
+  \lean{PriorityGames.Menu, PriorityGames.Installed.aid, PriorityGames.Bytes,
+    PriorityGames.Words.rankEquiv, PriorityGames.Words.shortlex_iff_rank_lt}
+  \leanok
   A \emph{menu} is an ordered list $A = (a_1, \dots, a_r)$ of distinct actions, $r \ge 1$; $A$
   also denotes its set of actions. At first enumeration each action receives an immutable
   identifier. The \emph{default} is $a_r$. A \emph{source} is a finite byte string. A
@@ -132,12 +135,16 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Literal retraction and specialization]
   \label{prop:literal-retraction}
+  % M3 formalizes the second sentence (Q on literal byte strings); the rest is M9 and M21, so
+  % there is no \leanok yet.
+  \lean{PriorityGames.Surface.evalWord_name, PriorityGames.Surface.name_injective,
+    PriorityGames.Surface.unname_name}
   \uses{def:menu-source-budget}
   On source codes $\val \circ \name = \id$ in $\PA$. On literal byte strings $Q$ is monic and
   has a computable inverse on its image. On a fixed printed template its dependence on the budget
   is a fixed term context filled with $\bud$.
 \end{proposition}
-\milestones{M9, M21}
+\milestones{M3, M9, M21}
 
 \chapter{Evidence at the two play ports}
 

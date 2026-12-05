@@ -1,1 +1,12 @@
 import PriorityGames.Statements.Basic
+import PriorityGames.Statements.Bytes
+import PriorityGames.Statements.Guest.Canonical
+import PriorityGames.Statements.Guest.Comb
+import PriorityGames.Statements.Guest.Literal
+import PriorityGames.Statements.Guest.Recognizer
+import PriorityGames.Statements.Guest.RegisterMachine
+import PriorityGames.Statements.Guest.Tree
+import PriorityGames.Statements.Menu
+import PriorityGames.Statements.Surface.Name
+import PriorityGames.Statements.Surface.Term
+import PriorityGames.Statements.Words

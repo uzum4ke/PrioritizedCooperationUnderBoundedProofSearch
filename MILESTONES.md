@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 and M1 done).
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M3 done).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -32,8 +32,8 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 |---|---|---|---|---|---|
 | M0 | Library audit, toolchain decision, inputs | S | Done | 2026-12-05 | Audit verdicts, outside checks and re-sizing in [section 5, M0](#m0-library-audit-toolchain-decision-inputs-s). Archive in [`manuscript/`](manuscript/README.md). The pinned set builds (this repo's CI; Foundation's own CI at the pinned commit). Decisions 4 and 6 proposed, awaiting confirmation. |
 | M1 | Repository scaffold and proof hygiene | S | Done | 2026-12-05 | First green CI on GitHub: [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166) on commit [`02f5dd8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/02f5dd8). Blueprint lists all 35 numbered items. |
-| M2 | Menus, sources and words | S | Not started | | |
-| M3 | Guest language: printers, parsers, recognizers | M | Not started | | |
+| M2 | Menus, sources and words | S | Done | 2026-12-05 | [`Bytes`](PriorityGames/Statements/Bytes.lean), [`Words`](PriorityGames/Statements/Words.lean), [`Menu`](PriorityGames/Statements/Menu.lean); results in [section 5, M2](#m2-menus-sources-and-words-s). `\|W_k\| = N_b(k)` is proved for the nonempty words searched at `k > 0`; with the empty word, `\|W_k\| = 1 + N_b(k)`. |
+| M3 | Guest language: printers, parsers, recognizers | M | Done | 2026-12-05 | [`Guest/`](PriorityGames/Statements/Guest/) and [`Surface/`](PriorityGames/Statements/Surface/); results in [section 5, M3](#m3-guest-language-printers-parsers-recognizers-m). Checked against the Python reference by [`PriorityGamesTest/Reference.lean`](PriorityGamesTest/Reference.lean). |
 | M4 | Surface syntax and certificate checker | M | Not started | | |
 | M5 | Interpreter and installation interface | M | Not started | | |
 | M6 | Statement file (Phases 1–3) and conformance tests | M | Not started | | Gate G1 |
@@ -184,10 +184,27 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 - **Deliverables:** ordered menus with immutable identifiers and default last; sources as byte strings; words over the 100-character alphabet in `string.printable` order; the rank-to-word bijection.
 - **Done when:** the bijection and `|W_k| = N_b(k)` are proved.
 
+**M2 results (2026-12-05).** All in `PriorityGames.Statements`, sorry-free.
+- *Menus* (`Menu.lean`). `Menu α`: a nonempty duplicate-free list of actions with `default` the last one. The installed menus of Appendix A: `Installed.menugood`, the immutable identifiers `aid` (bench actions `C`–`F`, then `act_n`), `menucode` and `getmenu`, with `getmenu_menucode`, `aid_injOn` and `Menu.ofGood`.
+- *Sources* (`Bytes.lean`). `Bytes := List UInt8`, with the byte-level readers that M3 needs: lines, canonical decimals (`readCanonical_eq_some_iff`), identifiers, the UTF-8 test, and the sentinel code `wordnum` with its inverse `decodeWord`.
+- *Words* (`Words.lean`). `rankEquiv : SearchWord b k ≃ Fin N` is the rank-to-word bijection of the scan (6), with the zero-budget convention (`N = 1` and the empty word at `k = 0`); `unrank_eq_some_iff` says `w_j` is the unique word of rank `j`; `shortlex_iff_rank_lt` says rank order is shortlex order. `card_nonemptyWord`: there are `N_b(k)` nonempty words of length at most `k`. `rankword` instantiates the enumeration with the 100 characters of `string.printable`.
+
+*On `|W_k| = N_b(k)`.* Section 3 defines `W_n = {w : |w| ≤ n}`, which contains the empty word, so `card_word` proves `|W_k| = 1 + N_b(k)`. The manuscript only uses `N_b(k)` for the nonempty candidates searched at `k > 0` (Theorem 21, Section 8), which is `card_nonemptyWord`. The plan's wording was loose; the manuscript is consistent.
+
 #### M3. Guest language: printers, parsers, recognizers (M)
 - **Covers:** Appendix D printer and parser, (18), (19). Appendix A literal-variant scanner and the opaque register-machine language. The `Ret` box of Section 4. The recognizer (10) with `lad`, `head` and the budget reader of Section 9.1. The comb family of Section 8. The naming fold (1).
 - **Deliverables:** executable definitions with their purely syntactic lemmas.
 - **Done when:** parse-after-print (18), the address lemma (19) and pairwise distinctness of comb texts are proved.
+
+**M3 results (2026-12-05).** All in `PriorityGames.Statements`, sorry-free.
+- *Parse-after-print (18).* `Guest.parse_ops` for the generic parser `P_j` on classified lines, and for the canonical printer `Canonical.parse_body` (`P_j(E_j(T) v) = (T, v)`) with its converse `eq_body_of_parse`; on whole texts `parseText_print`, `eq_print_of_parseText` and `print_injective`.
+- *The address lemma (19).* `compile o T` is `C_o(T)`; `length_compile` gives `|C_o(T)| = n(T)`, and `LocatedAt.node` says that if `C_o(node(d, b, U, V))` sits at `o` in a code, then the instruction at `o` is `ask(d, b, f)` with `f = o + 1 + n(U)`, `C_{o+1}(U)` sits at `o + 1` and `C_f(V)` sits at `f`.
+- *Comb texts.* `combText_injective`: distinct bit strings give distinct comb texts, at every budget; `combText_injective_of_menugood` for `a_i` and the default of an installed menu; `nodup_combTexts` for the `2^m` combs of length `m`.
+- *Other deliverables.* The literal-variant scanner (`Literal.normrowsRaw`, a line-by-line port of the raw mode of `normrows`) and `treeview`; `Ret` with `ret_print` and the identity (4) for a printed root (`mem_ret_root`); the `RM:` syntax with the list code (`unlist_listint`, `listint_unlist`); the ladder printer with `lad` (`ladread_ladder`), `head` and `β` (`beta_ladder`, `beta_print`); the recognizer (10) (`good_print`, `eq_of_good`, `good_combText`); surface terms and the naming fold `Q` of (1), with `evalWord_name` (`Q(s)` evaluates to the code of `s`), `name_injective` and the computable inverse `unname` (`unname_name`).
+
+*Representation.* The Python reference parses into a flat code with a stack. The Lean parser builds the tree, and `compile 0` gives the flat code `C_0(T)`; the tests check that it equals the reference's. The syntactic lemmas live next to their definitions in `Statements` (its docstring now says so).
+
+*Tests.* `scripts/gen_reference_tests.py` writes `PriorityGamesTest/Reference.lean` from the reference and the fixtures of `manuscript.tex`, and CI checks that it is current. Its 178 `#guard`s compare the Lean definitions with the reference on: ranks (all 10,000 two-character ranks and the edges), menus, ladders, 15 comb texts and their parses, `good` and `β` on all 768 combs of `check.py`, the literal cases and `Ret`, the list code and `RM:` texts, and `Q`. This is part of the M6 test suite.
 
 #### M4. Surface syntax and certificate checker (M)
 - **Covers:** Appendix B: terms and formulas with the eight ground symbols, the wire encoding, the line-list payload calculus with its fourteen schemes and declarations, the six certificate constructors, the graph translation and logical lowering. The contextual elaborator (11).
@@ -366,7 +383,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 5 | Exposing an implementation | M12 |
 | Proposition 6 | The encounter | M12 |
 | Proposition 7 | Source inspection distinguishes equal plays | M7 |
-| Proposition 8 | Literal retraction and specialization | M9, M21 |
+| Proposition 8 | Literal retraction and specialization | M3 (`Q` on literal strings), M9, M21 |
 | Definition 9 | Certificate for a goal | M9 |
 | Lemma 10 | Change of source and budget | M9 |
 | Proposition 11 | Leaf support | M7 |
@@ -449,7 +466,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 5 | Scope of M25: soundness-based extraction only, or also the Friedman-and-realizability route and the effective-topos bridge. | Soundness-based extraction is already in M10; treat the rest as optional. | Open |
 | 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. | Proposed in M0; to confirm |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
-| 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. | Adopted in M1 |
+| 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
 
 ---
 
@@ -465,6 +482,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-05** M3 done. Guest language in `PriorityGames/Statements/Guest/` and `Surface/`: canonical printer and parser with parse-after-print (18), the compiler `C_o` with the address lemma (19), the literal-variant scanner, `treeview` and `Ret`, the `RM:` syntax, the ladder with `lad`, `head` and `β`, the recognizer (10), the combs with pairwise distinct texts, and the naming fold (1) with its inverse. `PriorityGamesTest/Reference.lean` (generated by `scripts/gen_reference_tests.py`, checked in CI) compares them with the Python reference. Proposition 8's literal part is formalized and linked in the blueprint.
+- **2026-12-05** M2 done. Menus with immutable identifiers and default last, sources as byte strings, and the shortlex rank-to-word bijection with `N_b(k)` nonempty words of length at most `k` (`card_nonemptyWord`). Since `W_k` contains the empty word, `|W_k| = 1 + N_b(k)` (`card_word`); see section 5, M2. Definition 1 is linked in the blueprint. `lakefile.toml` now sets `allowNonModules = true` (decision 8).
 - **2026-12-05** M0 done. The Foundation audit marks (a) available, (b) (c) (d) adapt, (e) build, and (f) adapt for recursion and sequences but build for definitional extensions (section 5, M0 results). The pinned set builds: this repository's CI builds against it, and Foundation's own CI ran `lake build Foundation --wfail` successfully at commit `175a8c13`, whose toolchain and Mathlib revision (`fc4f59e5`, `v4.36.0`) are the ones pinned here. The source archive is in `manuscript/`: the author's `manuscript.tex`, the ten Appendix H files extracted verbatim, and `cde-names.json.gz` and `link-receipt.json` regenerated by `install.py`, with lengths equal to the Appendix F.3 table; `check.py` passes. Re-sized M19 (M to L), M24 (L to M) and M25 (M–L to L); M17b and M18 stay L. Decisions 4 and 6 proposed, awaiting confirmation.
 
 - **2026-12-05** M1 done. The repository is public at https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch. The first push passed every step of "Lean Action CI" (source checks, `lake build --wfail`, tests, `axiom-audit`, the headline axiom printout, the blueprint PDF and web build): [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166). Before the push, a local stand-in for `axiom-audit` with the same selection rule (declarations defined in modules under `PriorityGames`) passed on all 12 declarations.

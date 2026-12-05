@@ -6,6 +6,9 @@ defaultTargets = [
   "PriorityGames", "Audit",
 ]
 testDriver = "PriorityGamesTest"
+# Decision 8: project files are plain (no `module` header). Mathlib marks itself as designed for
+# the module system, so Lake would warn (and `--wfail` would fail) on every plain file importing it.
+allowNonModules = true
 
 # Options follow Mathlib's own conventions. `lake build --wfail` (used in CI) turns every
 # warning, including `declaration uses 'sorry'` and the standard linter set, into an error.
