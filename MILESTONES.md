@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M5 done; M6 statements drafted, awaiting review).
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M5 done; M6 tests pass and its Phase 2 statements await review; Phase 3 statements now frozen at M13).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -21,7 +21,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 
 | Gate | Reached after | Status | Date |
 |---|---|---|---|
-| G1 | M6 | In progress | Tests pass; statements await review and freezing |
+| G1 | M6 | In progress | Tests pass; Phase 2 statements await review and freezing |
 | G2 | M16 | Not started | |
 | G3 | M23 | Not started | |
 | G4 (optional) | M28 | Optional | |
@@ -34,16 +34,16 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M1 | Repository scaffold and proof hygiene | S | Done | 2026-12-05 | First green CI on GitHub: [run 47555507166](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47555507166) on commit [`02f5dd8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/02f5dd8). Blueprint lists all 35 numbered items. |
 | M2 | Menus, sources and words | S | Done | 2026-12-05 | [`Bytes`](PriorityGames/Statements/Bytes.lean), [`Words`](PriorityGames/Statements/Words.lean), [`Menu`](PriorityGames/Statements/Menu.lean); results in [section 5, M2](#m2-menus-sources-and-words-s). `\|W_k\| = N_b(k)` is proved for the nonempty words searched at `k > 0`; with the empty word, `\|W_k\| = 1 + N_b(k)`. Green CI: [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5). |
 | M3 | Guest language: printers, parsers, recognizers | M | Done | 2026-12-05 | [`Guest/`](PriorityGames/Statements/Guest/) and [`Surface/`](PriorityGames/Statements/Surface/); results in [section 5, M3](#m3-guest-language-printers-parsers-recognizers-m). Checked against the Python reference by [`PriorityGamesTest/Reference.lean`](PriorityGamesTest/Reference.lean). Green CI: [run 47566338130](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47566338130) on commit [`58201e5`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/58201e5). |
-| M4 | Surface syntax and certificate checker | M | Done | 2026-12-05 | [`Surface/`](PriorityGames/Statements/Surface/): formulas, reader, payload calculus, [`Checker`](PriorityGames/Statements/Surface/Checker.lean), [`Elaborator`](PriorityGames/Statements/Surface/Elaborator.lean); results in [section 5, M4](#m4-surface-syntax-and-certificate-checker-m). Checked by [`PriorityGamesTest/Checker.lean`](PriorityGamesTest/Checker.lean). |
-| M5 | Interpreter and installation interface | M | Done | 2026-12-05 | [`Interpreter/`](PriorityGames/Statements/Interpreter/); `trace_unique` and `firstReturn_frame_injective` (the map `m` is monic); results in [section 5, M5](#m5-interpreter-and-installation-interface-m). |
-| M6 | Statement file (Phases 1–3) and conformance tests | M | In progress | 2026-12-05 | Gate G1. Statements drafted in [`Claims.lean`](PriorityGames/Statements/Claims.lean), awaiting review and freezing; conformance tests pass ([`Play.lean`](PriorityGamesTest/Play.lean) added). See [section 5, M6](#m6-statement-file-phases-13-and-conformance-tests-m--g1). |
+| M4 | Surface syntax and certificate checker | M | Done | 2026-12-05 | [`Surface/`](PriorityGames/Statements/Surface/): formulas, reader, payload calculus, [`Checker`](PriorityGames/Statements/Surface/Checker.lean), [`Elaborator`](PriorityGames/Statements/Surface/Elaborator.lean); results in [section 5, M4](#m4-surface-syntax-and-certificate-checker-m). Checked by [`PriorityGamesTest/Checker.lean`](PriorityGamesTest/Checker.lean). Green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8). |
+| M5 | Interpreter and installation interface | M | Done | 2026-12-05 | [`Interpreter/`](PriorityGames/Statements/Interpreter/); `trace_unique` and `firstReturn_frame_injective` (the map `m` is monic); results in [section 5, M5](#m5-interpreter-and-installation-interface-m). Green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8). |
+| M6 | Statement file (Phases 1–2) and conformance tests | M | In progress | 2026-12-05 | Gate G1. Conformance tests pass ([`Play.lean`](PriorityGamesTest/Play.lean) added; green CI: [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117)). Phase 2 statements in [`Claims/Phase2.lean`](PriorityGames/Statements/Claims/Phase2.lean), awaiting review and freezing. The Phase 3 drafts in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean) are frozen at M13 (decision 9). See [section 5, M6](#m6-statement-file-phases-12-and-conformance-tests-m--g1). |
 | M7 | Return-label analysis | M | Not started | | |
 | M8 | Stage composition and adequacy | S | Not started | | |
 | M9 | Names and evidence wires | S | Not started | | |
 | M10 | Soundness and protection | M | Not started | | |
 | M11 | Finite support and order of quantifiers | M | Not started | | |
 | M12 | Designer game and categorical packaging | M | Not started | | |
-| M13 | Certificate-calculus interface and length calculus | M | Not started | | |
+| M13 | Certificate-calculus interface and length calculus | M | Not started | | Freezes Phase 3 statements (drafts from M6 in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean)) |
 | M14 | Half-budget lifting and logarithmic certificates | L | Not started | | |
 | M15 | Contextual installation | L | Not started | | |
 | M16 | Compared calculus and padded checker | M | Not started | | Gate G2 |
@@ -116,7 +116,7 @@ No milestone is XL. Anything that grows past L should be split before work on it
 
 | Gate | Reached after | What can be claimed |
 |---|---|---|
-| G1 | M6 | Statements for Phases 1–3 are frozen, and the Lean port agrees with the Python reference on the published test vectors. |
+| G1 | M6 | Statements for Phases 1 and 2 are frozen, and the Lean port agrees with the Python reference on the published test vectors. The Phase 3 statements are frozen at M13 and the Phase 5 statements at M17a. |
 | G2 | M16 | Conditional main theorem: Theorem 2 and the results of Sections 2 to 10 hold for any `Installation` satisfying the interface laws, **assuming Lemmas 16 and 25 as hypotheses**. Most of the PA-internal work sits in those two lemmas, so G2 must always be quoted with this condition. |
 | G3 | M23 | Unconditional theorems for the concrete installation (manuscript wire format, Lean-generated formulas). Default completion target. |
 | G4 | M28 | Optional. The same theorems for the manuscript's literal installation, with the numerical claims of Appendix F.3. |
@@ -204,7 +204,7 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 
 *Representation.* The Python reference parses into a flat code with a stack. The Lean parser builds the tree, and `compile 0` gives the flat code `C_0(T)`; the tests check that it equals the reference's. The syntactic lemmas live next to their definitions in `Statements` (its docstring now says so).
 
-*Tests.* `scripts/gen_reference_tests.py` writes `PriorityGamesTest/Reference.lean` from the reference and the fixtures of `manuscript.tex`, and CI checks that it is current. Its 178 `#guard`s compare the Lean definitions with the reference on: ranks (all 10,000 two-character ranks and the edges), menus, ladders, 15 comb texts and their parses, `good` and `β` on all 768 combs of `check.py`, the literal cases and `Ret`, the list code and `RM:` texts, and `Q`. This is part of the M6 test suite.
+*Tests.* `scripts/gen_reference_tests.py` writes `PriorityGamesTest/Reference.lean` from the reference and the fixtures of `manuscript.tex`, and CI checks that it is current. Its 177 `#guard`s compare the Lean definitions with the reference on: ranks (all 10,000 two-character ranks and the edges), menus, ladders, 15 comb texts and their parses, `good` and `β` on all 768 combs of `check.py`, the literal cases and `Ret`, the list code and `RM:` texts, and `Q`. This is part of the M6 test suite.
 
 #### M4. Surface syntax and certificate checker (M)
 - **Covers:** Appendix B: terms and formulas with the eight ground symbols, the wire encoding, the line-list payload calculus with its fourteen schemes and declarations, the six certificate constructors, the graph translation and logical lowering. The contextual elaborator (11).
@@ -231,16 +231,16 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 
 *Note.* The reference interpreter fails a trial on a word of fewer than three bytes without decoding it (`transition` in `definitions.py`); `step` does the same. Every principal checker rejects such words, so this changes no outcome; adequacy (Proposition 14) is stated with that hypothesis (`RejectsShort`).
 
-#### M6. Statement file (Phases 1–3) and conformance tests (M) → G1
-- **Covers:** statements of every item proved in Phases 2 and 3, and the unnumbered claims of section 7 that those phases cover. Appendix G fixtures. The wire-format part of "Extent of the executable checks" (Appendix F.4).
-- **Deliverables:** one file stating these theorems. An executable test suite reproducing: the Appendix G assertions, the 768 comb parses, the 10,000 two-character shortlex ranks, and the budget-one outcomes (E,D) and (E,E) in both installations.
-- **Done when:** the Phase 1–3 statements are reviewed and frozen; tests pass in CI.
-- **Not frozen here:** statements of the concrete-installation theorems (Phase 5). Their form depends on the formula representation chosen in M17a, and they are frozen there.
+#### M6. Statement file (Phases 1–2) and conformance tests (M) → G1
+- **Covers:** statements of every item proved in Phase 2, and the unnumbered claims of section 7 that Phase 2 covers. Drafts of the Phase 3 statements, handed to M13. Appendix G fixtures. The wire-format part of "Extent of the executable checks" (Appendix F.4).
+- **Deliverables:** one file stating the Phase 2 theorems, and one with the Phase 3 drafts. An executable test suite reproducing: the Appendix G assertions, the 768 comb parses, the 10,000 two-character shortlex ranks, and the budget-one outcomes (E,D) and (E,E) in both installations.
+- **Done when:** the Phase 2 statements are reviewed and frozen; tests pass in CI.
+- **Not frozen here:** the Phase 3 statements. They are parametric in the certificate-calculus interface that M13 designs against the APIs planned for M18 and M20, so they are frozen at M13 (decision 9). The statements of the concrete-installation theorems (Phase 5): their form depends on the formula representation chosen in M17a, and they are frozen there.
 
-**M6 progress (2026-12-05).** The tests are complete; the statements are drafted and await review.
+**M6 progress (2026-12-05).** The tests are complete and pass in CI; the Phase 2 statements await review.
 - *Tests.* `PriorityGamesTest/Play.lean` (generated, 41 `#guard`s) reproduces `play_checks` and the comb assertions of the Appendix G listing: the budget-one outcomes `(E, D)` against `DU_1` and `(E, E)` against `EU_1` in both installations (by action identifier, `(3, 2)` and `(3, 3)`), each with its trace accepted by `Trace` and rejected when extended, reversed or given the wrong action; the `RM:0` sink and the one-instruction register machine; all 768 comb parses with `Ret = {D, E}`; for all 768 combs, the paired joint target whose first conjunct is the projected root target and differs from the second, with 256 distinct targets per budget; and the remaining `Ret` cases, the joint string and the query-closure identities. With `Reference.lean` (the 10,000 two-character ranks among its 177 guards) and `Checker.lean`, this is the test suite of M6.
-- *Statements.* `PriorityGames/Statements/Claims.lean` states every item of Phases 2 and 3 as a `def … : Prop`; the definitions they need are in `Claims/` (`Support`, `Games`, `Lob`). Phase 2 is stated against the executable interpreter, with the standard-model readings of (14) and (16) and correct ground graphs as hypotheses (`StandardModel`). Phase 3 is stated over `LobData` (provability on Foundation sentences, decision D5, and the formulas of an installation), parametric in the interface laws `Laws` of M13, with Lemmas 16 and 25 entering through their premise displays (`Premise8`, `ContextualPremise`). Not stated here: Lemmas 16 and 25 themselves, Corollary 28 and the PA forms of Propositions 8 and 32 (Phase 5, frozen at M17a).
-- *For the reviewer.* Points that need a decision before freezing: (1) decision 9 below (the Phase 3 conclusions are frozen at G1 and `Laws` at M13); (2) Theorem 27 assumes the contextual premise display, which the manuscript derives from Lemma 25; (3) following D3, the computability of Phase 3 cutoffs and generators, and of the grade map of Proposition 29, is left to the dovetailing printer of M14 and M16 and is not part of the statements; (4) Lemma 34's compared calculus is a stub whose laws M16 fixes; (5) Proposition 33 is stated in its external parts (the literal-bound case is omitted); (6) Proposition 15's tracking claim is `Nat.Partrec` on codes (D4).
+- *Statements.* Every item of Phases 2 and 3 is stated as a `def … : Prop` in the namespace `PriorityGames.Claims`; [`Claims.lean`](PriorityGames/Statements/Claims.lean) imports both files. [`Claims/Phase2.lean`](PriorityGames/Statements/Claims/Phase2.lean) (M7–M12, frozen at G1) is stated against the executable interpreter, with the standard-model readings of (14) and (16) and correct ground graphs as hypotheses (`StandardModel`); its definitions are in `Claims/Support.lean` and `Claims/Games.lean`. [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean) (M13–M16, drafts frozen at M13) is stated over `LobData` (`Claims/Lob.lean`: provability on Foundation sentences, decision D5, and the formulas of an installation), parametric in the interface laws `Laws` that M13 writes, with Lemmas 16 and 25 entering through their premise displays (`Premise8`, `ContextualPremise`). Not stated here: Lemmas 16 and 25 themselves, Corollary 28 and the PA forms of Propositions 8 and 32 (Phase 5, frozen at M17a).
+- *For the reviewer (G1, Phase 2 only).* Points that need a decision before freezing: (1) Proposition 15's tracking claim is `Nat.Partrec` on codes (D4); (2) Propositions 14 and 35 assume that the checker rejects words of fewer than three bytes (`RejectsShort`), matching the reference interpreter (see the M5 note). The points about the Phase 3 drafts moved to M13.
 
 ### Phase 2. Results that need only soundness and counting
 
@@ -269,9 +269,10 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 ### Phase 3. Bounded Löb over an abstract certificate calculus
 
 #### M13. Certificate-calculus interface and length calculus (M)
-- **Covers:** the constructor laws of Appendix B as an interface, stated over Foundation's formula syntax (D5). The length recursion (17). The thresholds `T_h(a, b)`. Numeral bounds `ℓ(k) ≤ |k̄| ≤ c(1 + ℓ(k))`. The statement of Proposition 33 as an interface field.
-- **Notes:** the interface lists the constructor laws that must be provable inside PA uniformly in the word and the budget, including the diagonal-lemma instance that Lemma 17 needs. Keep the charged/uncharged distinction of D3 explicit.
-- **Done when:** the interface is written, and each field has been checked against the API planned for M18 and M20, either by a toy instance or by a written mapping. This catches fields that M20 cannot provide, and fields that quietly assume a conclusion.
+- **Covers:** the constructor laws of Appendix B as an interface, stated over Foundation's formula syntax (D5). The length recursion (17). The thresholds `T_h(a, b)`. Numeral bounds `ℓ(k) ≤ |k̄| ≤ c(1 + ℓ(k))`. The statement of Proposition 33 as an interface field. **The Phase 3 statements** (decision 9), starting from the M6 drafts in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean): the parameter `Laws` replaced by the interface; the laws of the compared calculus of Lemma 34 (Critch's Properties 1–4, linear case), which the drafts leave as a stub; and the computability, by the dovetailing printer of Appendix F.4, of the Phase 3 cutoffs, the certificate generators and the grade map of Proposition 29 (D3), which M14 and M16 prove.
+- **Notes:** the interface lists the constructor laws that must be provable inside PA uniformly in the word and the budget, including the diagonal-lemma instance that Lemma 17 needs. Keep the charged/uncharged distinction of D3 explicit. The freeze moved here from G1 (decision 9) adds work to M13; recalibrate its size with the others after M6.
+- **Review points carried over from M6:** (1) Theorem 27 and Theorem 2(4) assume the contextual premise display, which the manuscript derives from Lemma 25 and the first-accepting-rank construction; (2) Proposition 33's external form omits the literal-bound case; the frozen statement should include it, or the omission should be recorded in section 10; (3) whether the computability claims above are stated separately or as part of each theorem.
+- **Done when:** the interface is written, and each field has been checked against the API planned for M18 and M20, either by a toy instance or by a written mapping. This catches fields that M20 cannot provide, and fields that quietly assume a conclusion. The Phase 3 statements are reviewed by someone who did not write them and frozen.
 
 #### M14. Half-budget lifting and logarithmic certificates (L)
 - **Covers:** Lemma 17 with the proof of Appendix B.2 and the tail generator. With Lemma 16 as a hypothesis: Theorem 18, Corollaries 19 and 20, Theorem 2(2). The dovetailing proof printer of Appendix F.4 as the source of effectivity.
@@ -471,7 +472,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | R6 | Upstream churn in Mathlib and Foundation. | Pin commits; bump on a schedule, never mid-milestone. |
 | R7 | Formalization uncovers statement errors. | Record every statement change in section 10; re-freeze `Statements` after each change. |
 | R8 | The accompanying source archive is not available. | Obtain it in M0. Without it, M6 can only use the fixtures printed in Appendices G and H, and M26 and M28 cannot be checked against the published formula archive. Resolved in M0: the archive is in `manuscript/`, its data regenerated and checked against the manuscript's numbers. If the original archive turns up, compare its `link-receipt.json`. |
-| R9 | Interface hypotheses in Phase 3 drift from what Phase 5 can provide, or quietly assume conclusions. | D5 (shared formula syntax) and the M13 instantiation check. |
+| R9 | Interface hypotheses in Phase 3 drift from what Phase 5 can provide, or quietly assume conclusions. | D5 (shared formula syntax), the M13 instantiation check, and freezing the Phase 3 statements only once the interface is checked (decision 9). |
 
 ---
 
@@ -487,7 +488,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. | Proposed in M0; to confirm |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
-| 9 | Freezing the Phase 3 statements. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze the conclusions of the Phase 3 statements at G1; fix the interface `Laws : LobData → Prop` that they take as a parameter in M13, and re-freeze then. Lemmas 16 and 25 enter through their premise displays. | Proposed in M6; to confirm |
+| 9 | Where the Phase 3 statements are frozen. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze each statement at the first point where its form is fixed, and before work on its proof starts: the Phase 2 statements at G1, the Phase 3 statements at M13 together with the interface (M6 hands over drafts parametric in `Laws : LobData → Prop`), the Phase 5 statements at M17a. Lemmas 16 and 25 enter through their premise displays. | Adopted 2026-12-05 (plan revised) |
 
 ---
 
@@ -503,6 +504,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-05** Plan revised; decision 9 adopted. The Phase 3 statements depend on the certificate-calculus interface that M13 designs, so they are frozen at M13 instead of G1; G1 now freezes the Phase 1 and 2 statements. M6 hands over the Phase 3 drafts, and M13 takes over the review points about them (the contextual premise of Theorem 27, the literal-bound case of Proposition 33, the laws of Lemma 34's compared calculus, the computability of Phase 3 cutoffs and generators). `Claims.lean` is split into `Claims/Phase2.lean` and `Claims/Phase3.lean`; the declaration names are unchanged.
+- **2026-12-05** M4, M5 and the M6 tests pass CI on commit [`d8827c8`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/d8827c8): [run 47576431117](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47576431117) (build with `--wfail`, tests including the `Reference`, `Checker` and `Play` guards, `axiom-audit`, `checkdecls`, blueprint PDF and web).
 - **2026-12-05** M6 in progress: conformance tests complete (`PriorityGamesTest/Play.lean`, generated; with `Reference.lean` and `Checker.lean`); statements of Phases 2 and 3 drafted in `PriorityGames/Statements/Claims.lean`, awaiting review. Decision 9 proposed (Phase 3 conclusions frozen at G1, interface laws at M13). Blueprint items link their statements.
 - **2026-12-05** M5 done. The interpreter in `PriorityGames/Statements/Interpreter/`: configurations and query maps, installations, the transition (20), traces (13) with `trace_unique` and `firstReturn_frame_injective`, the scan (6), the ladder map (5), and (14), (16) as predicates. Definition 4 is linked in the blueprint.
 - **2026-12-05** M4 done. Surface formulas and the wire encoding, the reader with declarations, the payload calculus, the certificate checker `C(v, w, F)` and the contextual elaborator (11), parametric in the registry and the verifier formula; both Appendix B vectors are accepted and the rejection cases rejected (`PriorityGamesTest/Checker.lean`).

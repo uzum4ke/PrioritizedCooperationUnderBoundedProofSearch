@@ -25,8 +25,9 @@ Each library `L` has a root `PriorityGames/L.lean` that imports every file under
 `Statements` holds the executable definitions of the manuscript with their syntactic lemmas:
 byte strings, menus and shortlex words (M2), the guest language and naming fold (M3, under
 `Guest/` and `Surface/`), the surface syntax and certificate checker (M4, `Surface/`), and the
-interpreter with its installations (M5, `Interpreter/`). `Claims.lean` states the results of
-Phases 2 and 3 (M6), with the definitions they need under `Claims/`. `lake test` checks the
+interpreter with its installations (M5, `Interpreter/`). `Claims/` states the results of
+Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, and the
+other files there hold the definitions the statements need. `lake test` checks the
 definitions against the Python reference. To add a case, edit `scripts/gen_reference_tests.py`
 and rerun it.
 
