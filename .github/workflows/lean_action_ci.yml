@@ -5,17 +5,78 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read # Read access to repository contents
-  pages: write # Write access to GitHub Pages
-  id-token: write # Write access to ID tokens
+  contents: read
 
 jobs:
   build:
+    name: Build, test and audit
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
+
+      # Source checks: no `sorry`, `admit`, `native_decide` or `axiom` in the library, imports
+      # between packages as in MILESTONES.md section 3, and up-to-date library roots.
+      # They need no Lean, so they run first.
+      - name: Proof hygiene
+        run: python3 scripts/check_hygiene.py
+
+      - name: Blueprint lists all 35 numbered items
+        run: python3 scripts/check_blueprint.py
+
+      # `--wfail` turns every warning into an error, including `declaration uses 'sorry'`.
+      # Building `PriorityGames.Audit` runs `#audit_headlines`, which fails on any headline
+      # declaration that uses an axiom other than propext, Classical.choice and Quot.sound.
+      # `axiom-audit` applies the same allowlist to every declaration in `PriorityGames`.
       - uses: leanprover/lean-action@v1
-      - uses: leanprover-community/docgen-action@v1
+        with:
+          build-args: "--wfail"
+          test: "true"
+          axiom-audit: "true"
+          axiom-audit-root: "PriorityGames"
+
+      - name: Print the axioms of the headline theorems
+        run: |
+          set +e
+          out=$(~/.elan/bin/lake env lean PriorityGames/Audit.lean 2>&1)
+          status=$?
+          set -e
+          echo "$out"
+          {
+            echo "### Axioms of headline theorems"
+            echo '```'
+            echo "$out"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  blueprint:
+    name: Blueprint (PDF and web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same container and commands as leanprover-community/docgen-action.
+      - name: Build the blueprint
+        uses: xu-cheng/texlive-action@f886de8159e5952a131848a5fa9c3196a2132b5d # v2
+        with:
+          docker_image: ghcr.io/xu-cheng/texlive-full:20250401
+          run: |
+            apk update
+            apk add --update make py3-pip git pkgconfig graphviz graphviz-dev gcc musl-dev
+            git config --global --add safe.directory $GITHUB_WORKSPACE
+            git config --global --add safe.directory `pwd`
+            python3 -m venv env
+            source env/bin/activate
+            pip install --upgrade pip requests wheel
+            pip install pygraphviz --config-settings="--global-option=build_ext" --config-settings="--global-option=-L/usr/lib/graphviz/" --config-settings="--global-option=-R/usr/lib/graphviz/"
+            pip install leanblueprint
+            leanblueprint pdf
+            leanblueprint web
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueprint
+          path: |
+            blueprint/print/print.pdf
+            blueprint/web/

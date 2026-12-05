@@ -1,0 +1,26 @@
+% !TEX program = xelatex
+% Printable version of the blueprint: `leanblueprint pdf` (from the repository root).
+% Needs XeLaTeX or LuaLaTeX with the Latin Modern Math font.
+
+\documentclass[a4paper]{report}
+
+\usepackage{geometry}
+
+\usepackage{expl3}
+
+\usepackage{amssymb, amsthm, mathtools}
+\usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta, citecolor=blue]{hyperref}
+
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+
+\input{macros/common}
+\input{macros/print}
+
+\title{Closed and contextual certificates in source-visible priority games:\\
+  Lean blueprint}
+\author{Conor Sheridan}
+
+\begin{document}
+\maketitle
+\input{content}
+\end{document}

@@ -1,0 +1,519 @@
+% Blueprint of the Lean formalization of
+% "Closed and contextual certificates in source-visible priority games".
+%
+% Conventions.
+% * One environment per numbered item of the manuscript, in the manuscript's order, so that the
+%   blueprint numbering (one shared counter, see macros/common.tex) agrees with the manuscript.
+%   `scripts/check_blueprint.py` checks the labels, the order and the environment kinds.
+% * Statements paraphrase the manuscript closely; the manuscript is authoritative. Equation
+%   numbers such as (5) and (8) refer to the manuscript.
+% * `\uses` in a statement records what the statement needs in order to be stated; `\uses` in a
+%   proof records what the manuscript's proof cites. Both were seeded from the manuscript at M1
+%   and are refined as statements are formalized.
+% * Add `\lean{...}` when a declaration exists and `\leanok` when it is sorry-free.
+
+\chapter*{About this blueprint}
+
+This blueprint lists the 35 numbered items of the manuscript, Definition~1 to Proposition~35,
+with the dependencies between them. Under each item, the milestones of \texttt{MILESTONES.md}
+that formalize it are listed (section~7 of that file, the coverage table). Unnumbered claims are
+tracked in the same coverage table and are added here when a milestone states them in Lean.
+
+The closed installation is written $\Sstar$ and the contextual one $D_{\mathrm{loc}}$.
+$L_k$ is the ladder at budget $k$, and $\ell(k)$ is the binary length of $k$, with
+$\ell(0) = 1$.
+
+\chapter{The programs and the main theorem}
+
+\begin{definition}[Menu, source and budget]
+  \label{def:menu-source-budget}
+  A \emph{menu} is an ordered list $A = (a_1, \dots, a_r)$ of distinct actions, $r \ge 1$; $A$
+  also denotes its set of actions. At first enumeration each action receives an immutable
+  identifier. The \emph{default} is $a_r$. A \emph{source} is a finite byte string. A
+  \emph{budget} $k \in \mathbb{N}$ bounds the number of characters of one submitted proof word.
+  Each enabled search enumerates its own supply of words in shortlex order.
+\end{definition}
+\milestones{M2}
+
+\begin{theorem}[Ordered coordination, protection and uniformity]
+  \label{thm:main}
+  \uses{def:menu-source-budget}
+  For every menu there is one family $L_k$ with the following properties.
+  \begin{enumerate}
+    \item For every $k$ and opponent $q$, a return $a_h$ by $L_k$ with $h < r$ entails a return
+      $a_h$ by $q$ on the actual source of $L_k$, even when $q$ may in general diverge.
+    \item In the closed installation $\Sstar$, for each fixed recognized $B^{i,T}$ there is an
+      effective $K_{i,T}$ such that $k > K_{i,T}$ implies
+      $\Out(L_k, B^{i,T}_k) = (a_i, a_i)$. In $\Sstar$ the first successful word at each of the
+      two calls has length $\Theta(\ell(k))$ on an effective tail. A finite collection admits a
+      common cutoff.
+    \item In $\Sstar$, only finitely many literal inputs yield a nondefault return at each
+      budget. For $r \ge 2$ the least cutoffs are unbounded, even with a fixed nondefault root
+      and only $a_r$ at the fallback leaves.
+    \item In the contextual installation one effective $K_A$ works for every canonical tree of
+      the fixed menu, across all $i < r$ and all budgets $k > K_A$. For each such $i$ a fixed
+      pair of submitted words certifies the two local queries throughout this range.
+  \end{enumerate}
+\end{theorem}
+\begin{proof}
+  \uses{prop:protection, lem:positive-branches, lem:half-budget-lifting,
+    cor:first-word-lengths, cor:least-cutoff, thm:finite-support, thm:order-of-quantifiers,
+    thm:contextual-cutoff}
+  Proposition~\ref{prop:protection} extracts the matching return. Lemmas
+  \ref{lem:positive-branches} and~\ref{lem:half-budget-lifting} construct a coordination tail for
+  each fixed template. Corollaries \ref{cor:first-word-lengths} and~\ref{cor:least-cutoff} give
+  its word lengths and least cutoff. Theorems \ref{thm:finite-support}
+  and~\ref{thm:order-of-quantifiers} give the finite set at each grade and the unbounded family
+  of cutoffs. Theorem~\ref{thm:contextual-cutoff} constructs the two contextual words and their
+  common cutoff.
+\end{proof}
+\milestones{part 1: M10; part 2: M14, M23; part 3: M11, M23; part 4: M15, M23}
+
+\chapter{The open game and its source wires}
+
+\begin{definition}[Open game and forward maps]
+  \label{def:open-game}
+  An open game $G : (X, S) \to (Y, R)$ has a strategy set $\Sigma_G$, play
+  $P : \Sigma_G \times X \to Y$, coplay $C : \Sigma_G \times X \times R \to S$, and a
+  best-response relation $B(x, k) \subseteq \Sigma_G^2$ for each state $x$ and continuation
+  $k : Y \to R$. Sequential composition and the symmetric tensor are those of Ghani, Hedges,
+  Winschel and Zahn. Write $X^+ = (X, 1)$ and $S^- = (1, S)$, so that
+  $(X, S) \cong X^+ \otimes S^-$. For a function $f : X \to Y$, its \emph{forward wire}
+  $\hat f : X^+ \to Y^+$ has one strategy, play $f$, unique coplay and the total one-point
+  best-response relation.
+\end{definition}
+\milestones{M12}
+
+\begin{definition}[Observed play and literal play]
+  \label{def:observed-play}
+  \uses{def:menu-source-budget}
+  Let $Z = \Part(A) = \{U \subseteq A : \forall a, b \in U,\ a = b\}$ and
+  $e(s, t) = \{a : R_D(s, t, a)\}$, where $R_D$ is the installed return predicate. On program
+  texts put $s \simeq_D s'$ if and only if $e(s, t) = e(s', t)$ for all $t \in C$. Write
+  $P_D = (C, \simeq_D)$ for the source with this observational equality. The same carrier with
+  byte-for-byte equality is the \emph{literal source wire}.
+\end{definition}
+\milestones{M5}
+
+\begin{proposition}[Exposing an implementation]
+  \label{prop:exposure}
+  \uses{def:observed-play}
+  On annotated forward carriers there is a cartesian, product-preserving comonadic exposure
+  $\Lit(X, \sim_X) = (X, =)$. On a representative it returns its underlying function. At a point
+  $s : 1 \to P_D$, its exposed point is exactly the byte string $s$.
+\end{proposition}
+\milestones{M12}
+
+\begin{proposition}[The encounter]
+  \label{prop:encounter}
+  \uses{def:open-game, def:observed-play}
+  The play on two exposed inputs is the forward open game with play
+  \[ E = (e \times e)(\id \times \tau)\Delta_\Gamma : \Gamma \to Z^2. \]
+  It is the unique swap-equivariant map with first projection $e$.
+\end{proposition}
+\begin{proof}
+  \uses{prop:exposure}
+  The map returns $(e(x), e(\tau x))$, and equivariance forces the second component of any such
+  map to be the first evaluated at $\tau x$.
+\end{proof}
+\milestones{M12}
+
+\begin{proposition}[Source inspection distinguishes equal plays]
+  \label{prop:source-inspection}
+  \uses{def:observed-play, prop:exposure, prop:conservative-support}
+  For $|A| > 1$, the computed return-set map $\Ret$ is a function on $\Lit P_D$. It cannot
+  descend to observational classes in $P_D$.
+\end{proposition}
+\begin{proof}
+  A recognized leaf returning $a$ and an opaque register program that also always returns $a$
+  agree observationally, but the parser assigns them $\{a\}$ and $A$.
+\end{proof}
+\milestones{M7}
+
+\begin{proposition}[Literal retraction and specialization]
+  \label{prop:literal-retraction}
+  \uses{def:menu-source-budget}
+  On source codes $\val \circ \name = \id$ in $\PA$. On literal byte strings $Q$ is monic and
+  has a computable inverse on its image. On a fixed printed template its dependence on the budget
+  is a fixed term context filled with $\bud$.
+\end{proposition}
+\milestones{M9, M21}
+
+\chapter{Evidence at the two play ports}
+
+\begin{definition}[Certificate for a goal]
+  \label{def:certificate}
+  \uses{def:menu-source-budget, def:observed-play}
+  Let $W_n = \{w \in \Sigma^* : |w| \le n\}$ be the finite forward wire of submitted words at
+  grade $n$. Write $D_n \subseteq \Gamma \times W_n$ for the successful domain of the installed
+  decoder and $\partial_n(x, w)$ for the sentence it prints there. A \emph{goal}
+  $H : \Gamma \to \Sent$ specifies a sentence at each frame. Its \emph{evidence wire} at grade
+  $n$, $\Ev^D_n(H)$, is the pullback of $(\pi_1, \partial_n) : D_n \to \Gamma \times \Sent$
+  along $(\id, H) : \Gamma \to \Gamma \times \Sent$.
+\end{definition}
+\milestones{M9}
+
+\begin{lemma}[Change of source and budget]
+  \label{lem:change-of-source}
+  \uses{def:certificate}
+  Reindexing both the checker and the goal along $v : \Delta \to \Gamma$ gives a canonical
+  isomorphism
+  \[ \theta_v : v^* \Ev^D_n(H) \to \Ev^{v^* D}_n(H v), \qquad (d, (v d, w)) \mapsto (d, w). \]
+  It commutes with every grade inclusion and with further changes of source.
+\end{lemma}
+\milestones{M9}
+
+\chapter{Computing return labels on a source wire}
+
+\begin{proposition}[Leaf support]
+  \label{prop:leaf-support}
+  There is a monad morphism $\supp : T_G \Rightarrow \Pf$ whose component at $X$ is the unique
+  fold taking leaves to singletons and every guard node to binary union. In particular
+  \[ \supp_Y(T[f]) = \bigcup_{x \in \supp_X(T)} \supp_Y(f(x)). \]
+\end{proposition}
+\milestones{M7}
+
+\begin{proposition}[Soundness of the return-label wire]
+  \label{prop:ret-soundness}
+  \uses{def:observed-play, prop:conservative-support}
+  For every source $t$, the return-label wire bounds all its witnessed outputs:
+  \[ \bigcup_{z \in C} e(t, z) \subseteq \Ret(t). \]
+\end{proposition}
+\milestones{M7}
+
+\begin{proposition}[Conservative support as a monad morphism]
+  \label{prop:conservative-support}
+  The fold $\alpha : T^?_G \Rightarrow H$ taking a leaf to its singleton, an opaque node to
+  $\top$, and a conditional to $\vee$, is a monad morphism. At the installed finite menu $A$ the
+  map $c_A : H(A) \to \mathcal{P}(A)$ sends $\top$ to $A$ and a known set to itself. The source
+  parser followed by $c_A \alpha_A$ computes exactly $\Ret$.
+\end{proposition}
+\begin{proof}
+  \uses{prop:leaf-support}
+  As for Proposition~\ref{prop:leaf-support}, with opaque leaves absorbing substitution;
+  induction on the recognized parse gives the last statement.
+\end{proof}
+\milestones{M7}
+
+\chapter{Composing the priority stages}
+
+\begin{proposition}[Action adequacy at the installed name]
+  \label{prop:action-adequacy}
+  \uses{def:menu-source-budget, def:observed-play}
+  Let $\gamma_k(t) = (s_k, t)$, let $Z = \Part(A)$, let $\eta_A : A \to Z$ send an action to its
+  singleton, and let $D_k : \Gamma \to A$ be the stage composite (5). Then
+  $e \circ \gamma_k = \eta_A \circ D_k \circ \gamma_k$ as forward wires $C \to Z$. In particular
+  $e(s_k, t) = \{D_k(s_k, t)\}$ even when the opponent is partial.
+\end{proposition}
+\milestones{M8}
+
+\begin{proposition}[Protection as a map to the trace wire]
+  \label{prop:protection}
+  \uses{def:certificate}
+  For both checkers and every grade, joint evidence at $(x, a)$ determines the two first-return
+  traces at $(x, a)$ and $(\tau x, a)$. The resulting map commutes with base change and grade
+  inclusions. It is computably tracked on accepted inputs. In particular every nondefault return
+  of $L_k$ entails the matching return of its opponent.
+\end{proposition}
+\begin{proof}
+  \uses{prop:erasure, lem:conservative-elaboration, prop:action-adequacy,
+    lem:change-of-source}
+  Erase an accepted word by Proposition~\ref{prop:erasure} or
+  Lemma~\ref{lem:conservative-elaboration}, project the selected conjunct, and apply the trace
+  equation (14).
+\end{proof}
+\milestones{M10, M25}
+
+\chapter{Wiring one proof into both searches}
+
+\begin{lemma}[Positive branches]
+  \label{lem:positive-branches}
+  There is an effective $K_0$ and a uniform derivation
+  \[ S \vdash \forall k > K_0\, \bigl(\Box_{\lfloor k/2 \rfloor} P(k) \to P(k)\bigr). \tag{8} \]
+  For the closed installation the turnstile is that of $\PA$ (with graph translation) and
+  $\Box_n H$ counts $\Sstar$ words for the indicated closed instance. In Appendix~C the same
+  display is read in the compared calculus $S$ with its own bound.
+\end{lemma}
+\begin{proof}
+  \uses{prop:literal-retraction, prop:conservative-support, prop:action-adequacy}
+  The tree constructor embeds the witness once; a fixed proof $\Lambda$ is appended and
+  specialized.
+\end{proof}
+\milestones{M22c}
+
+\begin{lemma}[Closed half-budget lifting]
+  \label{lem:half-budget-lifting}
+  There is an algorithm taking a formula $F(x)$, an integer $K_0$, and a $\PA$ derivation of
+  $\forall k > K_0\, (\Box^*_{\lfloor k/2 \rfloor} F(k) \to F(k))$ to an integer $K$ and a $\PA$
+  derivation of $\forall k > K\, F(k)$. From the latter it prints a closed $\Sstar$ certificate
+  for $[F]_k$ of length at most $a_F + b_F \ell(k)$ whenever $k > K$. All thresholds and
+  coefficients are determined by finite proof strings.
+\end{lemma}
+\begin{proof}
+  \uses{prop:bounded-quotation}
+  The explicit construction is in Appendix~B.2.
+\end{proof}
+\milestones{M14, M20}
+
+\begin{theorem}[Logarithmic certificates in $\Sstar$]
+  \label{thm:log-certificates}
+  % Theorem 2 is cited only for its setting (the printed opponents B^{i,T}); its proof uses this
+  % theorem, so a \uses edge here would be a cycle.
+  For each fixed printed opponent of Theorem~\ref{thm:main}, the two installed calls admit
+  effective closed certificate generators of length $O(1 + \ell(k))$ on a computable tail. The
+  same holds for common-first-choice ladder pairs.
+\end{theorem}
+\begin{proof}
+  \uses{lem:positive-branches, lem:half-budget-lifting, cor:common-first-choice}
+  Take $F = P$ in Lemma~\ref{lem:half-budget-lifting}; the premise is
+  Lemma~\ref{lem:positive-branches} for the concrete checker. For paired ladders
+  Corollary~\ref{cor:common-first-choice} gives the membership calculation for both heads.
+\end{proof}
+\milestones{M14, M23}
+
+\begin{corollary}[Lengths of the first accepted words]
+  \label{cor:first-word-lengths}
+  For these encounters in $\Sstar$, each first accepted word has length $\Theta(\ell(k))$ on the
+  tail.
+\end{corollary}
+\begin{proof}
+  \uses{thm:log-certificates, prop:literal-retraction}
+  The generated witness bounds the first success from above; the Horner numeral $\bud$ in the
+  quoted ladder print bounds every accepted word from below.
+\end{proof}
+\milestones{M14, M23}
+
+\chapter{Play against a fixed partner}
+
+\begin{corollary}[Different priorities below a common first choice]
+  \label{cor:common-first-choice}
+  Two fixed orderings of the same finite menu of size at least two, with common first action
+  $a$, give $(a, a)$ on a constructible tail. One cutoff works for all such pairs on that menu.
+\end{corollary}
+\begin{proof}
+  \uses{lem:positive-branches, lem:half-budget-lifting, lem:compared-closure}
+  Conjunction exchange costs $O(1 + \ell(k))$; the rank construction gives (8) and
+  Lemma~\ref{lem:half-budget-lifting} yields the tail. Lemma~\ref{lem:compared-closure} gives
+  the comparison with Critch's internal proof rules.
+\end{proof}
+\milestones{M14, M22d, M23}
+
+\chapter{Closed evidence has finite support at each budget}
+
+\begin{theorem}[Effective finite support]
+  \label{thm:finite-support}
+  Let $b = |\Sigma| > 1$, $N_b(k) = \sum_{j=1}^{k} b^j$, and
+  $E_k = \{t \in C : L_k(t) \ne a_r\}$. For each positive $k$ the single-end convention gives
+  $|E_k| \le N_b(k)$. In $\Sstar$ the total end decoder also computes a finite listing of $E_k$,
+  uniformly in $k$, which records the action at each exception to the default. At $k = 0$ the
+  concrete checker rejects the empty proof and $E_0 = \emptyset$.
+\end{theorem}
+\begin{proof}
+  \uses{prop:protection, prop:literal-retraction, prop:action-adequacy}
+  The query map $(t, a) \mapsto J_a(s_k, t)$ is monic, and a nondefault return supplies its
+  successful word.
+\end{proof}
+\milestones{M11}
+
+\begin{theorem}[Sharp order of quantifiers]
+  \label{thm:order-of-quantifiers}
+  In $\Sstar$, for $r \ge 2$ and each fixed $i < r$, there is no finite cutoff valid for all
+  recognized printed fallback trees. At every $k > 0$, at least $2^m - N_b(k)$ of the length-$m$
+  combs yield $(a_r, a_r)$ whenever this lower bound is positive. Each individual fixed comb
+  eventually yields $(a_i, a_i)$.
+\end{theorem}
+\begin{proof}
+  \uses{thm:finite-support, prop:ret-soundness, prop:protection, thm:log-certificates}
+  At most $N_b(k)$ combs lie in $E_k$; the others make the ladder return $a_r$, and return
+  soundness forces the opponent's fallback.
+\end{proof}
+\milestones{M11, M23}
+
+\begin{corollary}[Computing the least cutoff for a given tree]
+  \label{cor:least-cutoff}
+  For each fixed printed template, its certified upper cutoff $U$ computes the least nonnegative
+  cutoff for all positive common budgets:
+  \[ \Kmin(i, T) = \max\bigl(\{0\} \cup
+     \{j : 1 \le j \le U,\ \Out(L_j, B^{i,T}_j) \ne (a_i, a_i)\}\bigr). \]
+  In the closed installation these least cutoffs are unbounded across the combs.
+\end{corollary}
+\begin{proof}
+  \uses{thm:order-of-quantifiers, thm:log-certificates}
+  A finite search below $U$; unboundedness is Theorem~\ref{thm:order-of-quantifiers}.
+\end{proof}
+\milestones{M11, M23}
+
+\begin{proposition}[A direct lower bound for the printed combs]
+  \label{prop:comb-lower-bound}
+  \uses{cor:least-cutoff}
+  Let $n = m + 1$ count all guards of a printed comb, including its root. For every $k > 0$ in
+  $\Sstar$ and $|u| = m$,
+  \[ 64 n (n + 1) + 4 n \ell(k) > k \implies \Out(L_k, B^{i, T_u}_k) = (a_r, a_r). \]
+  In particular $\Kmin(i, T_u) \ge 64 (m + 1)(m + 2)$ and
+  $\Kmin(i, T_u) \ge (m + 1) \ell(m + 1)$.
+\end{proposition}
+\begin{proof}
+  \uses{prop:literal-retraction, prop:protection}
+  Count the bytes of the quoted comb that every accepted word must contain.
+\end{proof}
+\milestones{M11}
+
+\chapter{Contextual evidence and its uniform sections}
+
+\begin{lemma}[Uniform access to the two local calls]
+  \label{lem:uniform-access}
+  $\PA$ proves, for all $k, t$ with $g_i(k, t) = 1$, that the installed ladder on $t$ reaches
+  its $a_i$ call as its first enabled search, and that $t$ on the ladder reaches its root test.
+  Their caller budgets are both $k$.
+\end{lemma}
+\begin{proof}
+  \uses{prop:conservative-support}
+  The parser and address equations (18)--(19), and $\Ret(t) = \{a_i\} \cup L(V)$ from (10).
+\end{proof}
+\milestones{M22b}
+
+\begin{lemma}[Conservative elaboration]
+  \label{lem:conservative-elaboration}
+  The contextual checker is primitive recursive. For every accepted $D_x(c, H)$ one can construct
+  an ordinary $\PA$ derivation of $H^\circ$. Conversely every $\Sstar$ word of end $H$ gives an
+  accepted contextual certificate of $H$ at every frame by prefixing @.
+\end{lemma}
+\begin{proof}
+  \uses{prop:erasure}
+  Erase the base by Proposition~\ref{prop:erasure} and elaborate the instruction prefix.
+\end{proof}
+\milestones{M10, M15, M21}
+
+\begin{theorem}[One contextual cutoff for all recognized trees]
+  \label{thm:contextual-cutoff}
+  For each fixed menu there is an effective $K_A$ such that, in the contextual installation, at
+  every $k > K_A$ the ladder coordinates at $a_i$ with every $t$ for which $i < r$ and
+  $g_i(k, t) = 1$. Its nondefault returns are reciprocated against arbitrary partial opponents at
+  every budget. For each $i$ a single fixed pair of contextual certificate words works on that
+  tail, independent of $k$ and $t$. For $r \ge 2$ the set of literal nondefault partners is
+  infinite at each such $k$.
+\end{theorem}
+\begin{proof}
+  \uses{lem:uniform-access, lem:conservative-elaboration, lem:positive-branches,
+    lem:half-budget-lifting, prop:literal-retraction, prop:protection}
+  Lemma~\ref{lem:half-budget-lifting} with $K_0 = 7$ gives a closed theorem; the words
+  $d_a@w$ and $p\,d_s@w$ specialize it at the two frames.
+\end{proof}
+\milestones{M15, M23}
+
+\begin{corollary}[Trace sections in Heyting arithmetic]
+  \label{cor:ha-trace-sections}
+  The effective positive tails also admit $\HA$ proofs of both operational returns: uniformly in
+  each recognized partner for the contextual installation, and on each fixed template for the
+  closed installation.
+\end{corollary}
+\begin{proof}
+  \uses{thm:contextual-cutoff, thm:log-certificates}
+  The tail proofs give a primitive-recursive trace predicate whose $\Pi_2$ totality transfers to
+  $\HA$.
+\end{proof}
+\milestones{M25}
+
+\begin{proposition}[Comparison at a fixed arithmetic endpoint]
+  \label{prop:fixed-endpoint}
+  \uses{def:certificate}
+  For the same surface sentence at a given frame, closed evidence embeds in contextual evidence
+  at cost one character, and contextual evidence admits an effective transformation to closed
+  evidence with a computable, frame-dependent grade map. For a menu with at least two actions, no
+  endpoint-preserving transformation back to closed evidence admits one grade map valid across
+  all frames, even on the successful joint queries of a single fixed priority.
+\end{proposition}
+\begin{proof}
+  \uses{thm:contextual-cutoff, lem:conservative-elaboration, prop:comb-lower-bound,
+    prop:literal-retraction}
+  The forward map sends $w$ to $@w$; the reverse map elaborates by
+  Lemma~\ref{lem:conservative-elaboration}. A uniform grade map would contradict the comb lower
+  bound.
+\end{proof}
+\milestones{M15}
+
+\chapter{Closing the encounter with designer payoffs}
+
+\begin{definition}[Designer game]
+  \label{def:designer-game}
+  \uses{def:open-game, prop:encounter}
+  For $j = 1, 2$, let $\delta_j : (1, 1) \to (D, R)$ be the utility-maximising decision that
+  chooses a literal program: its strategies are $D$, its play is the chosen source, and its best
+  replies to $v : D \to R$ are precisely the maximizers of $v$. The \emph{designer game} is
+  \[ (1, 1) \xrightarrow{\delta_1 \otimes \delta_2} (D^2, R^2)
+     \xrightarrow{(E, \id_{R^2})} (A^2, R^2). \]
+  The encounter box has one strategy, play $E$, identity coplay and total best response. A
+  specified payoff $u : A^2 \to R^2$ closes the game with a one-strategy box.
+\end{definition}
+\milestones{M12}
+
+\begin{proposition}[Two different designer incentives]
+  \label{prop:designer-incentives}
+  \uses{def:designer-game}
+  At every $k$ beyond the common benchmark cutoff, $(L_k, \mathrm{DUPOC}_k)$ is a pure Nash
+  equilibrium in this open game for Critch, Dennis and Russell's three-action payoffs below. At
+  the same $k$, $(L_k, \mathrm{EUPOD}_k)$ admits a strictly profitable deviation by the second
+  designer.
+  \[
+    \begin{array}{c|ccc}
+      \text{row} \backslash \text{column} & C & D & E \\ \hline
+      C & (2, 2) & (0, 3) & (-2, 4) \\
+      D & (3, 0) & (1, 1) & (-1, 2) \\
+      E & (4, -2) & (2, -1) & (0, 0)
+    \end{array}
+  \]
+\end{proposition}
+\begin{proof}
+  \uses{prop:protection, prop:ret-soundness, thm:main}
+  Return soundness bounds the column's possible deviations; Theorem~\ref{thm:main} gives the
+  tail outcomes.
+\end{proof}
+\milestones{M12, M23}
+
+\chapter{Appendices}
+
+\begin{proposition}[Erasure to ordinary arithmetic]
+  \label{prop:erasure}
+  An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
+  sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
+  $\Sstar$ base encoding.
+\end{proposition}
+\begin{proof}
+  Induction on the accepted certificate (Appendix~B).
+\end{proof}
+\milestones{M10, M19, M20}
+
+\begin{proposition}[Uniform bounded quotation]
+  \label{prop:bounded-quotation}
+  For fixed $\varphi, t$ the accepted input $w : \varphi(\bud)$ with $|w| \le t(k)$ gives a
+  certificate $Q_{\varphi,t,k}(w) : B^{t,\varphi}_V(\bud)$ of length at most
+  $|w| + a + b \ell(k)$. $\PA$ proves this transformation and bound uniformly in $w, k$. For every
+  closed accepted word $w$ of end $F$, exact quotation yields a closed proof of
+  $V(\code(w), \code(F))$ of length at most $e^* |w|$ for one effective integer $e^*$.
+\end{proposition}
+\begin{proof}
+  Print the quotation node and verify it with the verifier fixed point (16) (Appendix~B).
+\end{proof}
+\milestones{M13, M20}
+
+\begin{lemma}[Half-budget closure in the compared calculus]
+  \label{lem:compared-closure}
+  From the display (8) of Lemma~\ref{lem:positive-branches}, read in the compared calculus $S$,
+  one constructs $K$ and an $S$-proof of $\forall k > K\, P(k)$.
+\end{lemma}
+\begin{proof}
+  \uses{lem:positive-branches}
+  Diagonalize with $k$ free to obtain $S \vdash \psi(k) \leftrightarrow (B_k \to P(k))$ with
+  $B_k = \Box_{g(k)} \psi(k)$, then argue as in bounded L\"ob (Appendix~C).
+\end{proof}
+\milestones{M16}
+
+\begin{proposition}[Trace adequacy]
+  \label{prop:trace-adequacy}
+  \uses{def:menu-source-budget, prop:action-adequacy}
+  Let $W$ be the free monoid of event lists and $M_A^W X = W \times (A + X)$. There is a Kleisli
+  lift of the stage composite (5) to $M_A^W$ whose log at the installed caller name is exactly
+  the source's ordered transcript at search boundaries. Erasing the log recovers (5) at every
+  frame.
+\end{proposition}
+\milestones{M8}

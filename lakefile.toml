@@ -1,18 +1,101 @@
-name = "Untitled"
+name = "PriorityGames"
 version = "0.1.0"
-keywords = ["math"]
-defaultTargets = ["Untitled"]
+keywords = ["math", "logic", "game theory", "provability"]
+defaultTargets = [
+  "Meta", "Statements", "Abstract", "Categorical", "Lob", "Arith", "Install", "Literal",
+  "PriorityGames", "Audit",
+]
+testDriver = "PriorityGamesTest"
 
+# Options follow Mathlib's own conventions. `lake build --wfail` (used in CI) turns every
+# warning, including `declaration uses 'sorry'` and the standard linter set, into an error.
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
 relaxedAutoImplicit = false
-weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
 
+# Toolchain, Mathlib and Foundation must move together: Foundation pins its own Mathlib.
+# Foundation `master` at the commit below pins Lean and Mathlib v4.36.0 (checked 2026-12-05).
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0-rc2"
+rev = "v4.36.0"
+
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "175a8c13eef6b4f768821cda0b9c1d6c344ae8ff"
+
+# `lake exe checkdecls blueprint/lean_decls` checks that every `\lean{...}` name in the
+# blueprint exists. The docs workflow runs it.
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+rev = "master"
+
+# One Lake library per package of MILESTONES.md, section 3. Each library `L` has the root
+# `PriorityGames/L.lean`, which imports every file under `PriorityGames/L/`
+# (regenerate it with `lake exe mk_all --lib PriorityGames/L`). Lake does not restrict imports
+# between libraries of one package: `scripts/check_hygiene.py` enforces the allowed imports.
 
 [[lean_lib]]
-name = "Untitled"
+name = "Meta"
+roots = ["PriorityGames.Meta"]
+globs = ["PriorityGames.Meta.*"]
+
+[[lean_lib]]
+name = "Statements"
+roots = ["PriorityGames.Statements"]
+globs = ["PriorityGames.Statements.*"]
+
+[[lean_lib]]
+name = "Abstract"
+roots = ["PriorityGames.Abstract"]
+globs = ["PriorityGames.Abstract.*"]
+
+[[lean_lib]]
+name = "Categorical"
+roots = ["PriorityGames.Categorical"]
+globs = ["PriorityGames.Categorical.*"]
+
+[[lean_lib]]
+name = "Lob"
+roots = ["PriorityGames.Lob"]
+globs = ["PriorityGames.Lob.*"]
+
+[[lean_lib]]
+name = "Arith"
+roots = ["PriorityGames.Arith"]
+globs = ["PriorityGames.Arith.*"]
+
+[[lean_lib]]
+name = "Install"
+roots = ["PriorityGames.Install"]
+globs = ["PriorityGames.Install.*"]
+
+# Optional (decision 1 of MILESTONES.md). Kept in the build so that it cannot rot.
+[[lean_lib]]
+name = "Literal"
+roots = ["PriorityGames.Literal"]
+globs = ["PriorityGames.Literal.*"]
+
+# Imports every package. `axiom-audit` in CI audits every declaration this module reaches.
+[[lean_lib]]
+name = "PriorityGames"
+roots = ["PriorityGames"]
+globs = ["PriorityGames"]
+
+# Prints and checks the axioms of every `@[headline]` declaration (`#audit_headlines`).
+[[lean_lib]]
+name = "Audit"
+roots = ["PriorityGames.Audit"]
+globs = ["PriorityGames.Audit"]
+
+# Tests (`lake test`). The root imports every test file (`lake exe mk_all --lib PriorityGamesTest`).
+[[lean_lib]]
+name = "PriorityGamesTest"
+roots = ["PriorityGamesTest"]
+globs = ["PriorityGamesTest.*"]

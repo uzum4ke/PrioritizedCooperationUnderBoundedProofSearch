@@ -1,0 +1,32 @@
+% Macros shared by the web and print versions of the blueprint.
+
+% One counter for all numbered items, so that the blueprint numbering agrees with the
+% manuscript's (Definition 1 to Proposition 35). Add no other numbered environment.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+% Notation of the manuscript.
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\HA}{\mathrm{HA}}
+\newcommand{\Sstar}{S^{*}}
+\newcommand{\Ret}{\operatorname{Ret}}
+\newcommand{\Out}{\operatorname{Out}}
+\newcommand{\Lit}{\operatorname{Lit}}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\Sent}{\mathrm{Sent}}
+\newcommand{\Ev}{\mathrm{Ev}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\name}{\operatorname{name}}
+\newcommand{\code}{\operatorname{code}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Kmin}{K_{\min}}
+\newcommand{\Pf}{\mathcal{P}_{f}^{+}}
+\newcommand{\bud}{\bar{k}}
+
+% Milestones of MILESTONES.md that formalize an item.
+\newcommand{\milestones}[1]{\par\noindent\textit{Milestones: #1.}\par}

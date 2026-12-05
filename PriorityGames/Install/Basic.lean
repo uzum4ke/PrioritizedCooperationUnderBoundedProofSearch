@@ -1,0 +1,16 @@
+import PriorityGames.Abstract
+import PriorityGames.Categorical
+import PriorityGames.Lob
+import PriorityGames.Arith
+
+/-!
+# Install
+
+The concrete installation: the closed checker and the return predicate installed in PA, the
+range identity, Lemmas 16 and 25, and the unconditional theorems.
+
+**Allowed imports.** Every package above it and all of Mathlib and Foundation.
+`scripts/check_hygiene.py` enforces this.
+
+**Milestones.** M20 to M25; gate G3 is reached at M23.
+-/

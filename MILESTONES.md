@@ -1,0 +1,458 @@
+# Lean formalization milestones
+
+**Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
+**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M1 scaffold).
+
+References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
+
+## How to update this file
+
+- The **status table** in section 1 is the only place a milestone's status is recorded. When a milestone changes state, edit its row: status, date, and a link to the commit or pull request.
+- Add one dated line to the **progress log** (section 11) for each change of status, gate reached, or decision taken.
+- When an open decision (section 9) is settled, set its status there and log it.
+- If formalization changes a statement or finds an error in the manuscript, record it in **manuscript notes** (section 10).
+- Status values: `Not started`, `In progress`, `Blocked`, `Done`, `Optional`.
+
+---
+
+## 1. Status
+
+### Gates
+
+| Gate | Reached after | Status | Date |
+|---|---|---|---|
+| G1 | M6 | Not started | |
+| G2 | M16 | Not started | |
+| G3 | M23 | Not started | |
+| G4 (optional) | M28 | Optional | |
+
+### Milestones
+
+| ID | Milestone | Size | Status | Date | Link / notes |
+|---|---|---|---|---|---|
+| M0 | Library audit, toolchain decision, inputs | S | In progress | 2026-12-05 | Toolchain settled: Lean and Mathlib `v4.36.0` with Foundation `175a8c13` build together. Still open: the audit of (a) to (f), the source archive, re-sizing. |
+| M1 | Repository scaffold and proof hygiene | S | In progress | 2026-12-05 | All deliverables in place and every CI step passes locally except `axiom-audit`, which has not been run locally. Mark Done after the first green GitHub Actions run (the repo has no remote yet). |
+| M2 | Menus, sources and words | S | Not started | | |
+| M3 | Guest language: printers, parsers, recognizers | M | Not started | | |
+| M4 | Surface syntax and certificate checker | M | Not started | | |
+| M5 | Interpreter and installation interface | M | Not started | | |
+| M6 | Statement file (Phases 1–3) and conformance tests | M | Not started | | Gate G1 |
+| M7 | Return-label analysis | M | Not started | | |
+| M8 | Stage composition and adequacy | S | Not started | | |
+| M9 | Names and evidence wires | S | Not started | | |
+| M10 | Soundness and protection | M | Not started | | |
+| M11 | Finite support and order of quantifiers | M | Not started | | |
+| M12 | Designer game and categorical packaging | M | Not started | | |
+| M13 | Certificate-calculus interface and length calculus | M | Not started | | |
+| M14 | Half-budget lifting and logarithmic certificates | L | Not started | | |
+| M15 | Contextual installation | L | Not started | | |
+| M16 | Compared calculus and padded checker | M | Not started | | Gate G2 |
+| M17a | Arithmetization trial run and representation decision | M | Not started | | Freezes Phase 5 statements |
+| M17b | Definable functions with provable equations | L | Not started | | |
+| M18 | Internal syntax and diagonalization | L | Not started | | |
+| M19 | Bridge to Foundation's provability | M | Not started | | |
+| M20 | Closed checker installed | L | Not started | | |
+| M21 | Return predicate installed | L | Not started | | |
+| M22a | Range identity (4) with the budget free | L | Not started | | |
+| M22b | Lemma 25 | L | Not started | | |
+| M22c | Lemma 16 | L | Not started | | |
+| M22d | Corollary 20 membership computation | M | Not started | | |
+| M23 | Unconditional theorems | M | Not started | | Gate G3 |
+| M24 | Limits of internalization | L | Not started | | |
+| M25 | Constructive companions | M–L | Not started | | Off the critical path |
+| M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
+| M27a | Compilation invariant | L | Optional | | Phase 6, pending decision 1 |
+| M27b | Run formula characterizes machine runs | L | Optional | | Phase 6, pending decision 1 |
+| M27c | PA termination of installed entries | L | Optional | | Phase 6, pending decision 1 |
+| M28 | Linked names and numerical claims | M | Optional | | Phase 6, gate G4 |
+| M29 | Release audit | S | Not started | | |
+
+**Size legend.** Sizes are relative to each other; recalibrate after M6 and again after M17a.
+S: mostly definitions or one short proof. M: several files, no new infrastructure. L: new infrastructure or long proofs inside PA.
+No milestone is XL. Anything that grows past L should be split before work on it starts.
+
+---
+
+## 2. Scope, assumptions and definition of done
+
+**Target.** By default, "complete" means gate G3: every numbered statement, and every unnumbered claim in section 7 outside Appendix F.3, has a `sorry`-free Lean theorem for a concrete installation that keeps the manuscript's wire format. Gate G4 adds the manuscript's literal compiler-generated formulas and the byte-level numbers of Appendix F.3. G4 is optional until decision 1 is settled.
+
+**Decisions this plan assumes.** Changing any of them changes the plan.
+
+| # | Decision | Consequence |
+|---|---|---|
+| D1 | Foundations are Lean 4, Mathlib and the Foundation library, pinned to a mutually compatible set chosen in M0. The effective-topos repository is not a dependency. | Readers verify with public libraries only. An optional bridge package (M25) can connect to the effective-topos work. |
+| D2 | Fidelity is staged. Phases 2 and 3 are proved against an `Installation` interface. The concrete installation of Phase 5 keeps the manuscript's wire format for sources, queries and certificates, but uses Lean-generated arithmetic formulas for the eight ground graphs, the verifier `V` and the return predicate `R_D`. The optional Phase 6 swaps in the manuscript's compiler-generated formulas. | Only the "graph provider" differs between Phases 5 and 6, so no theorem is proved twice. Constants that depend on formula size (for example 8,092,472,809,264) appear only in Phase 6. |
+| D3 | PA derivations whose length is never charged to a budget are obtained by existence (completeness, or reasoning in an arbitrary model of PA). Explicit construction with length accounting is used only for the charged certificate constructors: base, modus ponens, specialization, comparison, quotation. | Cutoffs such as `K_{i,T}` and `K_A` are proved to exist and to be computable by the dovetailing search of Appendix F.4. They are not evaluated numerically. |
+| D4 | Effectivity claims are formalized as executable Lean definitions with correctness proofs. Mathlib `Partrec`/`Computable` statements are used only where the manuscript's claim is itself about tracking by a partial recursive function (Proposition 15, Corollary 28). | Avoids large volumes of `Primrec` bookkeeping for claims such as "computes a finite listing". |
+| D5 | The bounded-Löb package uses Foundation's formula syntax, not an abstract formula type. | The M13 interface is stated in the same language M20 instantiates, so its hypotheses cannot silently drift from what the installation provides. |
+
+**Global definition of done.**
+
+- No `sorry` anywhere. `#print axioms` on every headline theorem shows only `propext`, `Classical.choice`, `Quot.sound`.
+- No `native_decide` inside proofs. Executable conformance tests are tests, not theorems.
+- Every row of the coverage table in section 7 links to a Lean declaration.
+- The statements package has been reviewed against the manuscript by someone who did not write it.
+
+---
+
+## 3. Package layout
+
+| Package | Imports | Content |
+|---|---|---|
+| `Meta` | Lean core | Tooling: the `@[headline]` attribute and the axiom audit commands. Every package may import it. |
+| `Statements` | Lean core, minimal Mathlib, Foundation syntax | Definitions and theorem statements. This is the audit surface. |
+| `Abstract` | Mathlib | Results that need only soundness in the standard model and counting. |
+| `Categorical` | Mathlib | Open games, exposure, monads. A leaf package, off the critical path. |
+| `Lob` | Mathlib, Foundation syntax; provability as an interface parameter | Certificate-calculus interface, lifting lemma, contextual theorem. |
+| `Arith` | Foundation | Definable functions with provable equations, internal syntax, diagonal lemma. |
+| `Install` | all of the above | Concrete installation and the unconditional theorems. |
+| `Literal` (optional) | `Install` | Compiler-generated formulas and the numerical claims. |
+| `EffBridge` (optional) | `Install`, effective-topos repo | Realizability route to Corollary 28. Not created in M1; added only if decision 5 calls for it. |
+
+---
+
+## 4. Gates
+
+| Gate | Reached after | What can be claimed |
+|---|---|---|
+| G1 | M6 | Statements for Phases 1–3 are frozen, and the Lean port agrees with the Python reference on the published test vectors. |
+| G2 | M16 | Conditional main theorem: Theorem 2 and the results of Sections 2 to 10 hold for any `Installation` satisfying the interface laws, **assuming Lemmas 16 and 25 as hypotheses**. Most of the PA-internal work sits in those two lemmas, so G2 must always be quoted with this condition. |
+| G3 | M23 | Unconditional theorems for the concrete installation (manuscript wire format, Lean-generated formulas). Default completion target. |
+| G4 | M28 | Optional. The same theorems for the manuscript's literal installation, with the numerical claims of Appendix F.3. |
+
+```mermaid
+graph LR
+  P0[Phase 0: audit and setup] --> P1[Phase 1: statements]
+  P1 --> P2[Phase 2: soundness and counting]
+  P1 --> P3[Phase 3: bounded Lob, abstract]
+  P0 --> P4[Phase 4: arithmetization toolkit]
+  P2 --> G2((G2))
+  P3 --> G2
+  G2 --> P5[Phase 5: concrete installation]
+  P4 --> P5
+  P5 --> G3((G3))
+  G3 -.-> P6[Phase 6: literal encoding, optional]
+  P6 -.-> G4((G4))
+```
+
+---
+
+## 5. Milestones
+
+### Phase 0. Audit and setup
+
+#### M0. Library audit, toolchain decision, inputs (S)
+- **Check in Foundation:** (a) PA, the standard model, the completeness theorem; (b) reasoning inside an arbitrary model of IΣ1 and its internal syntax; (c) a diagonal lemma with free parameters; (d) the second incompleteness theorem from abstract derivability conditions; (e) HA, the Gödel–Gentzen translation and Friedman's A-translation; (f) provably total functions with provable recursion equations (van Oosten, Theorems 4.9 and 4.13).
+- **Check elsewhere:** licence and API fit of the Duclaux et al. development (bounded provability, evaluator); any existing Lean 4 open-games library. Confirm the Duclaux et al. citation and its line count before quoting either.
+- **Toolchain:** find a Lean toolchain, Mathlib commit and Foundation commit that build together. Foundation pins its own Mathlib, so this choice replaces the repo's current `v4.37.0-rc2` pin.
+- **Inputs:** add to the repo the accompanying source archive: `source/*.py`, `cde-names.json.gz`, `link-receipt.json` and `manuscript.tex`. M6 needs these, and so do M26 and M28 if Phase 6 is kept. `check.py` reads `manuscript.tex` directly.
+- **Done when:** each of (a) to (f) is marked "available", "adapt" or "build"; the pinned set builds; the archive is in the repo; M17b to M19, M24 and M25 are re-sized.
+
+#### M1. Repository scaffold and proof hygiene (S)
+- **Deliverables:** Lake project with the packages of section 3, on the toolchain chosen in M0. CI that builds, rejects `sorry`, and prints the axioms of headline theorems. A blueprint (dependency graph of statements) seeded from section 7.
+- **Done when:** CI is green on the empty skeleton and the blueprint lists all 35 numbered items.
+
+### Phase 1. Statements
+
+#### M2. Menus, sources and words (S)
+- **Covers:** Definition 1. Shortlex enumeration and rank inversion used in (6). The count `N_b(k)`. The zero-budget convention of Section 1.2.
+- **Deliverables:** ordered menus with immutable identifiers and default last; sources as byte strings; words over the 100-character alphabet in `string.printable` order; the rank-to-word bijection.
+- **Done when:** the bijection and `|W_k| = N_b(k)` are proved.
+
+#### M3. Guest language: printers, parsers, recognizers (M)
+- **Covers:** Appendix D printer and parser, (18), (19). Appendix A literal-variant scanner and the opaque register-machine language. The `Ret` box of Section 4. The recognizer (10) with `lad`, `head` and the budget reader of Section 9.1. The comb family of Section 8. The naming fold (1).
+- **Deliverables:** executable definitions with their purely syntactic lemmas.
+- **Done when:** parse-after-print (18), the address lemma (19) and pairwise distinctness of comb texts are proved.
+
+#### M4. Surface syntax and certificate checker (M)
+- **Covers:** Appendix B: terms and formulas with the eight ground symbols, the wire encoding, the line-list payload calculus with its fourteen schemes and declarations, the six certificate constructors, the graph translation and logical lowering. The contextual elaborator (11).
+- **Deliverables:** the checker `C(v, w, F)` and the contextual decoder as executable definitions, parametric in the ground-graph registry and the verifier formula.
+- **Done when:** the two worked byte vectors of Appendix B are accepted and the rejection cases of Appendix G are rejected.
+
+#### M5. Interpreter and installation interface (M)
+- **Covers:** Definition 4. The transition (20), traces (13) at the semantic level, the scan (6), the ladder map (5), the query maps `X_a`, `Y_a`, `J_a` of Section 2.1.
+- **Deliverables:** small-step semantics, `Returns`, `Out`. The `Installation` structure: decoder at a frame, word grading, single-end flag, and the specifications of (14) and (16) as predicates on candidate formulas.
+- **Done when:** uniqueness of first-return traces is proved (the map `m` of Section 2 is monic).
+
+#### M6. Statement file (Phases 1–3) and conformance tests (M) → G1
+- **Covers:** statements of every item proved in Phases 2 and 3, and the unnumbered claims of section 7 that those phases cover. Appendix G fixtures. The wire-format part of "Extent of the executable checks" (Appendix F.4).
+- **Deliverables:** one file stating these theorems. An executable test suite reproducing: the Appendix G assertions, the 768 comb parses, the 10,000 two-character shortlex ranks, and the budget-one outcomes (E,D) and (E,E) in both installations.
+- **Done when:** the Phase 1–3 statements are reviewed and frozen; tests pass in CI.
+- **Not frozen here:** statements of the concrete-installation theorems (Phase 5). Their form depends on the formula representation chosen in M17a, and they are frozen there.
+
+### Phase 2. Results that need only soundness and counting
+
+#### M7. Return-label analysis (M)
+- **Covers:** Propositions 7, 11, 12, 13. Equations (2), (3), and (4) for a fixed printed tree. The lax naturality comparison of Section 4.2.
+- **Done when:** `Ret` soundness (3) holds for every source, including opaque and partial ones.
+
+#### M8. Stage composition and adequacy (S)
+- **Covers:** the exception monad of Section 5, (5), (6), Proposition 14. Appendix E: the writer-exception monad and Proposition 35.
+
+#### M9. Names and evidence wires (S)
+- **Covers:** Proposition 8, external parts: retraction in the standard model, injectivity, computable inverse, the budget contexts `U`, `V`. Definition 9. Lemma 10. Grade maps and proof transformations of Section 3.
+
+#### M10. Soundness and protection (M)
+- **Covers:** soundness of both checkers in the standard model (the semantic halves of Proposition 32 and Lemma 26). Proposition 15 with the factorization (7). Theorem 2(1).
+- **Notes:** protection follows from soundness in ℕ. The extractor is unbounded search over trace codes, shown partial recursive and total on accepted inputs. The Friedman-and-realizability route is deferred to M25.
+- **Done when:** Theorem 2(1) holds for every installation whose formulas satisfy the standard-model reading of (14) and (16).
+
+#### M11. Finite support and order of quantifiers (M)
+- **Covers:** Theorem 21 with a verified listing algorithm for (9). Theorem 22, first part, and the explicit counterexample search, stated as a computability claim with the search as witness. Proposition 24 with its literal constants (these depend on the wire format only). Corollary 23, stated as computability of the least cutoff by the finite search of its proof, and the final sentence of Theorem 22, both conditional on a per-template tail. The proportion bound `N_b(k)/2^m`. Theorem 2(3).
+
+#### M12. Designer game and categorical packaging (M)
+- **Covers:** Definition 3 and forward wires. Propositions 5 and 6. Definition 30, the best-response relation (12), Proposition 31 conditional on the two benchmark outcomes, and the weak-equilibrium remark of Section 10.
+- **Notes:** needs a small open-games library (open games, sequential and tensor composition, decisions, the tensor-of-decisions best response of Ghani et al., Section VII) and Kavvos-style P-categories with exposures.
+
+### Phase 3. Bounded Löb over an abstract certificate calculus
+
+#### M13. Certificate-calculus interface and length calculus (M)
+- **Covers:** the constructor laws of Appendix B as an interface, stated over Foundation's formula syntax (D5). The length recursion (17). The thresholds `T_h(a, b)`. Numeral bounds `ℓ(k) ≤ |k̄| ≤ c(1 + ℓ(k))`. The statement of Proposition 33 as an interface field.
+- **Notes:** the interface lists the constructor laws that must be provable inside PA uniformly in the word and the budget, including the diagonal-lemma instance that Lemma 17 needs. Keep the charged/uncharged distinction of D3 explicit.
+- **Done when:** the interface is written, and each field has been checked against the API planned for M18 and M20, either by a toy instance or by a written mapping. This catches fields that M20 cannot provide, and fields that quietly assume a conclusion.
+
+#### M14. Half-budget lifting and logarithmic certificates (L)
+- **Covers:** Lemma 17 with the proof of Appendix B.2 and the tail generator. With Lemma 16 as a hypothesis: Theorem 18, Corollaries 19 and 20, Theorem 2(2). The dovetailing proof printer of Appendix F.4 as the source of effectivity.
+
+#### M15. Contextual installation (L)
+- **Covers:** Lemma 26 at interface level. With Lemma 25 as a hypothesis: Theorem 27 with the words `dadb@p` and `pdsdb@p` and the cutoff `K_A`. The sections of Section 9.3 and the absence of a uniform closed section. Proposition 29. Theorem 2(4).
+
+#### M16. Compared calculus and the padded checker (M) → G2
+- **Covers:** Lemma 34, including the literal division proof printer and the polynomial tail estimate. Appendix C, padded-checker paragraph: the padded checker is conservative, has linear exact quotation, and fails both logarithmic specialization and the lifting conclusion. The quantitative remarks of Appendix F.4.
+- **Done when:** Theorem 2 is assembled for an arbitrary `Installation` from named interface hypotheses, with Lemmas 16 and 25 listed explicitly among them.
+
+### Phase 4. Arithmetization toolkit
+
+Design work for M17a can start during Phase 1 (stream D in section 6), since it is on the critical path.
+
+#### M17a. Arithmetization trial run and representation decision (M)
+- **Covers:** a one-week trial of the candidate approaches on two real targets: the budget reader `β` and the tree recognizer `good` of Section 9.1. Candidates: a small first-order language with a generic compiler to graphs; a metaprogram over ordinary Lean definitions; hand-written Σ1 definitions in the style of Foundation.
+- **Done when:** decision 2 (section 9) is settled and logged; M17b to M22d are re-sized; the statements of the Phase 5 theorems are written and frozen.
+
+#### M17b. Definable functions with provable equations (L)
+- **Covers:** Appendix F.1. Sequence coding and provably total functions with provable defining equations. The definitional extension by the eight ground symbols, the translation `F ↦ F°` and (15). A `GraphProvider` interface that Phase 5 implements, and that Phase 6 would implement if kept.
+- **Notes:** if this grows past L after M17a, split it before starting.
+
+#### M18. Internal syntax and diagonalization for the surface coding (L)
+- **Covers:** codes of surface terms and formulas inside an arbitrary model of PA. Substitution, Horner numerals, `inst`, self-substitution `d`. A diagonal lemma with free parameters for this coding, with the ground calculation `d(h̄) = ⌜·⌝`.
+
+#### M19. Bridge to Foundation's provability (M)
+- **Covers:** equivalence of the line-list payload calculus with Foundation's PA derivability. The converse half of Proposition 32: every PA proof has a base encoding.
+- **Notes:** this is the route by which uncharged derivations (`Λ`, `δ`, `π`, `Π`, the conjunction-exchange proof) are imported by existence.
+
+### Phase 5. Concrete installation
+
+#### M20. Closed checker installed (L)
+- **Covers:** the checker arithmetized. The verifier fixed point (16). Proposition 32 as erasure to a PA derivation. Proposition 33 with its length bounds, uniformly in PA. The five-constructor variant. The padded mode with its own verifier.
+- **Done when:** the M13 interface is discharged for `S_*`.
+
+#### M21. Return predicate installed (L)
+- **Covers:** the trace check arithmetized. The return predicate (14) for the closed, contextual and padded modes. Determinism of traces inside PA. The PA-internal half of Proposition 8. Lemma 26 for the concrete contextual checker.
+
+Milestones M22a to M22d replace the original single M22. They share one rule: prove parser and scan lemmas once over an arbitrary model of PA and specialize to ℕ, so that Phase 2 facts are not re-proved internally.
+
+#### M22a. Range identity with the budget free (L)
+- **Covers:** equation (4), `Ret(t_k) = {a_i} ∪ supp(T)`, proved in PA with `k` free, including preservation of delimiters and leaf labels under budget substitution (Section 4.1).
+
+#### M22b. Lemma 25 (L)
+- **Covers:** uniform access to the two local calls: for all `k, t` with `g_i(k, t) = 1`, the ladder reaches its `a_i` call first and `t` reaches its root test, both at budget `k`. Uses the parser and address equations (18)–(19) internally.
+
+#### M22c. Lemma 16 (L)
+- **Covers:** the uniform derivation (8), including the construction of the two return traces from accepting ranks of the scan (6) and the transition (20).
+- **Depends on:** M22a.
+
+#### M22d. Common-first-choice membership (M)
+- **Covers:** the membership computation for ladder pairs in Corollary 20 (both ladder prints parse as opaque and receive the whole menu), and the conjunction-exchange variant of (8).
+
+#### M23. Unconditional theorems (M) → G3
+- **Covers:** Theorem 2 in full. Theorems 18, 21, 22, 27. Corollaries 19, 20, 23. Propositions 29 and 31. The benchmark table of Section 7. The budget-one outcomes of Appendix D as theorems.
+
+#### M24. Limits of internalization (L)
+- **Covers:** Appendix C: for each fixed budget, PA proves protection (partial satisfaction at bounded depth). PA proves that protection at every budget implies Con(PA). Unprovability of uniform protection.
+- **Notes:** the last step needs the second incompleteness theorem for the payload provability predicate. Either verify the derivability conditions for it or prove it PA-equivalent to Foundation's predicate (decision 6).
+
+#### M25. Constructive companions (M to L)
+- **Covers:** Corollary 28: Π2-conservativity of PA over HA by the negative and A-translations, then recursive selectors of the two traces. The Friedman-and-realizability extractor of Proposition 15 as a second proof.
+- **Notes:** off the critical path. The optional `EffBridge` package can supply the realizability step if the effective-topos repository has a deep-embedded HA with soundness.
+
+### Phase 6. Fidelity to the literal encoding (optional, pending decision 1)
+
+#### M26. Compiler pipeline in Lean (L)
+- **Covers:** Appendices H.3 and H.4: register code, value codes, the run formula, and formulas as shared acyclic descriptions with a verified length function.
+- **Done when:** the Lean pipeline reproduces the eighteen published formula lengths as tests (and the description hash, if byte-identical serialization is practical).
+
+Milestones M27a to M27c replace the original single M27 (Appendix F.2).
+
+#### M27a. Compilation invariant (L)
+- **Covers:** the invariant that each bound source variable holds its value in its assigned register, proved by expression, statement and loop induction; a terminating source evaluation gives a machine run with the same result.
+
+#### M27b. Run formula characterizes machine runs (L)
+- **Covers:** the run formula `U_f` holds exactly for the coded tableaux of machine runs; uniqueness of the reported value independently of the β-codes `A, B`.
+
+#### M27c. PA termination of installed entries (L)
+- **Covers:** PA-provable termination of every installed entry by the decreasing measures listed in Appendix F.2.
+- **Done when (M27a–c together):** the compiler-generated graphs implement the `GraphProvider` interface of M17b.
+
+#### M28. Linked names and numerical claims (M) → G4
+- **Covers:** Appendix F.3: the registry, `V` and `R` by first-slot substitution, the five diagonal identities, the byte-count table, and the lower bound 4 + 4|R| = 8,092,472,809,264. Transfer of every Phase 5 theorem to the literal installation.
+
+### Phase 7. Release
+
+#### M29. Release audit (S)
+- **Deliverables:** axiom report; completed coverage table; independent statement review; the manuscript notes of section 10 turned into a correction list; a tagged archive with build instructions.
+
+---
+
+## 6. Critical path, parallel work and scale
+
+**Critical path to G3.** M0 → M17a → M17b → M18 → M20 → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20 starts. M22b and M22d run alongside M22a and M22c.
+
+**Critical path to G4 (if Phase 6 is kept).** G3 → M26 → M27a → M27b → M27c → M28.
+
+**Cost drivers.** The M22 group, then M17b. If Phase 6 is kept, the M27 group is the largest block in the project. Everything before G2 is comparatively cheap and already yields a checkable result.
+
+**Parallel workstreams once M5 is done.**
+
+| Stream | Milestones | Depends on |
+|---|---|---|
+| A. Soundness and counting | M7 to M11 | M5 |
+| B. Categorical | M12 | M5 |
+| C. Abstract Löb | M13 to M16 | M5 |
+| D. Arithmetization | M17a to M19 | M0 only; start M17a design during Phase 1 |
+| E. Compiler port (optional) | M26 | M4 |
+
+**Scale anchor.** Duclaux et al. reportedly use roughly 159,000 lines of Lean for bounded Löb and agent outcomes on Foundation (arXiv:2611.33193; to be confirmed in M0). Expect Phases 4 and 5 to be of the same order.
+
+---
+
+## 7. Coverage table
+
+### Numbered items
+
+| Item | Name | Milestone(s) |
+|---|---|---|
+| Definition 1 | Menu, source and budget | M2 |
+| Theorem 2(1) | Protection | M10 |
+| Theorem 2(2) | Closed coordination tails and word lengths | M14, M23 |
+| Theorem 2(3) | Finite support, unbounded cutoffs | M11, M23 |
+| Theorem 2(4) | Contextual uniform cutoff | M15, M23 |
+| Definition 3 | Open game and forward maps | M12 |
+| Definition 4 | Observed and literal play | M5 |
+| Proposition 5 | Exposing an implementation | M12 |
+| Proposition 6 | The encounter | M12 |
+| Proposition 7 | Source inspection distinguishes equal plays | M7 |
+| Proposition 8 | Literal retraction and specialization | M9, M21 |
+| Definition 9 | Certificate for a goal | M9 |
+| Lemma 10 | Change of source and budget | M9 |
+| Proposition 11 | Leaf support | M7 |
+| Proposition 12 | Soundness of the return-label wire | M7 |
+| Proposition 13 | Conservative support as a monad morphism | M7 |
+| Proposition 14 | Action adequacy | M8 |
+| Proposition 15 | Protection as a map to the trace wire | M10, M25 |
+| Lemma 16 | Positive branches | M22c |
+| Lemma 17 | Closed half-budget lifting | M14, M20 |
+| Theorem 18 | Logarithmic certificates | M14, M23 |
+| Corollary 19 | Lengths of the first accepted words | M14, M23 |
+| Corollary 20 | Common first choice | M14, M22d, M23 |
+| Theorem 21 | Effective finite support | M11 |
+| Theorem 22 | Sharp order of quantifiers | M11, M23 |
+| Corollary 23 | Computing the least cutoff | M11, M23 |
+| Proposition 24 | Lower bound for printed combs | M11 |
+| Lemma 25 | Uniform access to the two local calls | M22b |
+| Lemma 26 | Conservative elaboration | M10, M15, M21 |
+| Theorem 27 | One contextual cutoff | M15, M23 |
+| Corollary 28 | Trace sections in HA | M25 |
+| Proposition 29 | Comparison at a fixed endpoint | M15 |
+| Definition 30 | Designer game | M12 |
+| Proposition 31 | Two designer incentives | M12, M23 |
+| Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20 |
+| Proposition 33 | Uniform bounded quotation | M13, M20 |
+| Lemma 34 | Half-budget closure, compared calculus | M16 |
+| Proposition 35 | Trace adequacy | M8 |
+
+### Unnumbered claims
+
+| Location | Claim | Milestone(s) |
+|---|---|---|
+| Section 1.2 | Zero-budget convention | M2 |
+| Section 4.1 | Range identity (4) with the budget free | M22a |
+| Section 7 | Benchmark table (three rows) | M23 |
+| Section 8 | Proportion bound; failing template at any budget | M11 |
+| Section 9.3 | Contextual sections; no uniform closed section | M15 |
+| Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
+| Appendix A | Installation, equations (13) and (14) | M5, M21 |
+| Appendix B | Checker rules, payload format, example byte vectors | M4, M6 |
+| Appendix B | Translation (15); verifier fixed point (16) | M17b, M20 |
+| Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
+| Appendix C | Padded checker counterexample | M16, M20 |
+| Appendix C | Protection provable at each fixed budget | M24 |
+| Appendix C | Protection at every budget implies Con(PA) | M24 |
+| Appendix D | Equations (18), (19), (20) | M3, M5 |
+| Appendix D | Budget-one outcomes | M6, M23 |
+| Appendix F.1 | Category of arithmetic maps | M17b |
+| Appendix F.2 | Compiler, run formula, termination in PA | M26, M27a–c (optional) |
+| Appendix F.3 | Linking, byte counts, numerical lower bound | M28 (optional) |
+| Appendix F.4 | Quantitative rules; dovetailing printer | M14, M16 |
+| Appendices G, H | Fixtures and reference implementation | M6, M26 |
+
+---
+
+## 8. Risks
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R1 | Volume of reasoning inside PA (the M22 group). | Keep it behind the M13 interface. Prove lemmas over an arbitrary model of PA. Settle automation in M17a before starting. |
+| R2 | Foundation lacks a needed piece (parameterized diagonal lemma for a custom coding, HA with the A-translation, abstract second incompleteness, provable recursion equations), or no Foundation commit matches a usable Mathlib. | M0 audit and toolchain check before any dependent milestone is sized. Contribute upstream where the piece is general. |
+| R3 | Formula size. `R_D` is about 2 × 10¹² bytes in the literal installation. | Never unfold `V` or `R_D`; mark them irreducible and reason through (14) and (16). Represent literal formulas as shared descriptions with a verified length function. |
+| R4 | Two provability predicates (payload calculus and Foundation's) must be related inside PA for M24. | Choose the route in M0 (decision 6). If costly, state the consequence of the second incompleteness theorem for the payload predicate directly. |
+| R5 | Compiler verification (M27a–c) dominates the tail of the project. | Phase 6 is optional (decision 1). |
+| R6 | Upstream churn in Mathlib and Foundation. | Pin commits; bump on a schedule, never mid-milestone. |
+| R7 | Formalization uncovers statement errors. | Record every statement change in section 10; re-freeze `Statements` after each change. |
+| R8 | The accompanying source archive is not available. | Obtain it in M0. Without it, M6 can only use the fixtures printed in Appendices G and H, and M26 and M28 cannot be checked against the published formula archive. |
+| R9 | Interface hypotheses in Phase 3 drift from what Phase 5 can provide, or quietly assume conclusions. | D5 (shared formula syntax) and the M13 instantiation check. |
+
+---
+
+## 9. Open decisions
+
+| # | Decision | Recommendation | Status |
+|---|---|---|---|
+| 1 | Keep Phase 6 (literal compiler-generated formulas and the Appendix F.3 numbers)? | Make it optional and treat G3 as complete. If dropped, the manuscript should say the F.3 numbers are computed by the reference implementation, not formally verified. | Proposed; adopted provisionally in this plan |
+| 2 | Automation for arithmetization: generic compiler from a small first-order language, a metaprogram over Lean definitions, or hand-written Σ1 definitions. | Decide by the M17a trial run. | Open, settled in M17a |
+| 3 | Depth of the categorical layer (M12): full Mathlib `CategoryTheory` objects, or plain structures with the same universal properties. | Plain structures first; upgrade only if needed. | Open |
+| 4 | Reuse of existing developments: whether the Duclaux et al. code and Foundation's internal proof predicate can replace parts of M18 to M21. | Decide in M0. | Open |
+| 5 | Scope of M25: soundness-based extraction only, or also the Friedman-and-realizability route and the effective-topos bridge. | Soundness-based extraction is already in M10; treat the rest as optional. | Open |
+| 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | Decide in M0 after the audit. | Open |
+| 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
+| 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. | Adopted in M1 |
+
+---
+
+## 10. Manuscript notes
+
+Statement changes and errors found during formalization. Each entry: date, manuscript location, issue, resolution, Lean declaration.
+
+*None yet.*
+
+---
+
+## 11. Progress log
+
+Newest first. One line per change of status, gate, or decision.
+
+- **2026-12-05** Repository moved out of its template subfolder `Untitled/`: the repo root is now `PrioritizedCooperationUnderBoundedProofSearch/`, which is also the GitHub repository name. The Lean package keeps the name `PriorityGames`. `.DS_Store` untracked.
+- **2026-12-05** M1 in progress. Built the scaffold: one Lake library per package of section 3, plus `Meta` (axiom audit tooling), an umbrella `PriorityGames`, `Audit` (`#audit_headlines` over every `@[headline]` declaration), and tests. Also added source checks (`scripts/check_hygiene.py`, `scripts/check_blueprint.py`), CI (`--wfail`, tests, `axiom-audit`, axioms printed in the job summary, blueprint build) and a blueprint with all 35 numbered items and 79 dependency edges. Locally, the build, tests, audits, source checks and blueprint PDF and web all pass. Decision 8 (plain files, no module system) adopted.
+- **2026-12-05** M0 in progress. Toolchain settled: Lean and Mathlib `v4.36.0` with Foundation `175a8c13` (Foundation `master`, which pins Mathlib `v4.36.0`). The repo moved from `v4.37.0-rc2`. Template files `Untitled*` removed; package renamed `PriorityGames`.
+- **2026-12-05** Plan revised after review: M0 and M1 swapped (audit and toolchain before scaffold); source archive added to M0; Phase 6 made optional; G2 stated as conditional on Lemmas 16 and 25; Phase 5 statements frozen at M17a instead of M6; M17, M22 and M27 split; decision 7 (D5) adopted.
+- **2026-12-05** Manuscript PDF added to the repo.
+
+---
+
+## 12. Sources
+
+- Foundation library: https://github.com/FormalizedFormalLogic/Foundation
+- Mechanizing Gödel's incompleteness theorems and provability logic: https://arxiv.org/abs/2609.13780
+- Duclaux et al., Formalization, Transparency, and Collusion in Open-Source Game Theory: https://arxiv.org/abs/2611.33193 (citation to be confirmed in M0)
+- Ghani, Hedges, Winschel, Zahn, Compositional game theory: https://arxiv.org/abs/1603.04641
+- van Oosten, Gödel's Incompleteness Theorems (lecture notes): https://webspace.science.uu.nl/~ooste110/syllabi/godelmoeder.pdf
