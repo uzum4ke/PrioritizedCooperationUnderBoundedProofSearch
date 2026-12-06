@@ -1,6 +1,8 @@
 import PriorityGames.Statements.Basic
 import PriorityGames.Statements.Bytes
 import PriorityGames.Statements.Claims
+import PriorityGames.Statements.Claims.Calculus
+import PriorityGames.Statements.Claims.Compared
 import PriorityGames.Statements.Claims.Games
 import PriorityGames.Statements.Claims.Lob
 import PriorityGames.Statements.Claims.Phase2

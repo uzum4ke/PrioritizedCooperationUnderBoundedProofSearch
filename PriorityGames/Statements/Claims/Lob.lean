@@ -14,11 +14,12 @@ which the Phase 3 statements are written:
   installation (verifier, registry, the two installed return formulas);
 * `LobData.Thm d F`: the theory proves the surface sentence `F`, through the graph translation and
   the logical lowering (`F°` of Appendix B);
-* the surface forms of the displays: the closed box `□*_{⌊k/2⌋} F(k)` (`boxHalf`), tails
-  `∀k (K < k → F(k))` (`tailForm`), and the premise (8) of Lemma 16 (`Premise8`).
+* the surface forms of the displays: the closed boxes `□*_{⌊k/D⌋} F(k)` (`boxDiv`, and
+  `boxHalf` at `D = 2`), tails `∀k (K < k → F(k))` (`tailForm`), and the premise (8) of Lemma 16
+  (`Premise8`).
 
-The interface laws that make Lemma 17 provable are the content of M13; the Phase 3 statements take
-them as a parameter `Laws : LobData → Prop` (see `PriorityGames.Statements.Claims`).
+The interface laws that make Lemma 17 provable are the structure `CertLaws` of
+`Claims/Calculus.lean` (M13).
 -/
 
 namespace PriorityGames.Claims
@@ -91,11 +92,15 @@ end LobData
 
 /-! ## Surface forms of the displays -/
 
-/-- The closed box `□*_{⌊k/2⌋} F(k) = ∃z (len z < S⌊k/2⌋ ∧ V(z, inst(⌜F⌝, k)))` with `k` the free
-slot `0` (the bounded-quotation end of Appendix B at `t(k) = ⌊k/2⌋`). -/
-def boxHalf (vf F : Formula) : Formula :=
-  .ex (.and (.lt (.len (.var 0)) (.succ (.quot (.var 1) (Term.num 2))))
+/-- The closed box `□*_{⌊k/D⌋} F(k) = ∃z (len z < S⌊k/D⌋ ∧ V(z, inst(⌜F⌝, k)))` with `k` the free
+slot `0`: the bounded-quotation end `B^V_{t,F}` of Appendix B at `t(k) = ⌊k/D⌋`, whose instance at
+`k̄` is `boxend vf F k (quot(k̄, D̄))`. -/
+def boxDiv (vf F : Formula) (D : ℕ) : Formula :=
+  .ex (.and (.lt (.len (.var 0)) (.succ (.quot (.var 1) (Term.num D))))
     (vf.many [.var 0, .inst (Term.num (wordnum F.encode)) (.var 1)]))
+
+/-- The closed box at half budget, `□*_{⌊k/2⌋} F(k)`. -/
+def boxHalf (vf F : Formula) : Formula := boxDiv vf F 2
 
 /-- The tail `∀k (K < k → F(k))`. -/
 def tailForm (K : ℕ) (F : Formula) : Formula := .all (.imp (.lt (Term.num K) (.var 0)) F)

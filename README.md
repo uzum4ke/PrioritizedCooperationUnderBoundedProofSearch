@@ -26,8 +26,9 @@ Each library `L` has a root `PriorityGames/L.lean` that imports every file under
 byte strings, menus and shortlex words (M2), the guest language and naming fold (M3, under
 `Guest/` and `Surface/`), the surface syntax and certificate checker (M4, `Surface/`), and the
 interpreter with its installations (M5, `Interpreter/`). `Claims/` states the results of
-Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, and the
-other files there hold the definitions the statements need. CI checks the frozen files against
+Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, together
+with the certificate-calculus interface `CertLaws` (`Calculus.lean`); `Compared.lean`, Lemma 34,
+is frozen in M16. The other files there hold the definitions the statements need. CI checks the frozen files against
 `scripts/frozen.sha256`. `lake test` checks the definitions against the Python reference. To
 add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
@@ -45,6 +46,18 @@ counting. So far it covers:
 
 `Categorical` holds the rest of M12 (`Games.lean`): forward wires, exposure, the encounter and
 the designer game's best response. The computable half of Proposition 15 is milestone M10b.
+
+`Lob` proves the Phase 3 results over the interface `CertLaws`, with provability a parameter; it
+may import `Abstract`. So far it covers:
+
+- M13, the length calculus and the interface's external parts: `Length.lean` (length recursion,
+  numeral bounds, thresholds), `Certs.lean` and `Quotation.lean` (Proposition 33),
+  `Dovetail.lean` (the dovetailing printer), with substitution lemmas in `Syntax.lean`.
+- M14, half-budget lifting and logarithmic certificates: `HalfBudget.lean` (Lemma 17),
+  `Scan.lean` and `Coordinate.lean` (scans and coordination), and `Logarithmic.lean`
+  (Theorem 18, Corollaries 19 and 20, Theorem 2(2)).
+- M15, the contextual installation: `Contextual.lean` (Lemma 26, Theorem 27, Theorem 2(4)) and
+  `Sections.lean` (Section 9.3, Proposition 29).
 
 ## Building
 
