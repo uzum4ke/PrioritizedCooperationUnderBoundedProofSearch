@@ -32,9 +32,19 @@ other files there hold the definitions the statements need. CI checks the frozen
 add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
 `Abstract` proves the Phase 2 results that need only soundness in the standard model and
-counting. So far it covers M7 (return labels: `Returns.lean`, `Support.lean`, with the parser
-facts in `Parse.lean` and the run tools in `Run.lean`), M8 (ladder adequacy: `Ladder.lean`)
-and M9 (names and evidence wires: `Names.lean`, `Evidence.lean`).
+counting. So far it covers:
+
+- M7, return labels: `Returns.lean` and `Support.lean`, with the parser facts in `Parse.lean`
+  and the run tools in `Run.lean`.
+- M8, ladder adequacy: `Ladder.lean`.
+- M9, names and evidence wires: `Names.lean` and `Evidence.lean`.
+- M10, soundness of both checkers in ℕ: `Semantics.lean`, `Base.lean`, `Reader.lean` and
+  `Checker.lean`. Theorem 2(1) and the traces of Proposition 15 are in `Protection.lean`.
+- M11, finite support and the combs: `FiniteSupport.lean`, `Trees.lean` and `Combs.lean`.
+- M12, Proposition 31: `Designer.lean`. It needs soundness, which `Categorical` may not import.
+
+`Categorical` holds the rest of M12 (`Games.lean`): forward wires, exposure, the encounter and
+the designer game's best response. The computable half of Proposition 15 is milestone M10b.
 
 ## Building
 

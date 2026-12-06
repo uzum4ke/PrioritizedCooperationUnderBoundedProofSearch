@@ -45,8 +45,11 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Ordered coordination, protection and uniformity]
   \label{thm:main}
+  % Parts 1 and 3 are proved in the standard-model reading (M10, M11: theorem2_1, theorem2_3).
+  % Parts 2 and 4 wait for M14 and M15, and the unconditional forms for M23: no \leanok yet.
   \lean{PriorityGames.Claims.Theorem2_1, PriorityGames.Claims.Theorem2_2,
-    PriorityGames.Claims.Theorem2_3, PriorityGames.Claims.Theorem2_4}
+    PriorityGames.Claims.Theorem2_3, PriorityGames.Claims.Theorem2_4,
+    PriorityGames.Abstract.theorem2_1, PriorityGames.Abstract.theorem2_3}
   \uses{def:menu-source-budget}
   For every menu there is one family $L_k$ with the following properties.
   \begin{enumerate}
@@ -114,7 +117,9 @@ $\ell(0) = 1$.
 \begin{proposition}[Exposing an implementation]
   \label{prop:exposure}
   \lean{PriorityGames.Claims.Exposure,
-    PriorityGames.Claims.ForwardWires}
+    PriorityGames.Claims.ForwardWires, PriorityGames.Categorical.exposure,
+    PriorityGames.Categorical.forwardWires}
+  \leanok
   \uses{def:observed-play}
   On annotated forward carriers there is a cartesian, product-preserving comonadic exposure
   $\Lit(X, \sim_X) = (X, =)$. On a representative it returns its underlying function. At a point
@@ -127,13 +132,16 @@ $\ell(0) = 1$.
 
 \begin{proposition}[The encounter]
   \label{prop:encounter}
-  \lean{PriorityGames.Claims.Encounter}
+  % The first clause needs an installed menu (MILESTONES.md, section 10, 2026-12-06).
+  \lean{PriorityGames.Claims.Encounter, PriorityGames.Categorical.encounter}
+  \leanok
   \uses{def:open-game, def:observed-play}
   The play on two exposed inputs is the forward open game with play
   \[ E = (e \times e)(\id \times \tau)\Delta_\Gamma : \Gamma \to Z^2. \]
   It is the unique swap-equivariant map with first projection $e$.
 \end{proposition}
 \begin{proof}
+  \leanok
   \uses{prop:exposure}
   The map returns $(e(x), e(\tau x))$, and equivariance forces the second component of any such
   map to be the first evaluated at $\tau x$.
@@ -262,7 +270,9 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Protection as a map to the trace wire]
   \label{prop:protection}
-  \lean{PriorityGames.Claims.Protection}
+  % M10 proves the traces (traces_of_joint); the Nat.Partrec operator on codes is M10b and the
+  % PA form is M25, so there is no \leanok yet.
+  \lean{PriorityGames.Claims.Protection, PriorityGames.Abstract.traces_of_joint}
   \uses{def:certificate}
   For both checkers and every grade, joint evidence at $(x, a)$ determines the two first-return
   traces at $(x, a)$ and $(\tau x, a)$. The resulting map commutes with base change and grade
@@ -276,7 +286,7 @@ $\ell(0) = 1$.
   Lemma~\ref{lem:conservative-elaboration}, project the selected conjunct, and apply the trace
   equation (14).
 \end{proof}
-\milestones{M10, M25}
+\milestones{M10, M10b, M25}
 
 \chapter{Wiring one proof into both searches}
 
@@ -363,7 +373,8 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Effective finite support]
   \label{thm:finite-support}
-  \lean{PriorityGames.Claims.FiniteSupport}
+  \lean{PriorityGames.Claims.FiniteSupport, PriorityGames.Abstract.finiteSupport}
+  \leanok
   Let $b = |\Sigma| > 1$, $N_b(k) = \sum_{j=1}^{k} b^j$, and
   $E_k = \{t \in C : L_k(t) \ne a_r\}$. For each positive $k$ the single-end convention gives
   $|E_k| \le N_b(k)$. In $\Sstar$ the total end decoder also computes a finite listing of $E_k$,
@@ -371,6 +382,7 @@ $\ell(0) = 1$.
   concrete checker rejects the empty proof and $E_0 = \emptyset$.
 \end{theorem}
 \begin{proof}
+  \leanok
   \uses{prop:protection, prop:literal-retraction, prop:action-adequacy}
   The query map $(t, a) \mapsto J_a(s_k, t)$ is monic, and a nondefault return supplies its
   successful word.
@@ -379,7 +391,9 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Sharp order of quantifiers]
   \label{thm:order-of-quantifiers}
-  \lean{PriorityGames.Claims.SharpOrder}
+  % SharpOrder states the first two sentences in the standard-model reading; the third is
+  % Theorem 2(2) applied to the comb (M14), and the unconditional form is M23.
+  \lean{PriorityGames.Claims.SharpOrder, PriorityGames.Abstract.sharpOrder}
   In $\Sstar$, for $r \ge 2$ and each fixed $i < r$, there is no finite cutoff valid for all
   recognized printed fallback trees. At every $k > 0$, at least $2^m - N_b(k)$ of the length-$m$
   combs yield $(a_r, a_r)$ whenever this lower bound is positive. Each individual fixed comb
@@ -394,7 +408,8 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Computing the least cutoff for a given tree]
   \label{cor:least-cutoff}
-  \lean{PriorityGames.Claims.LeastCutoff}
+  % LeastCutoff assumes the upper cutoff U; the certified U comes from M14 and M23.
+  \lean{PriorityGames.Claims.LeastCutoff, PriorityGames.Abstract.leastCutoff}
   For each fixed printed template, its certified upper cutoff $U$ computes the least nonnegative
   cutoff for all positive common budgets:
   \[ \Kmin(i, T) = \max\bigl(\{0\} \cup
@@ -410,7 +425,9 @@ $\ell(0) = 1$.
 \begin{proposition}[A direct lower bound for the printed combs]
   \label{prop:comb-lower-bound}
   \lean{PriorityGames.Claims.CombLowerBound,
-    PriorityGames.Claims.CombCounting}
+    PriorityGames.Claims.CombCounting, PriorityGames.Abstract.combLowerBound,
+    PriorityGames.Abstract.combCounting}
+  \leanok
   \uses{cor:least-cutoff}
   Let $n = m + 1$ count all guards of a printed comb, including its root. For every $k > 0$ in
   $\Sstar$ and $|u| = m$,
@@ -419,6 +436,7 @@ $\ell(0) = 1$.
   $\Kmin(i, T_u) \ge (m + 1) \ell(m + 1)$.
 \end{proposition}
 \begin{proof}
+  \leanok
   \uses{prop:literal-retraction, prop:protection}
   Count the bytes of the quoted comb that every accepted word must contain.
 \end{proof}
@@ -511,7 +529,8 @@ $\ell(0) = 1$.
 
 \begin{definition}[Designer game]
   \label{def:designer-game}
-  \lean{PriorityGames.Claims.designerGame, PriorityGames.Claims.DesignerBestResponse}
+  \lean{PriorityGames.Claims.designerGame, PriorityGames.Claims.DesignerBestResponse,
+    PriorityGames.Categorical.designerBestResponse}
   \leanok
   \uses{def:open-game, prop:encounter}
   For $j = 1, 2$, let $\delta_j : (1, 1) \to (D, R)$ be the utility-maximising decision that
@@ -526,7 +545,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Two different designer incentives]
   \label{prop:designer-incentives}
-  \lean{PriorityGames.Claims.DesignerIncentives}
+  % Proved conditional on the two benchmark outcomes (designerIncentives); M23 supplies them.
+  \lean{PriorityGames.Claims.DesignerIncentives, PriorityGames.Abstract.designerIncentives}
   \uses{def:designer-game}
   At every $k$ beyond the common benchmark cutoff, $(L_k, \mathrm{DUPOC}_k)$ is a pure Nash
   equilibrium in this open game for Critch, Dennis and Russell's three-action payoffs below. At
@@ -552,7 +572,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Erasure to ordinary arithmetic]
   \label{prop:erasure}
-  \lean{PriorityGames.Claims.CheckerSoundness}
+  % M10 proves soundness in N (checkerSoundness); the expansion to PA derivations is M19, M20.
+  \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness}
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
   sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
   $\Sstar$ base encoding.

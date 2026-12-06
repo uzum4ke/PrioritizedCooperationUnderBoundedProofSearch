@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 5 December 2026 (M0 to M6 done; gate G1 reached; sizes recalibrated after M6).
+**Plan drafted:** 5 December 2026. **Last updated:** 6 December 2026 (M0 to M12 done; Proposition 15's computability half split off as M10b; gate G1 reached).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -41,9 +41,10 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M7 | Return-label analysis | M | Done | 2026-12-06 | Propositions 7, 11, 12 and 13 proved: `sourceInspection`, `retSoundness` and `conservativeSupport` in [`Abstract/Returns.lean`](PriorityGames/Abstract/Returns.lean), `leafSupport` in [`Abstract/Support.lean`](PriorityGames/Abstract/Support.lean). `Ret` soundness (3) holds for every source. See [section 5, M7](#m7-return-label-analysis-m). Green CI: [run 47650448489](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47650448489) on commit [`2404e77`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/2404e77). |
 | M8 | Stage composition and adequacy | M | Done | 2026-12-06 | Propositions 14 and 35 proved: `actionAdequacy` and `traceAdequacy` in [`Abstract/Ladder.lean`](PriorityGames/Abstract/Ladder.lean). Re-sized after M6 (was S): the proofs follow the interpreter through every stage and search of the ladder. See [section 5, M8](#m8-stage-composition-and-adequacy-m). Green CI: [run 47650448489](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47650448489) on commit [`2404e77`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/2404e77). |
 | M9 | Names and evidence wires | S | Done | 2026-12-06 | `literalRetraction` (Proposition 8, external parts) in [`Abstract/Names.lean`](PriorityGames/Abstract/Names.lean); `evidenceConventions`, `changeOfSource`, `proofTransformations` and `closedEvidence` (Definition 9, Lemma 10, Section 3) in [`Abstract/Evidence.lean`](PriorityGames/Abstract/Evidence.lean). See [section 5, M9](#m9-names-and-evidence-wires-s). Green CI: [run 47650448489](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47650448489) on commit [`2404e77`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/2404e77). |
-| M10 | Soundness and protection | L | Not started | | Re-sized after M6 (was M): Proposition 15's `Nat.Partrec` claim needs computability proofs for the trace check on codes, including the checker. |
-| M11 | Finite support and order of quantifiers | M | Not started | | |
-| M12 | Designer game and categorical packaging | M | Not started | | |
+| M10 | Soundness and protection | L | Done | 2026-12-06 | `checkerSoundness` (both checkers sound in ℕ) in [`Abstract/Checker.lean`](PriorityGames/Abstract/Checker.lean); `theorem2_1` (Theorem 2(1)) and the traces of Proposition 15 (`traces_of_joint`) in [`Abstract/Protection.lean`](PriorityGames/Abstract/Protection.lean). The `Nat.Partrec` half of Proposition 15 moved to M10b (owner decision, 2026-12-06). See [section 5, M10](#m10-soundness-and-protection-l). |
+| M10b | Protection as a partial recursive operator | M | Not started | | Split from M10 on 2026-12-06 (owner decision): Proposition 15's `Nat.Partrec` claim on codes, the frozen statement `Protection`. Off the critical path. See [section 5, M10b](#m10b-protection-as-a-partial-recursive-operator-m). |
+| M11 | Finite support and order of quantifiers | M | Done | 2026-12-06 | `finiteSupport` (Theorem 21) in [`Abstract/FiniteSupport.lean`](PriorityGames/Abstract/FiniteSupport.lean); `sharpOrder`, `leastCutoff`, `combLowerBound`, `combCounting` and `theorem2_3` (Theorem 22, Corollary 23, Proposition 24, Section 8, Theorem 2(3)) in [`Abstract/Combs.lean`](PriorityGames/Abstract/Combs.lean); runs of printed trees in [`Abstract/Trees.lean`](PriorityGames/Abstract/Trees.lean). See [section 5, M11](#m11-finite-support-and-order-of-quantifiers-m). |
+| M12 | Designer game and categorical packaging | M | Done | 2026-12-06 | `forwardWires`, `exposure`, `encounter` and `designerBestResponse` (Definition 3, Propositions 5 and 6, Definition 30) in [`Categorical/Games.lean`](PriorityGames/Categorical/Games.lean); `designerIncentives` (Proposition 31) in [`Abstract/Designer.lean`](PriorityGames/Abstract/Designer.lean). Proposition 6 corrected (section 10). See [section 5, M12](#m12-designer-game-and-categorical-packaging-m). |
 | M13 | Certificate-calculus interface and length calculus | M | Not started | | Freezes Phase 3 statements (drafts from M6 in [`Claims/Phase3.lean`](PriorityGames/Statements/Claims/Phase3.lean)). Checked after M6: stays M, since the freeze adds statements but no infrastructure. |
 | M14 | Half-budget lifting and logarithmic certificates | L | Not started | | |
 | M15 | Contextual installation | L | Not started | | |
@@ -276,16 +277,37 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 - The eleven theorems of M7–M9 are tagged `@[headline]`, so CI prints their axioms (`PriorityGames/Audit.lean`): at most `propext`, `Classical.choice` and `Quot.sound`.
 
 #### M10. Soundness and protection (L)
-- **Covers:** soundness of both checkers in the standard model (the semantic halves of Proposition 32 and Lemma 26). Proposition 15 with the factorization (7). Theorem 2(1).
-- **Notes:** protection follows from soundness in ℕ. The extractor is unbounded search over trace codes, shown partial recursive and total on accepted inputs. The Friedman-and-realizability route is deferred to M25.
+- **Covers:** soundness of both checkers in the standard model (the semantic halves of Proposition 32 and Lemma 26). Proposition 15 with the factorization (7), except its computable operator on codes (M10b). Theorem 2(1).
+- **Notes:** protection follows from soundness in ℕ. The Friedman-and-realizability route is deferred to M25.
 - **Done when:** Theorem 2(1) holds for every installation whose formulas satisfy the standard-model reading of (14) and (16).
+
+**M10 results (2026-12-06).** All in `PriorityGames.Abstract`, sorry-free. With the owner's approval (2026-12-06), Proposition 15's computable operator on codes, the `Nat.Partrec` half of the frozen statement `Protection`, moved to M10b.
+- *Semantics* (`Semantics.lean`, `Base.lean`). Truth of substitution instances (`holds_bind`, with `holds_shift`, `holds_instantiate`, `holds_general` and `holds_many_env`), coincidence on the free slots, and the values of numerals and names. The payload calculus is valid in ℕ (`payload_valid`), and under correct ground graphs the graph translation preserves truth (`holds_graph`, `true_of_payload`).
+- *Reader and certificates* (`Reader.lean`, `Checker.lean`). The reader inverts the wire encoding (`readFormulaAll_encode`). A certificate reads the same end in any window with the same bytes (`cert_transport`), so a child slice decodes to its end. An accepted word with end `e` has at least `2|e| + 2` bytes (`length_of_decode`). All six certificate tags preserve truth in ℕ (`cert_true`), and so does the contextual elaborator (`elaborate_true`).
+- `checkerSoundness` (the semantic halves of Proposition 32 and Lemma 26): closed, padded and contextual ends are true in ℕ, under `GroundSpec` and the verifier specification (16). Both principal checkers reject words of fewer than three bytes (`rejectsShort_principal`).
+- *Protection* (`Protection.lean`). `traces_of_joint` (Proposition 15, the traces): joint evidence `∂(x, w) = J_a(x)` gives first-return traces at `(x, a)` and `(τx, a)`, unique by `trace_unique`. `theorem2_1` (Theorem 2(1)): a nondefault return of `L_k` comes from an accepted scan for its joint query, whose second conjunct is the partner's return.
+
+#### M10b. Protection as a partial recursive operator (M)
+- **Covers:** Proposition 15, its computability half: one `Nat.Partrec` operator on codes computes the two traces on accepted inputs (the frozen statement `Protection`).
+- **Notes:** split from M10 on 2026-12-06 with the project owner's approval, and off the critical path. The traces themselves are M10's `traces_of_joint`. The extractor is unbounded search over trace codes, shown partial recursive and total on accepted inputs; this needs computability proofs for the trace check on codes, including the checker.
+- **Done when:** `Protection` is proved as frozen.
 
 #### M11. Finite support and order of quantifiers (M)
 - **Covers:** Theorem 21 with a verified listing algorithm for (9). Theorem 22, first part, and the explicit counterexample search, stated as a computability claim with the search as witness. Proposition 24 with its literal constants (these depend on the wire format only). Corollary 23, stated as computability of the least cutoff by the finite search of its proof, and the final sentence of Theorem 22, both conditional on a per-template tail. The proportion bound `N_b(k)/2^m`. Theorem 2(3).
 
+**M11 results (2026-12-06).** All in `PriorityGames.Abstract`, sorry-free.
+- *The table* (`FiniteSupport.lean`). The slot reader returns the argument of a free slot that occurs (`formulaSlot_many`). A return formula that witnesses a return mentions slots `0`, `1` and `2` (`frees_zero`, `frees_one`, `frees_two`, from (14) read in ℕ), so the joint query determines `(t, a)` (`queryJ_inj`) and `unquery` inverts it (`unquery_queryJ`). An accepted scan fixes the ladder's action (`ladderMap_of_accept`). `finiteSupport` (Theorem 21): the listing (9) is exact, `|E_k| ≤ N_b(k)` for `k > 0`, the empty word is rejected and `E_0 = ∅`.
+- *Runs of printed trees* (`Trees.lean`). Every scan halts (`path_scan_any`), so a printed tree returns one of its leaves against every argument (`returns_print`). A guard of identifier `p` asks the goal `Y_b` (`eventgoal_opp`; `validid` excludes `opp`, for which the own and opponent queries coincide). When the ladder defaults against a comb, soundness makes the comb's root fail, and the encounter is `(a_r, a_r)` (`coordinates_comb`).
+- *Combs* (`Combs.lean`). `sharpOrder` (Theorem 22, first two sentences, from `2^{7(k+1)} > N_b(k)`), `leastCutoff` (Corollary 23, `kmin_isLeast`), `combCounting` (Section 8) and `theorem2_3` (Theorem 2(3)). `combLowerBound` (Proposition 24) by spelling. An accepted word has `|w| ≥ 2|J| + 2`, the joint end `J` holds two copies of the partner's name (`queryJ_encode_ge`), a name costs at least 48 bytes per nondigit byte (`name_encode_ge`), and a comb with `n` guards has at least `2n(n+1) + 50n` nondigit bytes (`nondigits_combText`). So every accepted word has at least `384n(n+1) + 9600n + 4` bytes, which exceeds every `k < 64n(n+1) + 4nℓ(k)` (`budget_lt`, from `2^{ℓ(k)-1} ≤ k` and `L² < 2^{L-1}`). The manuscript also counts the budget digit runs; the nondigit count with this numeric step suffices.
+
 #### M12. Designer game and categorical packaging (M)
 - **Covers:** Definition 3 and forward wires. Propositions 5 and 6. Definition 30, the best-response relation (12), Proposition 31 conditional on the two benchmark outcomes, and the weak-equilibrium remark of Section 10.
 - **Notes:** needs a small open-games library (open games, sequential and tensor composition, decisions, the tensor-of-decisions best response of Ghani et al., Section VII) and Kavvos-style P-categories with exposures.
+
+**M12 results (2026-12-06).** Sorry-free.
+- `PriorityGames.Categorical` (`Categorical/Games.lean`): `forwardWires` (Definition 3, Section 3), `exposure` (Proposition 5), `encounter` (Proposition 6, with the menu hypothesis of section 10) and `designerBestResponse` (Definition 30, (12)).
+- `designerIncentives` (Proposition 31, conditional on the two benchmark outcomes, with the two remarks of Section 10) is in `PriorityGames/Abstract/Designer.lean`, because it needs soundness and adequacy, which the `Categorical` package may not import. The ladder and the printed trees are total (`ladder_total`, `print_total`). A guard returns its label only when the partner returns that label against it (`guard_returns`), and the partner mirrors the ladder's nondefault returns (Theorem 2(1)).
+- The thirteen theorems of M10–M12 are tagged `@[headline]`, so CI prints their axioms: at most `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Phase 3. Bounded Löb over an abstract certificate calculus
 
@@ -399,7 +421,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 | Stream | Milestones | Depends on |
 |---|---|---|
-| A. Soundness and counting | M7 to M11 | M5 |
+| A. Soundness and counting | M7 to M11, then M10b | M5 |
 | B. Categorical | M12 | M5 |
 | C. Abstract Löb | M13 to M16 | M5 |
 | D. Arithmetization | M17a to M19 | M0 only; start M17a design during Phase 1 |
@@ -432,7 +454,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 12 | Soundness of the return-label wire | M7 |
 | Proposition 13 | Conservative support as a monad morphism | M7 |
 | Proposition 14 | Action adequacy | M8 |
-| Proposition 15 | Protection as a map to the trace wire | M10, M25 |
+| Proposition 15 | Protection as a map to the trace wire | M10, M10b, M25 |
 | Lemma 16 | Positive branches | M22c |
 | Lemma 17 | Closed half-budget lifting | M14, M20 |
 | Theorem 18 | Logarithmic certificates | M14, M23 |
@@ -518,13 +540,16 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 Statement changes and errors found during formalization. Each entry: date, manuscript location, issue, resolution, Lean declaration.
 
-*None yet.*
+- **2026-12-06, Proposition 6 (Section 3), the encounter.** *Issue:* the first clause, values in `Part(A)`, fails on a menu that is not installed: two distinct labels can share an action identifier (for example `C` and `act_1` both have identifier `1`), so a single return puts both labels in `e(x)`. The frozen statement had no menu hypothesis and was false (counterexample: menu `[C, act_1]`, a printed leaf returning `act_1`). *Resolution:* the hypothesis `Installed.menugood m = true` is added to the first clause only; the other two clauses are unchanged. Reviewed and approved by the project owner on 2026-12-06; `Claims/Phase2.lean` re-frozen and `scripts/frozen.sha256` regenerated. *Lean:* `PriorityGames.Claims.Encounter`.
 
 ---
 
 ## 11. Progress log
 
 Newest first. One line per change of status, gate, or decision.
+
+- **2026-12-06** M10, M11 and M12 done. The thirteen Phase 2 statements of M10–M12 are proved and tagged `@[headline]`: soundness of both checkers in ℕ, Theorem 2(1), Theorem 21, Theorem 22, Corollary 23, Proposition 24, the Section 8 counts, Theorem 2(3), Definition 3, Propositions 5 and 6, Definition 30 and Proposition 31. Proposition 15's traces are proved (`traces_of_joint`); its `Nat.Partrec` half is M10b. Blueprint: `\leanok` on Propositions 5, 6 and 24 and Theorem 21; the other items wait for M10b, M14, M15, M19, M20, M23 or M25 and get their `\lean` names only. No frozen statement changed beyond the Proposition 6 correction.
+- **2026-12-06** M10 to M12 started. Proposition 6 (`Encounter`) corrected and `Claims/Phase2.lean` re-frozen with the owner's approval (section 10). Decided with the owner: the `Nat.Partrec` half of Proposition 15 (`Protection`) moves to a new milestone M10b, off the critical path; its frozen statement is unchanged.
 
 - **2026-12-06** M7, M8 and M9 pass CI on commit [`2404e77`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/2404e77): [run 47650448489](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47650448489).
 - **2026-12-06** M7, M8 and M9 done. The eleven Phase 2 statements of M7–M9 are proved in `PriorityGames/Abstract/` and tagged `@[headline]`; their blueprint items are marked `\leanok`, except Proposition 8, which waits for M21. No frozen statement changed.

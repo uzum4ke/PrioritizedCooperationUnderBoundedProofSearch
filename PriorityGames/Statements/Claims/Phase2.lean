@@ -301,12 +301,13 @@ def Exposure : Prop :=
   (∀ (I : Installation) (m : List Bytes) (s : Bytes),
     (Annot.Lit.map (Annot.point (A := sourceP I m) s)).toFun () = s)
 
-/-- **Proposition 6** (the encounter). Its values lie in `Z = Part(A)`; it is the play of the
-forward open game `(e × e)(id × τ)Δ`; and it is the unique swap-equivariant map with first
-projection `e`. -/
+/-- **Proposition 6** (the encounter). On an installed menu its values lie in `Z = Part(A)`
+(distinct labels of a bad menu may share an identifier); it is the play of the forward open game
+`(e × e)(id × τ)Δ`; and it is the unique swap-equivariant map with first projection `e`. -/
 def Encounter : Prop :=
   ∀ (I : Installation) (m : List Bytes),
-    (∀ x, (encounter I m x).1.Subsingleton ∧ (encounter I m x).2.Subsingleton) ∧
+    (Installed.menugood m = true →
+      ∀ x, (encounter I m x).1.Subsingleton ∧ (encounter I m x).2.Subsingleton) ∧
     (∀ σ x, ((OpenGame.fwd (Prod.map (returnSet I m) (returnSet I m))).seq
         ((OpenGame.fwd (Prod.map id Frame.swap)).seq (OpenGame.fwd fun x : Frame => (x, x)))).play
           σ x = encounter I m x) ∧
