@@ -31,6 +31,11 @@ other files there hold the definitions the statements need. CI checks the frozen
 `scripts/frozen.sha256`. `lake test` checks the definitions against the Python reference. To
 add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
+`Abstract` proves the Phase 2 results that need only soundness in the standard model and
+counting. So far it covers M7 (return labels: `Returns.lean`, `Support.lean`, with the parser
+facts in `Parse.lean` and the run tools in `Run.lean`), M8 (ladder adequacy: `Ladder.lean`)
+and M9 (names and evidence wires: `Names.lean`, `Evidence.lean`).
+
 ## Building
 
 The toolchain, Mathlib and Foundation are pinned together (Lean and Mathlib `v4.36.0`;

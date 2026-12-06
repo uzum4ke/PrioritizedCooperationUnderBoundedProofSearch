@@ -142,12 +142,16 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Source inspection distinguishes equal plays]
   \label{prop:source-inspection}
-  \lean{PriorityGames.Claims.SourceInspection}
+  \lean{PriorityGames.Claims.SourceInspection, PriorityGames.Abstract.sourceInspection}
+  \leanok
   \uses{def:observed-play, prop:exposure, prop:conservative-support}
   For $|A| > 1$, the computed return-set map $\Ret$ is a function on $\Lit P_D$. It cannot
   descend to observational classes in $P_D$.
 \end{proposition}
 \begin{proof}
+  \leanok
+  % The Lean proof uses two recognized prints instead: the root guard at budget 0 that asks for
+  % a_1 and falls back to a_2, and the leaf a_2. Both return a_2 everywhere; Ret differs.
   A recognized leaf returning $a$ and an opaque register program that also always returns $a$
   agree observationally, but the parser assigns them $\{a\}$ and $A$.
 \end{proof}
@@ -155,10 +159,12 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Literal retraction and specialization]
   \label{prop:literal-retraction}
-  % M3 formalizes the second sentence (Q on literal byte strings); the rest is M9 and M21, so
-  % there is no \leanok yet.
+  % M3 and M9 formalize the external parts: Q on literal byte strings and the template terms of
+  % the ladder prints and the printed opponents (literalRetraction). The identity val . name = id
+  % inside PA is M21, so there is no \leanok yet.
   \lean{PriorityGames.Surface.evalWord_name, PriorityGames.Surface.name_injective,
-    PriorityGames.Surface.unname_name, PriorityGames.Claims.LiteralRetraction}
+    PriorityGames.Surface.unname_name, PriorityGames.Claims.LiteralRetraction,
+    PriorityGames.Abstract.literalRetraction}
   \uses{def:menu-source-budget}
   On source codes $\val \circ \name = \id$ in $\PA$. On literal byte strings $Q$ is monic and
   has a computable inverse on its image. On a fixed printed template its dependence on the budget
@@ -170,7 +176,8 @@ $\ell(0) = 1$.
 
 \begin{definition}[Certificate for a goal]
   \label{def:certificate}
-  \lean{PriorityGames.Claims.Ev, PriorityGames.Claims.EvidenceConventions}
+  \lean{PriorityGames.Claims.Ev, PriorityGames.Claims.EvidenceConventions,
+    PriorityGames.Abstract.evidenceConventions}
   \leanok
   \uses{def:menu-source-budget, def:observed-play}
   Let $W_n = \{w \in \Sigma^* : |w| \le n\}$ be the finite forward wire of submitted words at
@@ -185,7 +192,10 @@ $\ell(0) = 1$.
 \begin{lemma}[Change of source and budget]
   \label{lem:change-of-source}
   \lean{PriorityGames.Claims.ChangeOfSource,
-    PriorityGames.Claims.ProofTransformations, PriorityGames.Claims.ClosedEvidence}
+    PriorityGames.Claims.ProofTransformations, PriorityGames.Claims.ClosedEvidence,
+    PriorityGames.Abstract.changeOfSource, PriorityGames.Abstract.proofTransformations,
+    PriorityGames.Abstract.closedEvidence}
+  \leanok
   \uses{def:certificate}
   Reindexing both the checker and the goal along $v : \Delta \to \Gamma$ gives a canonical
   isomorphism
@@ -201,7 +211,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Leaf support]
   \label{prop:leaf-support}
-  \lean{PriorityGames.Claims.LeafSupport}
+  \lean{PriorityGames.Claims.LeafSupport, PriorityGames.Abstract.leafSupport}
+  \leanok
   There is a monad morphism $\supp : T_G \Rightarrow \Pf$ whose component at $X$ is the unique
   fold taking leaves to singletons and every guard node to binary union. In particular
   \[ \supp_Y(T[f]) = \bigcup_{x \in \supp_X(T)} \supp_Y(f(x)). \]
@@ -210,7 +221,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Soundness of the return-label wire]
   \label{prop:ret-soundness}
-  \lean{PriorityGames.Claims.RetSoundness}
+  \lean{PriorityGames.Claims.RetSoundness, PriorityGames.Abstract.retSoundness}
+  \leanok
   \uses{def:observed-play, prop:conservative-support}
   For every source $t$, the return-label wire bounds all its witnessed outputs:
   \[ \bigcup_{z \in C} e(t, z) \subseteq \Ret(t). \]
@@ -219,13 +231,15 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Conservative support as a monad morphism]
   \label{prop:conservative-support}
-  \lean{PriorityGames.Claims.ConservativeSupport}
+  \lean{PriorityGames.Claims.ConservativeSupport, PriorityGames.Abstract.conservativeSupport}
+  \leanok
   The fold $\alpha : T^?_G \Rightarrow H$ taking a leaf to its singleton, an opaque node to
   $\top$, and a conditional to $\vee$, is a monad morphism. At the installed finite menu $A$ the
   map $c_A : H(A) \to \mathcal{P}(A)$ sends $\top$ to $A$ and a known set to itself. The source
   parser followed by $c_A \alpha_A$ computes exactly $\Ret$.
 \end{proposition}
 \begin{proof}
+  \leanok
   \uses{prop:leaf-support}
   As for Proposition~\ref{prop:leaf-support}, with opaque leaves absorbing substitution;
   induction on the recognized parse gives the last statement.
@@ -236,7 +250,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Action adequacy at the installed name]
   \label{prop:action-adequacy}
-  \lean{PriorityGames.Claims.ActionAdequacy}
+  \lean{PriorityGames.Claims.ActionAdequacy, PriorityGames.Abstract.actionAdequacy}
+  \leanok
   \uses{def:menu-source-budget, def:observed-play}
   Let $\gamma_k(t) = (s_k, t)$, let $Z = \Part(A)$, let $\eta_A : A \to Z$ send an action to its
   singleton, and let $D_k : \Gamma \to A$ be the stage composite (5). Then
@@ -579,7 +594,8 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Trace adequacy]
   \label{prop:trace-adequacy}
-  \lean{PriorityGames.Claims.TraceAdequacy}
+  \lean{PriorityGames.Claims.TraceAdequacy, PriorityGames.Abstract.traceAdequacy}
+  \leanok
   \uses{def:menu-source-budget, prop:action-adequacy}
   Let $W$ be the free monoid of event lists and $M_A^W X = W \times (A + X)$. There is a Kleisli
   lift of the stage composite (5) to $M_A^W$ whose log at the installed caller name is exactly
