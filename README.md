@@ -27,8 +27,9 @@ byte strings, menus and shortlex words (M2), the guest language and naming fold 
 `Guest/` and `Surface/`), the surface syntax and certificate checker (M4, `Surface/`), and the
 interpreter with its installations (M5, `Interpreter/`). `Claims/` states the results of
 Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, together
-with the certificate-calculus interface `CertLaws` (`Calculus.lean`); `Compared.lean`, Lemma 34,
-is frozen in M16. The other files there hold the definitions the statements need. CI checks the frozen files against
+with the certificate-calculus interface `CertLaws` (`Calculus.lean`). `Compared.lean` (Lemma 34
+and the laws of the compared calculus) and `Main.lean` (Theorem 2 at gate G2) were frozen in
+M16. The other files there hold the definitions the statements need. CI checks the frozen files against
 `scripts/frozen.sha256`. `lake test` checks the definitions against the Python reference. To
 add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
@@ -58,6 +59,11 @@ may import `Abstract`. So far it covers:
   (Theorem 18, Corollaries 19 and 20, Theorem 2(2)).
 - M15, the contextual installation: `Contextual.lean` (Lemma 26, Theorem 27, Theorem 2(4)) and
   `Sections.lean` (Section 9.3, Proposition 29).
+- M16, the compared calculus and gate G2: `Closure.lean` (Lemma 34), `Division.lean` (the
+  literal division proof), `Polynomial.lean` (the polynomial tail estimate and the compared
+  cutoffs), `Padded.lean` (the padded checker of Appendix C), `Literal.lean` (the remarks of
+  Appendix F.4) and `Theorem2.lean` (Theorem 2 assembled from named hypotheses, Lemmas 16 and 25
+  among them).
 
 ## Building
 

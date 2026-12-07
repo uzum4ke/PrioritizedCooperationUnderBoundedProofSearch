@@ -47,12 +47,15 @@ $\ell(0) = 1$.
   \label{thm:main}
   % Parts 1 and 3 are proved in the standard-model reading (M10, M11: theorem2_1, theorem2_3).
   % Parts 2 and 4 are proved over the certificate-calculus interface, with the premise displays
-  % of Lemmas 16 and 25 as hypotheses (M14, M15: theorem2_2, theorem2_4). The unconditional
-  % forms are M23, so there is no \leanok yet.
-  \lean{PriorityGames.Claims.Theorem2_1, PriorityGames.Claims.Theorem2_2,
-    PriorityGames.Claims.Theorem2_3, PriorityGames.Claims.Theorem2_4,
-    PriorityGames.Abstract.theorem2_1, PriorityGames.Abstract.theorem2_3,
-    PriorityGames.Lob.theorem2_2, PriorityGames.Lob.theorem2_4}
+  % of Lemmas 16 and 25 as hypotheses (M14, M15: theorem2_2, theorem2_4). Gate G2 (M16) assembles
+  % the four parts for an arbitrary installation from named hypotheses, Lemmas 16 and 25 among
+  % them (theorem2). The unconditional forms are M23, so there is no \leanok yet.
+  \lean{PriorityGames.Claims.Theorem2, PriorityGames.Claims.Lemma16,
+    PriorityGames.Claims.Lemma25, PriorityGames.Claims.Theorem2_1,
+    PriorityGames.Claims.Theorem2_2, PriorityGames.Claims.Theorem2_3,
+    PriorityGames.Claims.Theorem2_4, PriorityGames.Abstract.theorem2_1,
+    PriorityGames.Abstract.theorem2_3, PriorityGames.Lob.theorem2_2,
+    PriorityGames.Lob.theorem2_4, PriorityGames.Lob.theorem2}
   \uses{def:menu-source-budget}
   For every menu there is one family $L_k$ with the following properties.
   \begin{enumerate}
@@ -634,19 +637,33 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Half-budget closure in the compared calculus]
   \label{lem:compared-closure}
-  \lean{PriorityGames.Claims.Lemma34,
-    PriorityGames.Claims.PaddedChecker}
+  % Proved over the laws of the compared calculus (M16: lemma34), frozen before the proof.
+  \lean{PriorityGames.Claims.Lemma34, PriorityGames.Claims.ComparedLaws,
+    PriorityGames.Claims.PolynomialTail, PriorityGames.Claims.ComparedThresholds,
+    PriorityGames.Claims.DivisionPrinter, PriorityGames.Lob.lemma34,
+    PriorityGames.Lob.polynomialTail, PriorityGames.Lob.comparedThresholds,
+    PriorityGames.Lob.divisionPrinter}
+  \leanok
   From the display (8) of Lemma~\ref{lem:positive-branches}, read in the compared calculus $S$,
   one constructs $K$ and an $S$-proof of $\forall k > K\, P(k)$.
 \end{lemma}
 \begin{proof}
   \uses{lem:positive-branches}
   Diagonalize with $k$ free to obtain $S \vdash \psi(k) \leftrightarrow (B_k \to P(k))$ with
-  $B_k = \Box_{g(k)} \psi(k)$, then argue as in bounded L\"ob (Appendix~C).
+  $B_k = \Box_{g(k)} \psi(k)$, then argue as in bounded L\"ob (Appendix~C). With
+  $g(k) = \lfloor k/D \rfloor$ and $D = 2e + 3$, the inner box of Property~4 is converted into
+  $B_k$ by the literal division proof of $\bar m = \lfloor \bar k/\bar D \rfloor$, and the
+  polynomial tail estimate gives the cutoffs.
 \end{proof}
 \milestones{M16}
 \unnumbered{Appendix~C: the padded checker keeps linear exact quotation but fails logarithmic
   specialization and the lifting conclusion (\texttt{PaddedChecker}, M16).}
+\unnumbered{Appendix~C: the literal division proof of $\lfloor \bar n/\bar D \rfloor$ has
+  $O((1 + \ell(n))^2)$ bytes, and $h u \ell(k)^t \le k$ for $k \ge 2^M$
+  (\texttt{DivisionPrinter}, \texttt{PolynomialTail}, M16).}
+\unnumbered{Appendix~F.4: literal quotation costs $O(m)$ bytes when the slot of the template
+  occurs, and no uniform linear rule exists on a dummy slot (\texttt{LiteralExpansion},
+  \texttt{DummySlot}, M16).}
 
 \begin{proposition}[Trace adequacy]
   \label{prop:trace-adequacy}

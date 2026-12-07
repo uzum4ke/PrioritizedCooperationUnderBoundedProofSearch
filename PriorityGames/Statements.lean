@@ -5,6 +5,7 @@ import PriorityGames.Statements.Claims.Calculus
 import PriorityGames.Statements.Claims.Compared
 import PriorityGames.Statements.Claims.Games
 import PriorityGames.Statements.Claims.Lob
+import PriorityGames.Statements.Claims.Main
 import PriorityGames.Statements.Claims.Phase2
 import PriorityGames.Statements.Claims.Phase3
 import PriorityGames.Statements.Claims.Support

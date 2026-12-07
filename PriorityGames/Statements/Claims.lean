@@ -1,6 +1,7 @@
 import PriorityGames.Statements.Claims.Phase2
 import PriorityGames.Statements.Claims.Phase3
 import PriorityGames.Statements.Claims.Compared
+import PriorityGames.Statements.Claims.Main
 
 /-!
 # Statements of Phases 2 and 3
@@ -14,6 +15,8 @@ before work on its proof starts:
 * `Claims/Phase3.lean` (M13–M16) assumes the certificate-calculus interface `CertLaws` of
   `Claims/Calculus.lean` and is frozen at M13, except Lemma 34 (`Claims/Compared.lean`), which
   M16 freezes before its proof;
+* `Claims/Main.lean` states Theorem 2 at gate G2, for an arbitrary installation, from named
+  hypotheses (Lemmas 16 and 25 among them), and is frozen in M16;
 * the Phase 5 statements (PA-internal forms, Lemmas 16 and 25 themselves, Corollary 28) are
   frozen at M17a.
 
