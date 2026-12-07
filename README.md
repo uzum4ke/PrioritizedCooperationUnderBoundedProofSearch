@@ -66,7 +66,7 @@ may import `Abstract`. So far it covers:
   Appendix F.4) and `Theorem2.lean` (Theorem 2 assembled from named hypotheses, Lemmas 16 and 25
   among them).
 
-`Arith` is the arithmetization toolkit of Phase 4.
+`Arith` is the arithmetization toolkit of Phase 4. It may import `Abstract`.
 - M17a, the trial under `Trial/`, which settled decision 2: `HandWritten.lean` defines the word
   layer of `β` and `good` by hand-written Σ₁ formulas, and `Compiler.lean` compiles programs of a
   small first-order language to Σ₁ graphs with one generic definability theorem.
@@ -75,6 +75,12 @@ may import `Abstract`. So far it covers:
   the graph translation), `Extension.lean` (`ValueGraphUnique` and the translation identity (15)),
   `OfFoundation.lean` (registry entries from Foundation's Σ₁ definitions) and `Ground.lean` (the
   graphs of `cat`, `dec`, `len` and `quot`, built on the word layer of `Trial/HandWritten.lean`).
+- M18, numeral instantiation and the diagonal lemma: `WireExact.lean` (a word that reads as a
+  formula is its encoding), `Machine.lean` and `MachineComplete.lean` (a one-pass reading machine
+  that computes `inst`), `Inst.lean` (the machine as compiler programs, correct in ℕ),
+  `InstModel.lean` (Horner's rule and the instance equation in every model of IΣ₁, and the graphs
+  of `d` and `inst`) and `Diag.lean` (the parameterized diagonal lemma for PA over every graph
+  provider, and the field `diag` of `CertLaws`).
 
 ## Building
 

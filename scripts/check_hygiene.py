@@ -38,7 +38,8 @@ INTERNAL: dict[str, set[str]] = {
     "Categorical": {"Meta", "Statements"},
     # Owner decision of 2026-12-06 (M13): Lob reuses the run and checker lemmas of Abstract.
     "Lob": {"Meta", "Statements", "Abstract"},
-    "Arith": {"Meta", "Statements"},
+    # Owner decision of 2026-12-07 (M18): Arith reuses the reader lemmas of Abstract.
+    "Arith": {"Meta", "Statements", "Abstract"},
     "Install": {"Meta", "Statements", "Abstract", "Categorical", "Lob", "Arith"},
     "Literal": {"Meta", "Statements", "Abstract", "Categorical", "Lob", "Arith", "Install"},
 }

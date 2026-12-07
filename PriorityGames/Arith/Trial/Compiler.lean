@@ -6,7 +6,9 @@ import PriorityGames.Arith.Trial.HandWritten
 The second candidate of decision 2. Programs are terms of a small first-order language `Fn k`
 (`k` inputs): arithmetic, Foundation's division, remainder, truncated subtraction, `exp` and
 `log`, a zero test, calls of closed programs of arity one to three, and primitive recursion on the
-first input. One generic construction gives, in every model `V` of `IΣ₁`,
+first input. M18 added Foundation's pairing and its projections, and the concatenation and length
+of word codes of `Trial/HandWritten.lean`. One generic construction gives, in every model `V` of
+`IΣ₁`,
 
 * the value `Fn.eval e : (Fin k → V) → V`, and
 * the Σ₁ graph `Fn.graph e` with `𝚺ᴬ₁.DefinedFunction (Fn.eval e) (Fn.graph e)`,
@@ -46,6 +48,16 @@ inductive Fn : ℕ → Type
   | call₃ {k : ℕ} (p : Fn 3) (a b c : Fn k) : Fn k
   /-- Primitive recursion on the first input: `z` at `0`, and `s (prev, i, inputs)` at `i + 1`. -/
   | prec {k : ℕ} (z : Fn k) (s : Fn (k + 2)) : Fn (k + 1)
+  /-- Foundation's pairing `⟪f, g⟫` (M18). -/
+  | pr {k : ℕ} (f g : Fn k) : Fn k
+  /-- The first projection `π₁` of Foundation's pairing (M18). -/
+  | fst {k : ℕ} (f : Fn k) : Fn k
+  /-- The second projection `π₂` of Foundation's pairing (M18). -/
+  | snd {k : ℕ} (f : Fn k) : Fn k
+  /-- Concatenation of word codes, `TrialC.wcat` (M18). -/
+  | cat {k : ℕ} (f g : Fn k) : Fn k
+  /-- The length of a word code, `TrialC.wlen` (M18). -/
+  | len {k : ℕ} (f : Fn k) : Fn k
 
 namespace Fn
 
@@ -68,6 +80,11 @@ def graph : {k : ℕ} → Fn k → 𝚺ᴬ₁.Semisentence (k + 1)
   | _, call₃ p a b c => .mkSigma
       “y. ∃ x, !a.graph x ⋯ ∧ ∃ x', !b.graph x' ⋯ ∧ ∃ x'', !c.graph x'' ⋯ ∧ !p.graph y x x' x''”
   | _, prec z s => (PR.Blueprint.mk z.graph s.graph).resultDef
+  | _, pr f g => .mkSigma “y. ∃ a, !f.graph a ⋯ ∧ ∃ b, !g.graph b ⋯ ∧ !pairDef y a b”
+  | _, fst f => .mkSigma “y. ∃ a, !f.graph a ⋯ ∧ !pi₁Def y a”
+  | _, snd f => .mkSigma “y. ∃ a, !f.graph a ⋯ ∧ !pi₂Def y a”
+  | _, cat f g => .mkSigma “y. ∃ a, !f.graph a ⋯ ∧ ∃ b, !g.graph b ⋯ ∧ !TrialC.wcatDef y a b”
+  | _, len f => .mkSigma “y. ∃ a, !f.graph a ⋯ ∧ !TrialC.wlenDef y a”
 
 variable {V : Type*} [ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁]
 
@@ -122,6 +139,16 @@ noncomputable def interp : {k : ℕ} → (e : Fn k) →
           rw [e]
           exact Iff.rfl }
     ⟨fun v ↦ c.result (v ·.succ) (v 0), c.result_defined⟩
+  | _, pr f g => ⟨fun v ↦ Arithmetic.pair ((f.interp).1 v) ((g.interp).1 v), .mk fun v ↦ by
+      simp [graph, (f.interp).2.iff, (g.interp).2.iff]⟩
+  | _, fst f => ⟨fun v ↦ π₁ ((f.interp).1 v), .mk fun v ↦ by
+      simp [graph, (f.interp).2.iff]⟩
+  | _, snd f => ⟨fun v ↦ π₂ ((f.interp).1 v), .mk fun v ↦ by
+      simp [graph, (f.interp).2.iff]⟩
+  | _, cat f g => ⟨fun v ↦ TrialC.wcat ((f.interp).1 v) ((g.interp).1 v), .mk fun v ↦ by
+      simp [graph, (f.interp).2.iff, (g.interp).2.iff]⟩
+  | _, len f => ⟨fun v ↦ TrialC.wlen ((f.interp).1 v), .mk fun v ↦ by
+      simp [graph, (f.interp).2.iff]⟩
 
 /-- The value of a program in `V`. -/
 noncomputable def eval {k : ℕ} (e : Fn k) (v : Fin k → V) : V := (e.interp).1 v
@@ -153,6 +180,16 @@ variable {k : ℕ}
     (call₁ p a).eval v = p.eval ![a.eval v] := rfl
 @[simp] lemma eval_call₂ (p : Fn 2) (a b : Fn k) (v : Fin k → V) :
     (call₂ p a b).eval v = p.eval ![a.eval v, b.eval v] := rfl
+
+@[simp] lemma eval_call₃ (p : Fn 3) (a b c : Fn k) (v : Fin k → V) :
+    (call₃ p a b c).eval v = p.eval ![a.eval v, b.eval v, c.eval v] := rfl
+@[simp] lemma eval_pr (f g : Fn k) (v : Fin k → V) :
+    (pr f g).eval v = Arithmetic.pair (f.eval v) (g.eval v) := rfl
+@[simp] lemma eval_fst (f : Fn k) (v : Fin k → V) : (fst f).eval v = π₁ (f.eval v) := rfl
+@[simp] lemma eval_snd (f : Fn k) (v : Fin k → V) : (snd f).eval v = π₂ (f.eval v) := rfl
+@[simp] lemma eval_cat (f g : Fn k) (v : Fin k → V) :
+    (cat f g).eval v = TrialC.wcat (f.eval v) (g.eval v) := rfl
+@[simp] lemma eval_len (f : Fn k) (v : Fin k → V) : (len f).eval v = TrialC.wlen (f.eval v) := rfl
 
 @[simp] lemma eval_prec_zero (z : Fn k) (s : Fn (k + 2)) (v : Fin k → V) :
     (prec z s).eval (0 :> v) = z.eval v := by

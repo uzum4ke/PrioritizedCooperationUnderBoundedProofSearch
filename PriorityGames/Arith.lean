@@ -1,9 +1,15 @@
 import PriorityGames.Arith.Basic
+import PriorityGames.Arith.Diag
 import PriorityGames.Arith.Extension
 import PriorityGames.Arith.Graph
 import PriorityGames.Arith.Ground
+import PriorityGames.Arith.Inst
+import PriorityGames.Arith.InstModel
+import PriorityGames.Arith.Machine
+import PriorityGames.Arith.MachineComplete
 import PriorityGames.Arith.OfFoundation
 import PriorityGames.Arith.Semantics
 import PriorityGames.Arith.Syntax
 import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
+import PriorityGames.Arith.WireExact

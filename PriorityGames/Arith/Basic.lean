@@ -7,7 +7,8 @@ import Foundation.FirstOrder.Arithmetic.Basic
 The arithmetization toolkit: definable functions with provable equations, internal syntax for
 the surface coding, the diagonal lemma, and the bridge to Foundation's provability predicate.
 
-**Allowed imports.** `PriorityGames.Meta`, `PriorityGames.Statements`, Mathlib and all of
+**Allowed imports.** `PriorityGames.Meta`, `PriorityGames.Statements`, `PriorityGames.Abstract`
+(owner decision, 2026-12-07, for the reader lemmas and the standard semantics), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
 **Milestones.** M17a, M17b, M18, M19.
@@ -29,6 +30,16 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     for such an entry (`entryLaws_graphOf`);
   * `Ground.lean`: registry entries `0` to `3`, the graphs of `cat`, `dec`, `len` and `quot`,
     correct in ℕ and with every provider law.
+* Numeral instantiation and the diagonal lemma (M18):
+  * `WireExact.lean`: a word that reads as a formula is that formula's encoding;
+  * `Machine.lean`, `MachineComplete.lean`: a one-pass reading machine for `inst`, sound and
+    complete (`instcode_eq`);
+  * `Inst.lean`: the machine, Horner numerals, `inst` and `d` as compiler programs, correct in ℕ;
+  * `InstModel.lean`: Horner's rule (`numcodeM_horner`) and the instance equation
+    (`instM_formula`) in every model of IΣ₁; registry entries `4` and `5`, the graphs of `d` and
+    `inst`, with every provider law;
+  * `Diag.lean`: the parameterized diagonal lemma for PA over every graph provider (`diagonal`)
+    and the field `diag` of `CertLaws` (`certLaws_diag`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.
