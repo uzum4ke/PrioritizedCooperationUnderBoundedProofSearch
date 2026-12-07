@@ -1,3 +1,9 @@
 import PriorityGames.Arith.Basic
+import PriorityGames.Arith.Extension
+import PriorityGames.Arith.Graph
+import PriorityGames.Arith.Ground
+import PriorityGames.Arith.OfFoundation
+import PriorityGames.Arith.Semantics
+import PriorityGames.Arith.Syntax
 import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
