@@ -8,7 +8,8 @@ The arithmetization toolkit: definable functions with provable equations, intern
 the surface coding, the diagonal lemma, and the bridge to Foundation's provability predicate.
 
 **Allowed imports.** `PriorityGames.Meta`, `PriorityGames.Statements`, `PriorityGames.Abstract`
-(owner decision, 2026-12-07, for the reader lemmas and the standard semantics), Mathlib and all of
+(owner decision, 2026-12-07, for the reader lemmas and the standard semantics), `PriorityGames.Lob`
+(owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
 **Milestones.** M17a, M17b, M18, M19.
@@ -40,6 +41,23 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     `inst`, with every provider law;
   * `Diag.lean`: the parameterized diagonal lemma for PA over every graph provider (`diagonal`)
     and the field `diag` of `CertLaws` (`certLaws_diag`).
+* The bridge to Foundation's provability (M19):
+  * `Vars.lean`: occurrences of free variables; the graph translation and the lowering keep the
+    scope;
+  * `Logic.lean`: the fields `mp`, `allMp`, `taut`, `spec`, `ltMono`, `groundEq` and `groundLt`
+    of `CertLaws` for every installation over PA whose registry is a graph provider;
+  * `Hilbert.lean`: the payload calculus as an inductive predicate (`HProv`) and its soundness in
+    PA (`paThm_of_payload`);
+  * `Encode.lean`: every derivation is the end of an accepted payload (`payload_of_hprov`);
+  * `Kalmar.lean`: every tautology of the `→`, `⊥` fragment is derivable (`hprov_of_taut`);
+  * `Equality.lean`: quantifier rules at fresh variables, equality, and a replacement theorem
+    (`hprov_normF_iff`);
+  * `Translate.lean`: Foundation's formulas of `ℒₒᵣ` as surface formulas (`tr2`), commuting with
+    rewritings (`tr2_rew`);
+  * `Simulate.lean`: Foundation's sequent calculus simulated in the payload calculus
+    (`hprov_of_sThy`);
+  * `Complete.lean`: completeness of the payload calculus for PA; payloads and PA agree on the
+    ordinary sentences (`payload_iff_paThm`), and the field `base` of `CertLaws` (`thm_base`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.

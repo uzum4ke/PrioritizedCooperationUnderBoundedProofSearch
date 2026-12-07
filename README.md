@@ -66,7 +66,7 @@ may import `Abstract`. So far it covers:
   Appendix F.4) and `Theorem2.lean` (Theorem 2 assembled from named hypotheses, Lemmas 16 and 25
   among them).
 
-`Arith` is the arithmetization toolkit of Phase 4. It may import `Abstract`.
+`Arith` is the arithmetization toolkit of Phase 4. It may import `Abstract` and `Lob`.
 - M17a, the trial under `Trial/`, which settled decision 2: `HandWritten.lean` defines the word
   layer of `β` and `good` by hand-written Σ₁ formulas, and `Compiler.lean` compiles programs of a
   small first-order language to Σ₁ graphs with one generic definability theorem.
@@ -81,6 +81,13 @@ may import `Abstract`. So far it covers:
   `InstModel.lean` (Horner's rule and the instance equation in every model of IΣ₁, and the graphs
   of `d` and `inst`) and `Diag.lean` (the parameterized diagonal lemma for PA over every graph
   provider, and the field `diag` of `CertLaws`).
+- M19, the bridge to Foundation's provability: `Logic.lean` and `Vars.lean` (the logic fields of
+  `CertLaws` over PA), `Hilbert.lean` (the payload calculus and its soundness in PA),
+  `Encode.lean` (every derivation is an accepted payload), `Kalmar.lean` and `Equality.lean`
+  (propositional completeness, quantifier and equality rules, a replacement theorem),
+  `Translate.lean` (Foundation's formulas as surface formulas), `Simulate.lean` (Foundation's
+  sequent calculus simulated in the payload calculus) and `Complete.lean` (completeness:
+  payloads and PA agree on the ordinary sentences, and the field `base` of `CertLaws`).
 
 ## Building
 

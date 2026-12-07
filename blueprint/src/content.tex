@@ -608,8 +608,11 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Erasure to ordinary arithmetic]
   \label{prop:erasure}
-  % M10 proves soundness in N (checkerSoundness); the expansion to PA derivations is M19, M20a.
-  \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness}
+  % M10 proves soundness in N (checkerSoundness). M19 proves that payloads and PA agree on the
+  % ordinary sentences (payload_iff_paThm), the converse included; the expansion of certificates
+  % to PA derivations is M20a, so there is no \leanok yet.
+  \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness,
+    PriorityGames.Arith.payload_iff_paThm}
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
   sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
   $\Sstar$ base encoding.
