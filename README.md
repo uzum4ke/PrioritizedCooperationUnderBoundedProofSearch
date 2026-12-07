@@ -29,7 +29,8 @@ interpreter with its installations (M5, `Interpreter/`). `Claims/` states the re
 Phases 2 and 3 (M6): `Phase2.lean` is frozen at gate G1 and `Phase3.lean` at M13, together
 with the certificate-calculus interface `CertLaws` (`Calculus.lean`). `Compared.lean` (Lemma 34
 and the laws of the compared calculus) and `Main.lean` (Theorem 2 at gate G2) were frozen in
-M16. The other files there hold the definitions the statements need. CI checks the frozen files against
+M16, and `Phase5.lean` (the graph provider, translation (15) and the concrete installation over
+PA) in M17a. The other files there hold the definitions the statements need. CI checks the frozen files against
 `scripts/frozen.sha256`. `lake test` checks the definitions against the Python reference. To
 add a case, edit `scripts/gen_reference_tests.py` and rerun it.
 
@@ -64,6 +65,11 @@ may import `Abstract`. So far it covers:
   cutoffs), `Padded.lean` (the padded checker of Appendix C), `Literal.lean` (the remarks of
   Appendix F.4) and `Theorem2.lean` (Theorem 2 assembled from named hypotheses, Lemmas 16 and 25
   among them).
+
+`Arith` is the arithmetization toolkit of Phase 4. So far it holds the M17a trial under
+`Trial/`, which settled decision 2: `HandWritten.lean` defines the word layer of `β` and `good`
+by hand-written Σ₁ formulas, and `Compiler.lean` compiles programs of a small first-order
+language to Σ₁ graphs with one generic definability theorem.
 
 ## Building
 

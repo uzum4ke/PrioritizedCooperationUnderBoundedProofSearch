@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 6 December 2026 (M0 to M15 done, except M10b, the computability half of Proposition 15, split off from M10; gate G1 reached; Phase 3 statements frozen at M13).
+**Plan drafted:** 5 December 2026. **Last updated:** 7 December 2026 (M0 to M17a done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -49,19 +49,20 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M14 | Half-budget lifting and logarithmic certificates | L | Done | 2026-12-06 | `lemma17` in [`Lob/HalfBudget.lean`](PriorityGames/Lob/HalfBudget.lean); `theorem18`, `corollary19`, `theorem2_2` and `corollary20` (Theorem 18, Corollaries 19 and 20, Theorem 2(2), with the premise (8) as hypothesis) in [`Lob/Logarithmic.lean`](PriorityGames/Lob/Logarithmic.lean). See [section 5, M14](#m14-half-budget-lifting-and-logarithmic-certificates-l). Green CI: [run 47699641135](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47699641135) on commit [`aad4328`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/aad4328). |
 | M15 | Contextual installation | L | Done | 2026-12-06 | `lemma26`, `theorem27` and `theorem2_4` (Lemma 26 at interface level, Theorem 27 and Theorem 2(4) with the contextual premise as hypothesis) in [`Lob/Contextual.lean`](PriorityGames/Lob/Contextual.lean); `noUniformClosedSection` (Section 9.3) and `proposition29` in [`Lob/Sections.lean`](PriorityGames/Lob/Sections.lean). See [section 5, M15](#m15-contextual-installation-l). Green CI: [run 47699641135](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47699641135) on commit [`aad4328`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/aad4328). |
 | M16 | Compared calculus and padded checker | M | Done | 2026-12-07 | Gate G2 reached. The compared-calculus laws in [`Claims/Compared.lean`](PriorityGames/Statements/Claims/Compared.lean) and the G2 statement of Theorem 2 in [`Claims/Main.lean`](PriorityGames/Statements/Claims/Main.lean), reviewed by the project owner and frozen before their proofs. `lemma34` in [`Lob/Closure.lean`](PriorityGames/Lob/Closure.lean), `divisionPrinter` in [`Lob/Division.lean`](PriorityGames/Lob/Division.lean), `polynomialTail` and `comparedThresholds` in [`Lob/Polynomial.lean`](PriorityGames/Lob/Polynomial.lean), `paddedChecker` (Appendix C) in [`Lob/Padded.lean`](PriorityGames/Lob/Padded.lean), `literalExpansion` and `dummySlot` (Appendix F.4) in [`Lob/Literal.lean`](PriorityGames/Lob/Literal.lean), and `theorem2` (Theorem 2 for an arbitrary installation, with Lemmas 16 and 25 as named hypotheses) in [`Lob/Theorem2.lean`](PriorityGames/Lob/Theorem2.lean). See [section 5, M16](#m16-compared-calculus-and-the-padded-checker-m--g2). Green CI: [run 47808620638](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47808620638) on commit [`f406d9b`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/f406d9b). |
-| M17a | Arithmetization trial run and representation decision | M | Not started | | Freezes Phase 5 statements |
-| M17b | Definable functions with provable equations | L | Not started | | Re-sized in M0: stays L. Recursion and sequences reuse Foundation; the definitional extension and (15) are new. |
-| M18 | Internal syntax and diagonalization | L | Not started | | Re-sized in M0: stays L. The diagonal lemma follows Foundation's template; the surface syntax is new and may grow. |
-| M19 | Bridge to Foundation's provability | L | Not started | | Re-sized in M0 (was M): the converse half is proved inside an arbitrary model, so M24 can reuse it (decision 6). |
-| M20 | Closed checker installed | L | Not started | | |
-| M21 | Return predicate installed | L | Not started | | |
-| M22a | Range identity (4) with the budget free | L | Not started | | |
-| M22b | Lemma 25 | L | Not started | | |
-| M22c | Lemma 16 | L | Not started | | |
-| M22d | Corollary 20 membership computation | M | Not started | | |
+| M17a | Arithmetization trial run and representation decision | M | Done | 2026-12-07 | Decision 2 settled with the owner: hybrid of a generic compiler and hand-written model functions. Trial in [`Arith/Trial/`](PriorityGames/Arith/Trial/). Phase 5 statements in [`Claims/Phase5.lean`](PriorityGames/Statements/Claims/Phase5.lean), reviewed by the project owner and frozen, after one correction (section 10). M17b to M22d re-sized; M20 split into M20a and M20b. See [section 5, M17a](#m17a-arithmetization-trial-run-and-representation-decision-m). |
+| M17b | Definable functions with provable equations | L | Not started | | Re-sized in M0 and M17a: stays L, and builds the graphs of `cat`, `dec`, `len` and `quot`. Recursion and sequences reuse Foundation; the definitional extension and (15) are new. |
+| M18 | Internal syntax and diagonalization | L | Not started | | Re-sized in M0 and M17a: stays L, and builds the graphs of `d` and `inst`. The diagonal lemma follows Foundation's template; the surface syntax is new and may grow. |
+| M19 | Bridge to Foundation's provability | L | Not started | | Re-sized in M0 (was M): the converse half is proved inside an arbitrary model, so M24 can reuse it (decision 6). Stays L in M17a. |
+| M20a | Closed checker installed | L | Not started | | Split from M20 in M17a (owner decision, 2026-12-07): the checker arithmetized, the verifier fixed point (16), erasure (Proposition 32), the five-constructor variant and the padded mode. |
+| M20b | Uniform bounded quotation in PA | L | Not started | | Split from M20 in M17a: Proposition 33 with its length bounds, uniformly in PA (`CertLaws.uniform`). Discharges the M13 interface for `S_*`. |
+| M21 | Return predicate installed | L | Not started | | Re-sized in M17a: stays L, and builds the graphs of `β` and `good`, completing the graph provider. |
+| M22a | Range identity (4) with the budget free | L | Not started | | Stays L in M17a. Its statement is frozen when it starts (decision 9). |
+| M22b | Lemma 25 | L | Not started | | Stays L in M17a. |
+| M22c | Lemma 16 | L | Not started | | Stays L in M17a. |
+| M22d | Corollary 20 membership computation | M | Not started | | Stays M in M17a. Its statement is frozen when it starts (decision 9). |
 | M23 | Unconditional theorems | M | Not started | | Gate G3 |
-| M24 | Limits of internalization | M | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. |
-| M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. |
+| M24 | Limits of internalization | M | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Its statements are frozen when it starts (decision 9). |
+| M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. Its statements are frozen when it starts (decision 9). |
 | M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
 | M27a | Compilation invariant | L | Optional | | Phase 6, pending decision 1 |
 | M27b | Run formula characterizes machine runs | L | Optional | | Phase 6, pending decision 1 |
@@ -69,7 +70,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M28 | Linked names and numerical claims | M | Optional | | Phase 6, gate G4 |
 | M29 | Release audit | S | Not started | | |
 
-**Size legend.** Sizes are relative to each other. Recalibrated after M6 (section 5, M6 results); recalibrate again after M17a.
+**Size legend.** Sizes are relative to each other. Recalibrated after M6 and after M17a (section 5, M6 and M17a results).
 S: mostly definitions or one short proof. M: several files, no new infrastructure. L: new infrastructure or long proofs inside PA.
 No milestone is XL. Anything that grows past L should be split before work on it starts.
 
@@ -103,7 +104,7 @@ No milestone is XL. Anything that grows past L should be split before work on it
 | Package | Imports | Content |
 |---|---|---|
 | `Meta` | Lean core | Tooling: the `@[headline]` attribute and the axiom audit commands. Every package may import it. |
-| `Statements` | Lean core, minimal Mathlib, Foundation syntax | Definitions and theorem statements. This is the audit surface. |
+| `Statements` | Lean core, minimal Mathlib, Foundation syntax | Definitions and theorem statements. This is the audit surface. One exception (M17a, approved with the Phase 5 statements): `Claims/Phase5.lean` also imports `Foundation.FirstOrder.Arithmetic.Schemata`, where `𝗣𝗔` is defined, to name PA provability (`FILE_EXTERNAL` in `scripts/check_hygiene.py`). |
 | `Abstract` | Mathlib | Results that need only soundness in the standard model and counting. |
 | `Categorical` | Mathlib | Open games, exposure, monads. A leaf package, off the critical path. |
 | `Lob` | Mathlib, Foundation syntax, `Abstract`; provability as an interface parameter | Proofs over the certificate-calculus interface: the length calculus, the lifting lemma, the closed and contextual theorems. It may import `Abstract` (owner decision, 2026-12-06), to reuse the checker, run and comb lemmas of M7–M11. |
@@ -373,12 +374,40 @@ Design work for M17a can start during Phase 1 (stream D in section 6), since it 
 - **Covers:** a one-week trial of the candidate approaches on two real targets: the budget reader `β` and the tree recognizer `good` of Section 9.1. Candidates: a small first-order language with a generic compiler to graphs; a metaprogram over ordinary Lean definitions; hand-written Σ1 definitions in the style of Foundation.
 - **Done when:** decision 2 (section 9) is settled and logged; M17b to M22d are re-sized; the statements of the Phase 5 theorems are written and frozen.
 
+**M17a results (2026-12-07).** Decision 2 settled, Phases 4 and 5 re-sized, and the Phase 5 statements frozen in [`Claims/Phase5.lean`](PriorityGames/Statements/Claims/Phase5.lean) after review by the project owner. The trial is kept in [`Arith/Trial/`](PriorityGames/Arith/Trial/).
+- *Target.* The trial covered the word layer that `β` and `good` share: words as numbers (`wordnum`), their length and concatenation, the decimal printer and the decimal reader. In every model of IΣ₁ the round trip `rdec (dec n) = n + 1` holds, and at ℕ each function agrees with its executable definition in `Statements`. The parsers of `β` and `good` above this layer were not trialled; the costs below extrapolate from it.
+- *Hand-written Σ₁ definitions* ([`Trial/HandWritten.lean`](PriorityGames/Arith/Trial/HandWritten.lean), 790 lines). Eleven functions in the style of Foundation, each with a defining formula and its proof:
+  - definability, about 190 lines;
+  - the round trip inside the model, about 107;
+  - a bridge from Foundation's instances at ℕ to Lean's, written once, about 78;
+  - agreement with `Statements`, about 213.
+
+  Internal reasoning costs about five times the proof of the same fact in ℕ.
+- *A small first-order language with a generic compiler* ([`Trial/Compiler.lean`](PriorityGames/Arith/Trial/Compiler.lean)). Programs `Fn k` are built from constants, variables, `+ · - / %`, `2^x`, `log₂`, a conditional, calls and primitive recursion. One generic theorem, `eval_defined`, shows that the compiled graph `Fn.graph` defines the program's value in every model of IΣ₁. The core is about 160 lines, written once. After it, graphs and definability cost nothing per function, and each program's equations are simp lemmas. The trial's arithmetic functions were rewritten as programs and proved equal to the hand-written ones.
+- *A metaprogram over Lean definitions*, rejected without a trial. It would compile Lean's structural and well-founded recursion, and its graphs would be correct at ℕ only. The equations inside PA that M20b and M22 need would still have to be proved separately, so it saves nothing over the compiler.
+- *Decision 2: a hybrid.* `CertLaws.uniform` (M20b) and Lemmas 16 and 25 (M22b, M22c) reason inside PA about the checker and the parsers. They need named functions on an arbitrary model with equation lemmas, as hand-written definitions provide. Graphs and definability are mechanical, and the compiler makes them free. So functions are programs of the compiled language wherever possible. Named model functions with equation lemmas carry the internal reasoning, and a transfer layer at ℕ connects them to the executable definitions.
+- *A pitfall at ℕ.* Foundation's instances on ℕ are not Lean's. `≤` unfolds to `x = y ∨ x < y`, numerals go through a unary cast, and `/`, `%`, `-` are Foundation's own instances. The trial's bridge lemmas (`fle_nat`, `fofNat_nat`, `fdiv_nat`, `fmod_nat`, `fsub_nat`) rewrite them to Lean's, and `omega` must not see Foundation terms.
+- *The Phase 5 statements.*
+  - `GraphProvider gs`: the eight ground graphs are correct in ℕ (`GroundSpec`), have no template arguments, and lower to ordinary formulas of the right arity. PA proves each of them total and single-valued, and proves its true closed instances.
+  - `ValueGraphUnique` and `Translation15`: PA proves that the value graph of a ground term is single-valued, and proves the translation identity (15), for every provider.
+  - `ConcreteInstallation m d`: provability is PA's, the interface `CertLaws` holds, both principal installations have their standard-model readings, and Lemmas 16 and 25 hold. `ConcreteExists` asks for one at every installed menu.
+  - `Theorem2PA`: the conclusions of the G2 theorem (`Claims/Main.lean`) for that installation.
+  - Frozen later, each when its milestone starts: the PA-internal statements of M22a and M22d, and those of M24 and M25 (decision 9, revised).
+- *One correction before the freeze* (section 10). Without the law `numerals`, (15) is false for some providers; it was added, with `ordinary`, and the owner approved the corrected file.
+- *Re-sizing.* With the compiler, a ground graph costs a program and its agreement with the executable definition, so the graphs move to the milestones that build their functions:
+  - M17b stays L: the toolkit, `GraphProvider`, (15), and the graphs of `cat`, `dec`, `len` and `quot`;
+  - M18 stays L, with the graphs of `d` and `inst`;
+  - M19 stays L;
+  - M20 would pass L, so it is split into M20a (L: the checker, (16), erasure, the five-constructor variant and the padded mode) and M20b (L: Proposition 33 uniformly in PA);
+  - M21 stays L, with the graphs of `β` and `good`, which complete the provider;
+  - M22a to M22c stay L, and M22d stays M.
+
 #### M17b. Definable functions with provable equations (L)
-- **Covers:** Appendix F.1. Sequence coding and provably total functions with provable defining equations. The definitional extension by the eight ground symbols, the translation `F ↦ F°` and (15). A `GraphProvider` interface that Phase 5 implements, and that Phase 6 would implement if kept.
-- **Notes:** if this grows past L after M17a, split it before starting.
+- **Covers:** Appendix F.1. Sequence coding and provably total functions with provable defining equations. The definitional extension by the eight ground symbols, the translation `F ↦ F°` and (15). A `GraphProvider` interface that Phase 5 implements, and that Phase 6 would implement if kept. The graphs of `cat`, `dec`, `len` and `quot` (re-sizing of M17a).
+- **Done when:** `ValueGraphUnique` and `Translation15` (`Claims/Phase5.lean`) are proved, and the four graphs meet every provider law.
 
 #### M18. Internal syntax and diagonalization for the surface coding (L)
-- **Covers:** codes of surface terms and formulas inside an arbitrary model of PA. Substitution, Horner numerals, `inst`, self-substitution `d`. A diagonal lemma with free parameters for this coding, with the ground calculation `d(h̄) = ⌜·⌝`.
+- **Covers:** codes of surface terms and formulas inside an arbitrary model of PA. Substitution, Horner numerals, `inst`, self-substitution `d`. A diagonal lemma with free parameters for this coding, with the ground calculation `d(h̄) = ⌜·⌝`. The graphs of `d` and `inst` (re-sizing of M17a).
 
 #### M19. Bridge to Foundation's provability (M)
 - **Covers:** equivalence of the line-list payload calculus with Foundation's PA derivability. The converse half of Proposition 32: every PA proof has a base encoding.
@@ -386,12 +415,17 @@ Design work for M17a can start during Phase 1 (stream D in section 6), since it 
 
 ### Phase 5. Concrete installation
 
-#### M20. Closed checker installed (L)
-- **Covers:** the checker arithmetized. The verifier fixed point (16). Proposition 32 as erasure to a PA derivation. Proposition 33 with its length bounds, uniformly in PA. The five-constructor variant. The padded mode with its own verifier.
+M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together they were past L.
+
+#### M20a. Closed checker installed (L)
+- **Covers:** the checker arithmetized. The verifier fixed point (16). Proposition 32 as erasure to a PA derivation. The five-constructor variant. The padded mode with its own verifier.
+
+#### M20b. Uniform bounded quotation in PA (L)
+- **Covers:** Proposition 33 with its length bounds, uniformly in PA: the law `CertLaws.uniform`.
 - **Done when:** the M13 interface is discharged for `S_*`.
 
 #### M21. Return predicate installed (L)
-- **Covers:** the trace check arithmetized. The return predicate (14) for the closed, contextual and padded modes. Determinism of traces inside PA. The PA-internal half of Proposition 8. Lemma 26 for the concrete contextual checker.
+- **Covers:** the trace check arithmetized. The return predicate (14) for the closed, contextual and padded modes. Determinism of traces inside PA. The PA-internal half of Proposition 8. Lemma 26 for the concrete contextual checker. The graphs of `β` and `good`, which complete the graph provider (re-sizing of M17a).
 
 Milestones M22a to M22d replace the original single M22. They share one rule: prove parser and scan lemmas once over an arbitrary model of PA and specialize to ℕ, so that Phase 2 facts are not re-proved internally.
 
@@ -449,11 +483,11 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 ## 6. Critical path, parallel work and scale
 
-**Critical path to G3.** M0 → M17a → M17b → M18 → M20 → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20 starts. M22b and M22d run alongside M22a and M22c.
+**Critical path to G3.** M0 → M17a → M17b → M18 → M20a → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20a starts. M20b runs alongside M21 and the M22 group; M22b and M22d run alongside M22a and M22c.
 
 **Critical path to G4 (if Phase 6 is kept).** G3 → M26 → M27a → M27b → M27c → M28.
 
-**Cost drivers.** The M22 group, then M17b. If Phase 6 is kept, the M27 group is the largest block in the project. Everything before G2 is comparatively cheap and already yields a checkable result.
+**Cost drivers.** The M22 group, then M20a and M20b. After M17a, M17b costs less than planned: the compiler makes graphs and definability free. If Phase 6 is kept, the M27 group is the largest block in the project. Everything before G2 is comparatively cheap and already yields a checkable result.
 
 **Parallel workstreams once M5 is done.**
 
@@ -494,7 +528,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 14 | Action adequacy | M8 |
 | Proposition 15 | Protection as a map to the trace wire | M10, M10b, M25 |
 | Lemma 16 | Positive branches | M22c |
-| Lemma 17 | Closed half-budget lifting | M14, M20 |
+| Lemma 17 | Closed half-budget lifting | M14, M20b |
 | Theorem 18 | Logarithmic certificates | M14, M23 |
 | Corollary 19 | Lengths of the first accepted words | M14, M23 |
 | Corollary 20 | Common first choice | M14, M22d, M23 |
@@ -509,8 +543,8 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 29 | Comparison at a fixed endpoint | M15 |
 | Definition 30 | Designer game | M12 |
 | Proposition 31 | Two designer incentives | M12, M23 |
-| Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20 |
-| Proposition 33 | Uniform bounded quotation | M13, M20 |
+| Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20a |
+| Proposition 33 | Uniform bounded quotation | M13, M20b |
 | Lemma 34 | Half-budget closure, compared calculus | M16 |
 | Proposition 35 | Trace adequacy | M8 |
 
@@ -527,9 +561,9 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
 | Appendix A | Installation, equations (13) and (14) | M5, M21 |
 | Appendix B | Checker rules, payload format, example byte vectors | M4, M6 |
-| Appendix B | Translation (15); verifier fixed point (16) | M17b, M20 |
+| Appendix B | Translation (15); verifier fixed point (16) | M17b, M20a |
 | Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
-| Appendix C | Padded checker counterexample | M16, M20 |
+| Appendix C | Padded checker counterexample | M16, M20a |
 | Appendix C | Protection provable at each fixed budget | M24 |
 | Appendix C | Protection at every budget implies Con(PA) | M24 |
 | Appendix D | Equations (18), (19), (20) | M3, M5 |
@@ -563,14 +597,14 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | # | Decision | Recommendation | Status |
 |---|---|---|---|
 | 1 | Keep Phase 6 (literal compiler-generated formulas and the Appendix F.3 numbers)? | Make it optional and treat G3 as complete. If dropped, the manuscript should say the F.3 numbers are computed by the reference implementation, not formally verified. | Proposed; adopted provisionally in this plan |
-| 2 | Automation for arithmetization: generic compiler from a small first-order language, a metaprogram over Lean definitions, or hand-written Σ1 definitions. | Decide by the M17a trial run. | Open, settled in M17a |
+| 2 | Automation for arithmetization: generic compiler from a small first-order language, a metaprogram over Lean definitions, or hand-written Σ1 definitions. | M17a trial: a hybrid. Functions are programs of a small first-order language whose generic compiler gives their Σ₁ graphs and definability. Named model functions with equation lemmas, as in hand-written definitions, carry the reasoning inside PA. A transfer layer at ℕ relates them to the executable definitions. The metaprogram is rejected (section 5, M17a results). | Adopted 2026-12-07 (M17a) |
 | 3 | Depth of the categorical layer (M12): full Mathlib `CategoryTheory` objects, or plain structures with the same universal properties. | Plain structures first; upgrade only if needed. | Adopted in M6: the frozen statements use plain structures (`Claims/Games.lean`) |
 | 4 | Reuse of existing developments: whether the Duclaux et al. code and Foundation's internal proof predicate can replace parts of M18 to M21. | M0 audit: neither replaces M18 to M21. The Duclaux et al. code has no licence and different pins, and its bounded Löb theorem is specific to the Prisoner's Dilemma: use it as a reference only. Foundation's internal proof predicate is a different calculus and coding with no length accounting: use it as a template. Reuse Foundation's coding-independent toolkit in M17b and M18. | Adopted 2026-12-05 (proposed in M0) |
 | 5 | Scope of M25: soundness-based extraction only, or also the Friedman-and-realizability route and the effective-topos bridge. | Soundness-based extraction is already in M10; treat the rest as optional. | Open |
 | 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. | Adopted 2026-12-05 (proposed in M0) |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
-| 9 | Where the Phase 3 statements are frozen. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze each statement at the first point where its form is fixed, and before work on its proof starts: the Phase 2 statements at G1, the Phase 3 statements at M13 together with the interface (M6 hands over drafts parametric in `Laws : LobData → Prop`), the Phase 5 statements at M17a. Lemmas 16 and 25 enter through their premise displays. Revised 2026-12-06 with the owner: the laws of Lemma 34's compared calculus are written and frozen in M16, against the proof that uses them (`Claims/Compared.lean`); the other Phase 3 statements were frozen at M13. `Claims/Compared.lean` and the G2 statement `Claims/Main.lean` were frozen on 2026-12-07 with the owner's approval. | Adopted 2026-12-05 (plan revised); revised 2026-12-06; M16 freeze 2026-12-07 |
+| 9 | Where the Phase 3 statements are frozen. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze each statement at the first point where its form is fixed, and before work on its proof starts: the Phase 2 statements at G1, the Phase 3 statements at M13 together with the interface (M6 hands over drafts parametric in `Laws : LobData → Prop`), the Phase 5 statements at M17a. Lemmas 16 and 25 enter through their premise displays. Revised 2026-12-06 with the owner: the laws of Lemma 34's compared calculus are written and frozen in M16, against the proof that uses them (`Claims/Compared.lean`); the other Phase 3 statements were frozen at M13. `Claims/Compared.lean` and the G2 statement `Claims/Main.lean` were frozen on 2026-12-07 with the owner's approval. Revised 2026-12-07 with the owner: M17a freezes the graph-provider laws, (15), the concrete installation and Theorem 2 over PA (`Claims/Phase5.lean`). The statements of M22a, M22d, M24 and M25 depend on the internal syntax of M18 and are frozen when each milestone starts. | Adopted 2026-12-05 (plan revised); revised 2026-12-06; M16 freeze 2026-12-07; revised and M17a freeze 2026-12-07 |
 
 ---
 
@@ -578,6 +612,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 Statement changes and errors found during formalization. Each entry: date, manuscript location, issue, resolution, Lean declaration.
 
+- **2026-12-07, Appendix B, translation (15); the graph-provider laws.** *Issue:* as first frozen in M17a, `GraphProvider` asked for graphs correct in ℕ, without template arguments, and total and single-valued in PA. Under these laws (15) is false. Take `G(x, y) := (Con(PA) ∧ y = f(x)) ∨ (¬Con(PA) ∧ y = f(x) + 1)` for a provably total `f`: it is correct in ℕ and PA proves it total, but in a model of `PA + ¬Con(PA)` it takes the value `f(n) + 1` at a numeral `n̄`. *Resolution:* the laws `numerals` (PA proves every true closed instance of each graph) and `ordinary` (each graph lowers to an ordinary formula of its arity) were added. The manuscript is unaffected: it states (15) for its own compiler-generated graphs, not for an arbitrary provider. Reviewed and approved by the project owner on 2026-12-07; `Claims/Phase5.lean` re-frozen and `scripts/frozen.sha256` regenerated. *Lean:* `PriorityGames.Claims.GraphProvider`, `PriorityGames.Claims.Translation15`.
 - **2026-12-07, Appendix F.4 (quantitative rules), the literal-bound lifting proof in `S_*`.** *Issue:* the manuscript states that the literal-bound proof of Lemma 17 in `S_*` costs `2m + O((1 + ℓ(k))²)`. The direct proof, with the quotient instruction, costs `2m + a + b ℓ(k)`. *Resolution:* this cost is not formalized, by decision of the project owner (2026-12-07). Lemma 17 is proved by the direct construction (M14). The literal-bound route is proved in the compared calculus (Lemma 34). Its two parts in `S_*` are proved separately: the literal division proof (`DivisionPrinter`) and literal quotation on a genuine template (`LiteralExpansion`). No statement changed. *Lean:* `PriorityGames.Lob.lemma17`, `PriorityGames.Lob.lemma34`, `PriorityGames.Lob.divisionPrinter`, `PriorityGames.Lob.literalExpansion`.
 - **2026-12-06, Proposition 6 (Section 3), the encounter.** *Issue:* the first clause, values in `Part(A)`, fails on a menu that is not installed: two distinct labels can share an action identifier (for example `C` and `act_1` both have identifier `1`), so a single return puts both labels in `e(x)`. The frozen statement had no menu hypothesis and was false (counterexample: menu `[C, act_1]`, a printed leaf returning `act_1`). *Resolution:* the hypothesis `Installed.menugood m = true` is added to the first clause only; the other two clauses are unchanged. Reviewed and approved by the project owner on 2026-12-06; `Claims/Phase2.lean` re-frozen and `scripts/frozen.sha256` regenerated. *Lean:* `PriorityGames.Claims.Encounter`.
 
@@ -587,6 +622,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-07** M17a done. Decision 2 adopted with the project owner: a hybrid of a generic compiler from a small first-order language and named model functions with equation lemmas, with a transfer layer at ℕ (trial in `Arith/Trial/`; section 5, M17a results). M17b to M22d re-sized with the owner: the ground graphs move to M17b, M18 and M21, and M20 is split into M20a and M20b. Decision 9 revised: the statements of M22a, M22d, M24 and M25 are frozen when each starts.
+- **2026-12-07** Phase 5 statements frozen (`Claims/Phase5.lean`, decision 9), after review by the project owner: the graph-provider laws, `ValueGraphUnique`, `Translation15`, `ConcreteInstallation`, `ConcreteExists` and `Theorem2PA`. They were corrected and re-frozen the same day with the owner's approval: `GraphProvider` gained the laws `numerals` and `ordinary`, without which (15) is false (section 10). `scripts/check_hygiene.py` lets this one file of `Statements` import the module that defines `𝗣𝗔` (section 3).
 - **2026-12-07** M16 passes CI on commit [`f406d9b`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/f406d9b): [run 47808620638](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47808620638).
 - **2026-12-07** M16 done; gate G2 reached. The eight statements of M16 are proved and tagged `@[headline]`: Lemma 34, the literal division proof, the polynomial tail estimate, the compared cutoffs, the padded checker (Appendix C), the two remarks of Appendix F.4, and Theorem 2 for an arbitrary installation with Lemmas 16 and 25 as named hypotheses. Blueprint: `\leanok` on Lemma 34; Theorem 2 waits for M23 and gets its `\lean` names only. No frozen statement changed after the M16 freeze.
 - **2026-12-07** M16 started. The project owner reviewed and approved the compared-calculus laws (`Claims/Compared.lean`) and the G2 statement of Theorem 2 (`Claims/Main.lean`). Both were then frozen before their proofs (decision 9; `scripts/frozen.sha256`). Decided with the owner: the Appendix F.4 scope is `LiteralExpansion`, `DummySlot`, `DivisionPrinter` and `PaddedChecker`, and the literal-bound lifting cost in `S_*` is recorded as not formalized (section 10).

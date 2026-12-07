@@ -314,7 +314,7 @@ $\ell(0) = 1$.
 \begin{lemma}[Closed half-budget lifting]
   \label{lem:half-budget-lifting}
   % Proved over the interface CertLaws (M13, M14: lemma17, with the length calculus and the
-  % dovetailing printer). The interface is discharged for PA in M20, so there is no \leanok yet.
+  % dovetailing printer). The interface is discharged for PA in M20b, so there is no \leanok yet.
   \lean{PriorityGames.Claims.Lemma17, PriorityGames.Claims.HalfBudgetLifting,
     PriorityGames.Claims.Thresholds, PriorityGames.Claims.LengthRecursion,
     PriorityGames.Claims.NumeralBounds, PriorityGames.Claims.DovetailPrinter,
@@ -331,7 +331,7 @@ $\ell(0) = 1$.
   \uses{prop:bounded-quotation}
   The explicit construction is in Appendix~B.2.
 \end{proof}
-\milestones{M14, M20}
+\milestones{M14, M20b}
 \unnumbered{Appendix~B.2: $a + b\ell(k) \le \lfloor k/h \rfloor$ for $k \ge T_h(a, b) = \max\{64,
   2ha, (2hb)^2\}$ (\texttt{Thresholds}, M13).}
 \unnumbered{Appendix~B.2: the length recursion (17) and the numeral bounds
@@ -608,7 +608,7 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Erasure to ordinary arithmetic]
   \label{prop:erasure}
-  % M10 proves soundness in N (checkerSoundness); the expansion to PA derivations is M19, M20.
+  % M10 proves soundness in N (checkerSoundness); the expansion to PA derivations is M19, M20a.
   \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness}
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
   sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
@@ -617,12 +617,12 @@ $\ell(0) = 1$.
 \begin{proof}
   Induction on the accepted certificate (Appendix~B).
 \end{proof}
-\milestones{M10, M19, M20}
+\milestones{M10, M19, M20a}
 
 \begin{proposition}[Uniform bounded quotation]
   \label{prop:bounded-quotation}
   % The external parts are proved (M13: boundedQuotation); the PA-uniform form is the interface
-  % field CertLaws.uniform, discharged in M20, so there is no \leanok yet.
+  % field CertLaws.uniform, discharged in M20b, so there is no \leanok yet.
   \lean{PriorityGames.Claims.BoundedQuotation, PriorityGames.Lob.boundedQuotation}
   For fixed $\varphi, t$ the accepted input $w : \varphi(\bud)$ with $|w| \le t(k)$ gives a
   certificate $Q_{\varphi,t,k}(w) : B^{t,\varphi}_V(\bud)$ of length at most
@@ -633,7 +633,7 @@ $\ell(0) = 1$.
 \begin{proof}
   Print the quotation node and verify it with the verifier fixed point (16) (Appendix~B).
 \end{proof}
-\milestones{M13, M20}
+\milestones{M13, M20b}
 
 \begin{lemma}[Half-budget closure in the compared calculus]
   \label{lem:compared-closure}

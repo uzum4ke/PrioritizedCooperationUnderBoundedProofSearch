@@ -64,6 +64,12 @@ EXTERNAL: dict[str, list[str]] = {
     "Literal": MATHLIB + ["Foundation"],
 }
 
+# Per-file exceptions to `EXTERNAL`. The Phase 5 statements name Peano arithmetic (decision 2,
+# M17a): only that file of `Statements` may import the module defining `𝗣𝗔`.
+FILE_EXTERNAL: dict[str, list[str]] = {
+    "PriorityGames/Statements/Claims/Phase5.lean": ["Foundation.FirstOrder.Arithmetic.Schemata"],
+}
+
 FORBIDDEN = [
     (re.compile(r"(?<![\w.'])sorry(?![\w'])"), "`sorry`"),
     (re.compile(r"(?<![\w.'])admit(?![\w'])"), "`admit`"),
@@ -184,7 +190,7 @@ def check_imports(path: Path, lib: str, code: str, errors: list[str]) -> None:
                     f"{rel}:{line}: package `{lib}` may not import package `{target}` "
                     f"(`{imported}`); allowed: {sorted(INTERNAL[lib]) or 'none'}"
                 )
-        elif not allowed_external(imported, EXTERNAL[lib]):
+        elif not allowed_external(imported, EXTERNAL[lib] + FILE_EXTERNAL.get(str(rel), [])):
             errors.append(
                 f"{rel}:{line}: package `{lib}` may not import `{imported}`; "
                 f"allowed prefixes: {', '.join(EXTERNAL[lib])}"

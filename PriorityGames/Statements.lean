@@ -8,6 +8,7 @@ import PriorityGames.Statements.Claims.Lob
 import PriorityGames.Statements.Claims.Main
 import PriorityGames.Statements.Claims.Phase2
 import PriorityGames.Statements.Claims.Phase3
+import PriorityGames.Statements.Claims.Phase5
 import PriorityGames.Statements.Claims.Support
 import PriorityGames.Statements.Guest.Canonical
 import PriorityGames.Statements.Guest.Comb
