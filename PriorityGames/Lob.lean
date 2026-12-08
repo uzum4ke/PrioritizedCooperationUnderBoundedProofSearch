@@ -13,6 +13,7 @@ import PriorityGames.Lob.Padded
 import PriorityGames.Lob.Polynomial
 import PriorityGames.Lob.Quotation
 import PriorityGames.Lob.Scan
+import PriorityGames.Lob.Schemes
 import PriorityGames.Lob.Sections
 import PriorityGames.Lob.Syntax
 import PriorityGames.Lob.Theorem2

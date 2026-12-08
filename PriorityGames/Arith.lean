@@ -7,6 +7,7 @@ import PriorityGames.Arith.Equality
 import PriorityGames.Arith.Extension
 import PriorityGames.Arith.Graph
 import PriorityGames.Arith.Ground
+import PriorityGames.Arith.HexProg
 import PriorityGames.Arith.Hilbert
 import PriorityGames.Arith.Inst
 import PriorityGames.Arith.InstModel
@@ -15,6 +16,7 @@ import PriorityGames.Arith.Logic
 import PriorityGames.Arith.LowerProg
 import PriorityGames.Arith.Machine
 import PriorityGames.Arith.MachineComplete
+import PriorityGames.Arith.NumeralModel
 import PriorityGames.Arith.OfFoundation
 import PriorityGames.Arith.PayloadProg
 import PriorityGames.Arith.ReadProg
@@ -25,11 +27,16 @@ import PriorityGames.Arith.Semantics
 import PriorityGames.Arith.Simulate
 import PriorityGames.Arith.Subst
 import PriorityGames.Arith.Syntax
+import PriorityGames.Arith.TableModel
 import PriorityGames.Arith.TrProg
 import PriorityGames.Arith.Translate
+import PriorityGames.Arith.TransportModel
 import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
 import PriorityGames.Arith.Vars
 import PriorityGames.Arith.Verifier
+import PriorityGames.Arith.VerifierModel
 import PriorityGames.Arith.Wire
 import PriorityGames.Arith.WireExact
+import PriorityGames.Arith.WireModel
+import PriorityGames.Arith.WordModel

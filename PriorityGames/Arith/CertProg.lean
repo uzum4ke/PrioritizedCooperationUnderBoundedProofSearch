@@ -1,4 +1,5 @@
 import PriorityGames.Arith.PayloadProg
+import PriorityGames.Lob.Quotation
 
 /-!
 # The certificate checker as a program (M20c)
@@ -13,6 +14,12 @@ the result at fuel `f`, computed from the table one round below. `decode` reads 
 * `CertProg.stepC`, `CertProg.decodeCP`, `CertProg.checkCP`: one round, the decoder and the
   checker, for either value of the padding flag.
 
+The checker reads formulas by the acceptance test of the instance machine of M18
+(`InstProg.acceptAtP`), numerals by `numer`, and tests closedness as `inst(F, 0̄) = F`. The
+specialization and bounded quotation nodes compare their ends with instances computed by the
+machine (`InstProg.instP`). So inside PA only the instance machine runs over words that contain
+the budget numeral (M20b, owner decision of 2026-12-08). In ℕ the checker is unchanged.
+
 ## Main results
 
 * `CertProg.decodeCP_nat`: `decodeCP` computes `decode` on codes;
@@ -25,7 +32,7 @@ open PriorityGames.Bytes PriorityGames.Surface PriorityGames.Surface.Wire
 open FFL FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Arithmetic
 open TrialA (Fn)
-open InstProg (encL b2n ifEq ifEq₂ ltP wordC varCodeP numcodeP)
+open InstProg (encL b2n ifEq ifEq₂ ltP wordC varCodeP numcodeP instP acceptAtP)
 open SubstProg (nthP finstP fmanyP tshiftP fscopeLeP tscopeLeP termsCode)
 open WireProg (byteAt optN optNB hexFieldP numerP sliceP decodeP optB)
 open ReadProg (readTermAllP readFormulaAllP optW)
@@ -151,11 +158,17 @@ variable {k : ℕ}
 /-- The code of a node result `(q, F)`. -/
 def resC (q f : Fn k) : Fn k := .add (.pr q f) .one
 
-/-- `readTermAll` without declarations or template parameters. -/
-def rta (a : Fn k) : Fn k := .call₃ readTermAllP a .zero (wordC [])
+/-- `readTermAll` without declarations or template parameters. A numeral is recognized by
+`numer`. -/
+def rta (a : Fn k) : Fn k :=
+  .ite (.call₁ numerP a) (.add a .one) (.call₃ readTermAllP a .zero (wordC []))
 
-/-- `readFormulaAll` without declarations or template parameters. -/
-def rfa (a : Fn k) : Fn k := .call₃ readFormulaAllP a .zero (wordC [])
+/-- `readFormulaAll` without declarations or template parameters, by the acceptance test of the
+instance machine: on a word it accepts exactly the formulas without template arguments. -/
+def rfa (a : Fn k) : Fn k := .ite (.call₁ acceptAtP a) (.add a .one) .zero
+
+/-- `1` if the formula coded by `a` is closed, else `0`: its instance at `0̄` is itself. -/
+def closedP (a : Fn k) : Fn k := ifEq₂ (.call₂ instP a .zero) a .one .zero
 
 /-- The code of the two-term list `[a, b]` with its length, as `fmanyP` reads it. -/
 def pair2 (a b : Fn k) : Fn k := .pr (.num 2) (.add (.pr a (.add (.pr b .zero) .one)) .one)
@@ -233,20 +246,26 @@ def b53P : Fn 3 := .ite bA (ifEq₂ bF b53W (resC (.fst (.sub bA .one)) bF) .zer
 
 /-- The term of a specialization node. -/
 def b50T : Fn 3 := rta (.snd (.sub bH1 .one))
+/-- Its numeral value, plus one, else `0`. -/
+def b50N : Fn 3 := .call₁ numerP (.sub b50T .one)
 /-- The child of a specialization node. -/
 def b50B : Fn 3 := child (.fst (.sub bH1 .one))
 /-- The end of that child. -/
 def b50E : Fn 3 := .snd (.sub b50B .one)
+/-- The body of that end. -/
+def b50H : Fn 3 := .call₃ sliceP b50E .one (.len b50E)
+/-- The body at the term; at a numeral, by the instance machine. -/
+def b50I : Fn 3 :=
+  .ite b50N (.call₂ instP b50H (.sub b50N .one)) (.call₂ finstP b50H (.sub b50T .one))
 
-/-- **A specialization node.** -/
+/-- **A specialization node.** A numeral term is closed. -/
 def b50P : Fn 3 :=
   .ite bH1
     (.ite b50T
-      (.ite (.call₂ tscopeLeP (.sub b50T .one) .zero)
+      (.ite (.ite b50N .one (.call₂ tscopeLeP (.sub b50T .one) .zero))
         (.ite b50B
           (ifEq (byteAt b50E .zero) 54
-            (ifEq₂ (.call₂ finstP (.call₃ sliceP b50E .one (.len b50E)) (.sub b50T .one)) bF
-              (resC (.fst (.sub b50B .one)) bF) .zero)
+            (ifEq₂ b50I bF (resC (.fst (.sub b50B .one)) bF) .zero)
             .zero)
           .zero)
         .zero)
@@ -294,6 +313,11 @@ def b52Bd : Fn 3 := ifEq b52Ins 49 (.div (.sub b52K .one) (.sub b52M .one)) (.su
 def b52Lim : Fn 3 :=
   ifEq b52Ins 49 (.cat (wordC [56]) (.cat (.call₁ numcodeP (.sub b52K .one)) (.sub b52T2 .one)))
     (.sub b52T2 .one)
+/-- The limit as a term under the binder, with the budget in slot `1`: `quot(#1, t)` for the
+instruction `49`, else `t`. -/
+def b52L : Fn 3 :=
+  ifEq b52Ins 49 (.cat (wordC [56]) (.cat (.call₁ varCodeP .one) (.sub b52T2 .one)))
+    (.sub b52T2 .one)
 /-- The child. -/
 def b52C : Fn 3 := child b52P5
 
@@ -306,18 +330,36 @@ def boxC (vf ph kv lim : Fn k) : Fn k :=
       (.call₂ fmanyP vf (pair2 v0 (.cat (wordC [97])
         (.cat (.call₁ numcodeP ph) (.call₃ tshiftP (.call₁ numcodeP kv) .one .zero)))))))
 
+/-- The code of the template `boxT v φ L` (`Lob.boxT`) from the codes of `v`, `φ` and `L`. -/
+def boxTP (vf ph lt : Fn k) : Fn k :=
+  let v0 : Fn k := .call₁ varCodeP .zero
+  .cat (wordC [55]) (.cat (wordC [52])
+    (.cat (ltC (.cat (wordC [55]) v0) (.cat (wordC [50]) lt))
+      (.call₂ fmanyP vf (pair2 v0 (.cat (wordC [97])
+        (.cat (.call₁ numcodeP ph) (.call₁ varCodeP .one)))))))
+
+/-- `1` if the verifier has no template arguments and at most two free slots, else `0`. -/
+def b52G : Fn 3 := .ite (.call₁ acceptAtP bVF) (.call₂ fscopeLeP bVF (.num 2)) .zero
+
+/-- The prescribed end of a bounded quotation node. For a verifier with at most two free slots it
+is the template `boxT v φ L` at `k`, by the instance machine. -/
+def b52End : Fn 3 :=
+  .ite b52G (.call₂ instP (boxTP bVF (.sub b52Phi .one) b52L) (.sub b52K .one))
+    (boxC bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim)
+
+/-- The last checks of a bounded quotation node: the child ends in `φ(k̄)`, by the instance
+machine, and the end is the prescribed one. -/
+def b52Fin : Fn 3 :=
+  ifEq₂ (.snd (.sub b52C .one)) (.call₂ instP (.sub b52Phi .one) (.sub b52K .one))
+    (ifEq₂ b52End bF (resC (.fst (.sub b52C .one)) bF) .zero) .zero
+
 /-- **A bounded quotation node.** -/
 def b52P : Fn 3 :=
   .ite bH1 (.ite bH2 (.ite b52Phi (.ite (.call₂ fscopeLeP (.sub b52Phi .one) .one)
     (.ite b52T (.ite b52K (.ite b52H3 (.ite b52T2
       (.ite (ifEq b52Ins 48 .one (ifEq b52Ins 49 .one .zero))
         (.ite b52M (.ite (ifEq b52Ins 49 (.sub b52M .one) .one) (.ite b52C
-          (.ite (ltP b52Bd (.sub (.fst (.sub b52C .one)) b52P5)) .zero
-            (ifEq₂ (.snd (.sub b52C .one))
-              (.call₂ finstP (.sub b52Phi .one) (.call₁ numcodeP (.sub b52K .one)))
-              (ifEq₂ (boxC bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim) bF
-                (resC (.fst (.sub b52C .one)) bF) .zero)
-              .zero))
+          (.ite (ltP b52Bd (.sub (.fst (.sub b52C .one)) b52P5)) .zero b52Fin)
           .zero) .zero) .zero)
         .zero) .zero) .zero) .zero) .zero)
     .zero) .zero) .zero) .zero
@@ -351,7 +393,7 @@ def sPad (pad : Bool) : Fn 3 :=
 noncomputable def stepC (pad : Bool) : Fn 3 :=
   .ite (ltP (.var 0) (.len sW))
     (.ite (ltP sTag (.num 48)) .zero (.ite (ltP (.num 53) sTag) .zero
-      (.ite sH (.ite sR (.ite (.call₂ fscopeLeP (.sub sR .one) .zero)
+      (.ite sH (.ite sR (.ite (closedP (.sub sR .one))
         (.ite (sPad pad)
           (.call₃ dispP (.var 2) (.var 1) (.pr sTag (.pr (.sub sR .one) (.sub (sPad pad) .one))))
           .zero)
@@ -394,23 +436,113 @@ noncomputable def optC : Option (ℕ × Formula) → ℕ
   | none => 0
   | some (q, f) => pair q (wordnum f.encode) + 1
 
-theorem rta_nat {v : Fin k → ℕ} (a : Fn k) (u : Bytes) (h : a.eval v = wordnum u) :
-    (rta a).eval v = optW Term.encode (readTermAll u) := by
-  have := ReadProg.readTermAllP_nat u [] []
-  simp only [ReadProg.dsCode, List.map_nil, encL] at this
-  simp only [rta, Fn.eval_call₃, h, Fn.eval_zero, eval_wordC_nat, this]
-
-theorem rfa_nat {v : Fin k → ℕ} (a : Fn k) (u : Bytes) (h : a.eval v = wordnum u) :
-    (rfa a).eval v = optW Formula.encode (readFormulaAll u) := by
-  have := ReadProg.readFormulaAllP_nat u [] []
-  simp only [ReadProg.dsCode, List.map_nil, encL] at this
-  simp only [rfa, Fn.eval_call₃, h, Fn.eval_zero, eval_wordC_nat, this]
-
 theorem fcode_inj {a b : Formula} : wordnum a.encode = wordnum b.encode ↔ a = b :=
   ⟨fun h => Syn.fencode_injective (wordnum_injective h), fun h => h ▸ rfl⟩
 
 theorem tcode_inj {a b : Term} : wordnum a.encode = wordnum b.encode ↔ a = b :=
   ⟨fun h => Syn.tencode_injective (wordnum_injective h), fun h => h ▸ rfl⟩
+
+/-- The search for a numeral finds one. -/
+theorem numerG_word (a : ℕ) : ∀ m, WireProg.numerG.eval ![m, a] = 0 ∨
+    wordnum (Term.num (WireProg.numerG.eval ![m, a] - 1)).encode = a
+  | 0 => by
+    left
+    simp only [WireProg.numerG, Fn.eval_prec_zero, Fn.eval_zero]
+  | m + 1 => by
+    have h1 : WireProg.numerG.eval ![m + 1, a] =
+        if wordnum (Term.num m).encode = a then m + 1 else WireProg.numerG.eval ![m, a] := by
+      simp only [WireProg.numerG, Fn.eval_prec_succ, eval_ifEq₂_nat, Fn.eval_call₁, Fn.eval_var,
+        Fn.eval_add, Fn.eval_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons, numcodeP_nat]
+    rw [h1]
+    split_ifs with h
+    · exact Or.inr (by simpa using h)
+    · exact numerG_word a m
+
+/-- A code with a numeral value codes that numeral. -/
+theorem numerP_word {a n : ℕ} (h : numerP.eval ![a] = n + 1) :
+    a = wordnum (Term.num n).encode := by
+  have e : numerP.eval ![a] = WireProg.numerG.eval ![a + 1, a] := by
+    simp [numerP]
+  rcases numerG_word a (a + 1) with h0 | h1
+  · omega
+  · rw [← e, h, Nat.add_sub_cancel] at h1
+    exact h1.symm
+
+theorem rta_nat {v : Fin k → ℕ} (a : Fn k) (u : Bytes) (h : a.eval v = wordnum u) :
+    (rta a).eval v = optW Term.encode (readTermAll u) := by
+  rcases hn : numerP.eval ![wordnum u] with _ | n
+  · have := ReadProg.readTermAllP_nat u [] []
+    simp only [ReadProg.dsCode, List.map_nil, encL] at this
+    have e : (rta a).eval v = (Fn.call₃ readTermAllP a .zero (wordC []) : Fn k).eval v := by
+      simp only [rta, Fn.eval_ite, Fn.eval_call₁, h, hn, ↓reduceIte]
+    rw [e]
+    simp only [Fn.eval_call₃, h, Fn.eval_zero, eval_wordC_nat, this]
+  · have hu : u = (Term.num n).encode := wordnum_injective (numerP_word hn)
+    subst hu
+    have hr : readTermAll (Term.num n).encode = some (Term.num n) :=
+      Scan.readTermAll_eq_some_iff.mpr ⟨rfl, Lob.Term.noParam_num n⟩
+    simp only [rta, Fn.eval_ite, Fn.eval_call₁, h, hn, Nat.add_one_ne_zero, ↓reduceIte,
+      Fn.eval_add, Fn.eval_one, hr, optW]
+
+theorem rfa_nat {v : Fin k → ℕ} (a : Fn k) (u : Bytes) (h : a.eval v = wordnum u) :
+    (rfa a).eval v = optW Formula.encode (readFormulaAll u) := by
+  rcases hr : readFormulaAll u with _ | f
+  · have : ¬ Machine.accepts (Machine.runS Machine.init u) := by
+      rw [Machine.accepts_iff, hr]; simp
+    simp [rfa, h, acceptAtP_nat, this, optW]
+  · obtain ⟨rfl, -⟩ := readFormulaAll_eq_some_iff.mp hr
+    have : Machine.accepts (Machine.runS Machine.init f.encode) :=
+      (Machine.accepts_iff _).mpr ⟨f, hr⟩
+    simp [rfa, h, acceptAtP_nat, this, optW]
+
+/-- The machine accepts the encoding of a formula exactly when it has no template arguments. -/
+theorem accepts_encode (f : Formula) :
+    Machine.accepts (Machine.runS Machine.init f.encode) ↔ f.noParam = true := by
+  rw [Machine.accepts_iff, Lob.Formula.noParam_iff]
+  constructor
+  · rintro ⟨g, hg⟩
+    obtain ⟨he, hg'⟩ := readFormulaAll_eq_some_iff.mp hg
+    rwa [Syn.fencode_injective he]
+  · exact fun hf => ⟨f, readFormulaAll_eq_some_iff.mpr ⟨rfl, hf⟩⟩
+
+/-- `instP` at the code of a formula read from a word. -/
+theorem instP_read {u : Bytes} {f : Formula} (h : readFormulaAll u = some f) (n : ℕ) :
+    instP.eval ![wordnum u, n] = wordnum (f.instantiate (Term.num n)).encode := by
+  rw [instP_nat]
+  unfold instcode
+  rw [decodeWord_wordnum]
+  simp [h]
+
+/-- `instP` is `0` at the code of a formula with template arguments. -/
+theorem instP_param {f : Formula} (hf : ¬ Abstract.fNoParam f) (n : ℕ) :
+    instP.eval ![wordnum f.encode, n] = 0 := by
+  rw [instP_nat]
+  unfold instcode
+  rw [decodeWord_wordnum]
+  rcases hr : readFormulaAll f.encode with _ | g
+  · simp [hr]
+  · obtain ⟨he, hg⟩ := readFormulaAll_eq_some_iff.mp hr
+    exact absurd (by rw [Syn.fencode_injective he]; exact hg) hf
+
+/-- **The closedness test.** -/
+theorem closedP_nat {v : Fin k → ℕ} (a : Fn k) {f : Formula} (hf : Abstract.fNoParam f)
+    (h : a.eval v = wordnum f.encode) : (closedP a).eval v = if f.scope = 0 then 1 else 0 := by
+  have hr : readFormulaAll f.encode = some f := readFormulaAll_eq_some_iff.mpr ⟨rfl, hf⟩
+  have hi : (Fn.call₂ instP a .zero : Fn k).eval v =
+      wordnum (f.instantiate (Term.num 0)).encode := by
+    simp only [Fn.eval_call₂, h, Fn.eval_zero]
+    exact instP_read hr 0
+  simp only [closedP, eval_ifEq₂_nat, hi, h, fcode_inj, Fn.eval_one, Fn.eval_zero]
+  by_cases hs : f.scope = 0
+  · simp [hs]
+  · have hne : f.instantiate (Term.num 0) ≠ f := by
+      intro e
+      have := Lob.Formula.scope_instantiate_le (f := f) (t := Term.num 0) (B := f.scope - 1)
+        (by omega) (Term.scope_num 0)
+      rw [e] at this
+      omega
+    simp [hs, hne]
 
 theorem zerosG_nat (u : Bytes) : ∀ j ≤ u.length,
     zerosG.eval ![j, wordnum u] = b2n ((u.take j).all (· == 48))
@@ -619,7 +751,8 @@ theorem encode_head_nat (f : Formula) : (f.encode[0]'(encode_pos f)).toNat =
   cases f <;> rfl
 
 theorem b50P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend : Formula)
-    (p : ℕ) {c : ℕ → Option (ℕ × Formula)} (hT : ∀ e, nthP.eval ![e, T] = optC (c e)) :
+    (p : ℕ) {c : ℕ → Option (ℕ × Formula)} (hT : ∀ e, nthP.eval ![e, T] = optC (c e))
+    (hf : Abstract.fNoParam fend) :
     b50P.eval (bv w vf gs T fend p) =
       optC ((hexField w p).bind fun y => b50 c fend y.1 y.2) := by
   have h1 := bH1_nat (w := w) (vf := vf) (gs := gs) (T := T) (fend := fend) (p := p)
@@ -637,11 +770,24 @@ theorem b50P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
     simp [b50P, h1, hTm, optNB, optW, optC]
   rw [hr] at hTm
   simp only [Option.bind_some]
-  have hsc : (Fn.call₂ tscopeLeP (.sub b50T .one) .zero : Fn 3).eval (bv w vf gs T fend p) =
-      if term.scope ≤ 0 then 1 else 0 := by
-    simp only [Fn.eval_call₂, Fn.eval_sub, Fn.eval_one, hTm, optW, fsub_nat, Nat.add_sub_cancel,
-      Fn.eval_zero]
-    exact SubstProg.tscopeLeP_nat term 0
+  have hN : b50N.eval (bv w vf gs T fend p) = optN term.numer := by
+    simp only [b50N, Fn.eval_call₁, Fn.eval_sub, Fn.eval_one, hTm, optW, fsub_nat,
+      Nat.add_sub_cancel]
+    exact WireProg.numerP_nat term
+  have hsc : (Fn.ite b50N .one (.call₂ tscopeLeP (.sub b50T .one) .zero) : Fn 3).eval
+      (bv w vf gs T fend p) = if term.scope ≤ 0 then 1 else 0 := by
+    rcases hn : term.numer with _ | m
+    · have e : (Fn.ite b50N .one (.call₂ tscopeLeP (.sub b50T .one) .zero) : Fn 3).eval
+          (bv w vf gs T fend p) =
+          (Fn.call₂ tscopeLeP (.sub b50T .one) .zero : Fn 3).eval (bv w vf gs T fend p) := by
+        rw [Fn.eval_ite, hN, hn]
+        simp [optN]
+      rw [e]
+      simp only [Fn.eval_call₂, Fn.eval_sub, Fn.eval_one, hTm, optW, fsub_nat,
+        Nat.add_sub_cancel, Fn.eval_zero]
+      exact SubstProg.tscopeLeP_nat term 0
+    · obtain rfl := WireProg.num_of_numer term m hn
+      simp [hN, optN]
   by_cases hs : term.scope = 0
   swap
   · have hs' : ¬ term.scope ≤ 0 := by omega
@@ -664,18 +810,39 @@ theorem b50P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
   rw [encode_head_nat] at hb
   cases eb with
   | all h =>
-    have hsl : (Fn.call₃ sliceP b50E .one (.len b50E) : Fn 3).eval (bv w vf gs T fend p) =
-        wordnum h.encode := by
-      simp only [Fn.eval_call₃, hE, Fn.eval_one, Fn.eval_len, wlen_wordnum, WireProg.sliceP_nat]
+    have hsl : b50H.eval (bv w vf gs T fend p) = wordnum h.encode := by
+      simp only [b50H, Fn.eval_call₃, hE, Fn.eval_one, Fn.eval_len, wlen_wordnum,
+        WireProg.sliceP_nat]
       simp [Formula.encode]
-    have hfi : (Fn.call₂ finstP (.call₃ sliceP b50E .one (.len b50E)) (.sub b50T .one) : Fn 3).eval
-        (bv w vf gs T fend p) = wordnum (h.instantiate term).encode := by
-      simp only [Fn.eval_call₂, hsl, Fn.eval_sub, Fn.eval_one, hTm, optW, fsub_nat,
-        Nat.add_sub_cancel]
-      exact SubstProg.finstP_nat h term
-    simp only [b50P, Fn.eval_ite, h1, hTm, hsc, hs', hB, hb, hfi, hR, optNB, optW, optC,
-      Nat.add_one_ne_zero, ↓reduceIte, eval_ifEq_nat, eval_ifEq₂_nat, bF_nat, fcode_inj]
-    by_cases he : h.instantiate term = fend <;> simp [he]
+    have hfi : b50I.eval (bv w vf gs T fend p) = wordnum fend.encode ↔
+        h.instantiate term = fend := by
+      rcases hn : term.numer with _ | m
+      · have e : b50I.eval (bv w vf gs T fend p) =
+            (Fn.call₂ finstP b50H (.sub b50T .one) : Fn 3).eval (bv w vf gs T fend p) := by
+          simp only [b50I]
+          rw [Fn.eval_ite, hN, hn]
+          simp [optN]
+        rw [e, Fn.eval_call₂, hsl, Fn.eval_sub, Fn.eval_one, hTm]
+        simp only [optW, fsub_nat, Nat.add_sub_cancel, SubstProg.finstP_nat, fcode_inj]
+      · obtain rfl := WireProg.num_of_numer term m hn
+        have hI : b50I.eval (bv w vf gs T fend p) = instP.eval ![wordnum h.encode, m] := by
+          simp [b50I, hN, optN, hsl]
+        rw [hI]
+        by_cases hh : Abstract.fNoParam h
+        · rw [instP_read (readFormulaAll_eq_some_iff.mpr ⟨rfl, hh⟩), fcode_inj]
+        · rw [instP_param hh]
+          constructor
+          · intro e
+            have := one_le_wordnum fend.encode
+            omega
+          · intro e
+            exact absurd ((Lob.Formula.noParam_iff h).1 (Lob.noParam_of_instantiate
+              (e ▸ (Lob.Formula.noParam_iff fend).2 hf))) hh
+    simp only [b50P, Fn.eval_ite, h1, hTm, hsc, hs', hB, hb, hR, optNB, optW, optC,
+      Nat.add_one_ne_zero, ↓reduceIte, eval_ifEq_nat, eval_ifEq₂_nat, bF_nat]
+    by_cases he : h.instantiate term = fend
+    · simp [he, hfi.mpr he]
+    · simp [he, mt hfi.mp he]
   | _ =>
     simp [b50P, h1, hTm, hsc, hs', hB, hb, optNB, optW, optC, eval_ifEq_nat]
 
@@ -756,6 +923,60 @@ theorem boxC_nat {v : Fin k → ℕ} (vfF phF kF limF : Fn k) (vf phi : Formula)
     Fn.eval_call₂, Fn.eval_call₃, Fn.eval_zero, Fn.eval_one, Fn.eval_pr, Fn.eval_add, eval_num_nat,
     h1, h2, h3, h4, varCodeP_nat, numcodeP_nat, SubstProg.tshiftP_nat, hi, hm]
   simp [boxend, Formula.encode, Term.encode, catCode_wordnum]
+
+theorem boxTP_nat {v : Fin k → ℕ} (vfF phF ltF : Fn k) (vf phi : Formula) (L : Term)
+    (h1 : vfF.eval v = wordnum vf.encode) (h2 : phF.eval v = wordnum phi.encode)
+    (h3 : ltF.eval v = wordnum L.encode) :
+    (boxTP vfF phF ltF).eval v = wordnum (Lob.boxT vf phi L).encode := by
+  have hm := SubstProg.fmanyP_nat vf [Term.var 0,
+    Term.inst (Term.num (wordnum phi.encode)) (Term.var 1)]
+  simp only [List.length_cons, List.length_nil, zero_add, Nat.reduceAdd, termsCode_two] at hm
+  have hi : catCode (wordnum [97]) (catCode (wordnum (Term.num (wordnum phi.encode)).encode)
+      (wordnum (Term.var 1).encode)) =
+      wordnum (Term.inst (Term.num (wordnum phi.encode)) (Term.var 1)).encode := by
+    simp [catCode_wordnum, Term.encode]
+  simp only [boxTP, ltC, pair2, Fn.eval_cat, wcat_nat, eval_wordC_nat, Fn.eval_call₁,
+    Fn.eval_call₂, Fn.eval_zero, Fn.eval_one, Fn.eval_pr, Fn.eval_add, eval_num_nat, h1, h2, h3,
+    varCodeP_nat, numcodeP_nat, hi, hm]
+  simp [Lob.boxT, Formula.encode, Term.encode, catCode_wordnum]
+
+theorem b52G_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend : Formula)
+    (p : ℕ) : b52G.eval (bv w vf gs T fend p) =
+      if vf.noParam = true ∧ vf.scope ≤ 2 then 1 else 0 := by
+  simp only [b52G, Fn.eval_ite, Fn.eval_call₁, Fn.eval_call₂, bVF_nat, acceptAtP_nat,
+    accepts_encode, eval_num_nat, SubstProg.fscopeLeP_nat, Fn.eval_zero]
+  by_cases h1 : vf.noParam = true <;> by_cases h2 : vf.scope ≤ 2 <;> simp [h1, h2]
+
+/-- **The prescribed end** of a bounded quotation node. -/
+theorem b52End_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend : Formula)
+    (p : ℕ) {phi : Formula} {kk : ℕ} {L lim : Term}
+    (hPh : (Fn.sub b52Phi .one : Fn 3).eval (bv w vf gs T fend p) = wordnum phi.encode)
+    (hKv : (Fn.sub b52K .one : Fn 3).eval (bv w vf gs T fend p) = kk)
+    (hL : b52L.eval (bv w vf gs T fend p) = wordnum L.encode)
+    (hLim : b52Lim.eval (bv w vf gs T fend p) = wordnum lim.encode)
+    (hLn : L.noParam = true)
+    (hLL : L.bind (Formula.substVar 0 (Term.num kk) 1 1) Term.param = lim.shift 1 0) :
+    b52End.eval (bv w vf gs T fend p) = wordnum (boxend vf phi kk lim).encode := by
+  by_cases hv : vf.noParam = true ∧ vf.scope ≤ 2
+  · have hB : (Lob.boxT vf phi L).noParam = true := by
+      have hm := Lob.Formula.noParam_many (f := vf)
+        (args := [Term.var 0, Term.inst (Term.num (wordnum phi.encode)) (Term.var 1)]) hv.1
+        (by simp [Term.noParam])
+      simp [Lob.boxT, Formula.noParam, Term.noParam, hLn, hm]
+    have hr : readFormulaAll (Lob.boxT vf phi L).encode = some (Lob.boxT vf phi L) :=
+      readFormulaAll_eq_some_iff.mpr ⟨rfl, (Lob.Formula.noParam_iff _).1 hB⟩
+    have e : b52End.eval (bv w vf gs T fend p) = instP.eval
+        ![(boxTP bVF (.sub b52Phi .one) b52L : Fn 3).eval (bv w vf gs T fend p), kk] := by
+      simp only [b52End, Fn.eval_ite, b52G_nat, hv, and_self, ↓reduceIte, _root_.one_ne_zero,
+        Fn.eval_call₂, hKv]
+    rw [e, boxTP_nat _ _ _ vf phi L bVF_nat hPh hL, instP_read hr,
+      Lob.boxT_instantiate hv.2 hLL]
+  · have e : b52End.eval (bv w vf gs T fend p) =
+        (boxC bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim : Fn 3).eval
+          (bv w vf gs T fend p) := by
+      simp only [b52End, Fn.eval_ite, b52G_nat, hv, ↓reduceIte]
+    rw [e]
+    exact boxC_nat _ _ _ _ vf phi kk lim bVF_nat hPh hKv hLim
 
 set_option maxHeartbeats 1000000 in
 -- the longest constructor: eleven fields and checks
@@ -848,11 +1069,7 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
       if (ifEq b52Ins 49 (.sub b52M .one) .one : Fn 3).eval (bv w vf gs T fend p) = 0 then 0 else
       if b52C.eval (bv w vf gs T fend p) = 0 then 0 else
       if (ltP b52Bd (.sub (.fst (.sub b52C .one)) b52P5) : Fn 3).eval (bv w vf gs T fend p) = 0
-      then (ifEq₂ (.snd (.sub b52C .one))
-              (.call₂ finstP (.sub b52Phi .one) (.call₁ numcodeP (.sub b52K .one)))
-              (ifEq₂ (boxC bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim) bF
-                (resC (.fst (.sub b52C .one)) bF) .zero)
-              .zero : Fn 3).eval (bv w vf gs T fend p)
+      then b52Fin.eval (bv w vf gs T fend p)
       else 0 := by
     simp only [b52P, Fn.eval_ite, h1, h2, hPhi, hsc, hs', hT', hK, h3, hT2, optNB, optW, optN,
       Nat.add_one_ne_zero, ↓reduceIte, Fn.eval_zero]
@@ -863,10 +1080,14 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
     simp [hPhi, optW]
   have hT2v : (Fn.sub b52T2 .one : Fn 3).eval (bv w vf gs T fend p) = wordnum t2.encode := by
     simp [hT2, optW]
-  have hFin : (Fn.call₂ finstP (.sub b52Phi .one) (.call₁ numcodeP (.sub b52K .one)) : Fn 3).eval
+  have hFin : (Fn.call₂ instP (.sub b52Phi .one) (.sub b52K .one) : Fn 3).eval
       (bv w vf gs T fend p) = wordnum (phi.instantiate (Term.num kk)).encode := by
-    simp only [Fn.eval_call₂, Fn.eval_call₁, hPh, hKv, numcodeP_nat]
-    exact SubstProg.finstP_nat phi (Term.num kk)
+    have hra' : readFormulaAll phi.encode = some phi := by
+      obtain ⟨he, -⟩ := readFormulaAll_eq_some_iff.mp hra
+      rw [← he]
+      exact hra
+    simp only [Fn.eval_call₂, hPh, hKv]
+    exact instP_read hra' kk
   simp only [hIns, eval_ifEq_nat, Fn.eval_one, Fn.eval_zero]
   set ins := ib.head?.getD 0 with hins
   by_cases h49 : ins = 49
@@ -887,12 +1108,24 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
       simp only [b52Lim, eval_ifEq_nat, hIns, h49n, ↓reduceIte, Fn.eval_cat, wcat_nat,
         eval_wordC_nat, Fn.eval_call₁, hKv, numcodeP_nat, hT2v]
       simp [Term.encode, catCode_wordnum]
+    have hL : b52L.eval (bv w vf gs T fend p) = wordnum ((Term.var 1).quot t2).encode := by
+      simp only [b52L, eval_ifEq_nat, hIns, h49n, ↓reduceIte, Fn.eval_cat, wcat_nat,
+        eval_wordC_nat, Fn.eval_call₁, Fn.eval_one, varCodeP_nat, hT2v]
+      simp [Term.encode, catCode_wordnum]
+    have ht2 : t2.scope = 0 := by rw [WireProg.num_of_numer t2 m htm]; exact Term.scope_num m
+    have ht2n : t2.noParam = true := by
+      rw [WireProg.num_of_numer t2 m htm]; exact Lob.Term.noParam_num m
+    have hLL : ((Term.var 1).quot t2).bind (Formula.substVar 0 (Term.num kk) 1 1) Term.param =
+        ((Term.num kk).quot t2).shift 1 0 := by
+      have hq : ((Term.num kk).quot t2).scope = 0 := by simp [Term.scope, ht2]
+      rw [Lob.Term.shift_closed hq]
+      simp [Term.bind, Formula.substVar, Lob.Term.bind_closed ht2,
+        Lob.Term.shift_closed (Term.scope_num kk)]
     rcases hc : c p5 with _ | ⟨q, ec⟩
     · rw [hc] at hC
       simp [hC, optC]
     rw [hc] at hC
-    have hBox := boxC_nat bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim vf phi kk _ bVF_nat hPh
-      hKv hLim
+    have hBox := b52End_nat w vf gs T fend p hPh hKv hL hLim (by simp [Term.noParam, ht2n]) hLL
     have hR : (resC (.fst (.sub b52C .one)) bF).eval (bv w vf gs T fend p) =
         pair q (wordnum fend.encode) + 1 := by
       simp [resC, hC, optC, bF_nat]
@@ -902,8 +1135,8 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
     have hE : (Fn.snd (Fn.sub b52C .one) : Fn 3).eval (bv w vf gs T fend p) =
         wordnum ec.encode := by
       simp [hC, optC]
-    simp only [hC, optC, Nat.add_one_ne_zero, ↓reduceIte, eval_ltP_nat, hBd, hQ, eval_ifEq₂_nat,
-      hE, hFin, hBox, hR, bF_nat, fcode_inj, Option.bind_some, Fn.eval_zero]
+    simp only [b52Fin, hC, optC, Nat.add_one_ne_zero, ↓reduceIte, eval_ltP_nat, hBd, hQ,
+      eval_ifEq₂_nat, hE, hFin, hBox, hR, bF_nat, fcode_inj, Option.bind_some, Fn.eval_zero]
     by_cases hb : kk / m < q - p5 <;> by_cases he : ec = phi.instantiate (Term.num kk) <;>
       by_cases hf : boxend vf phi kk ((Term.num kk).quot t2) = fend <;> simp [hb, he, hf, hm0]
   have h49n : ins.toNat ≠ 49 := fun e => h49 (UInt8.toNat_inj.mp (by rw [e]; rfl))
@@ -920,12 +1153,18 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
       simp only [b52Bd, eval_ifEq_nat, hIns, h49n, ↓reduceIte, hMv]
     have hLim : b52Lim.eval (bv w vf gs T fend p) = wordnum t2.encode := by
       simp only [b52Lim, eval_ifEq_nat, hIns, h49n, ↓reduceIte, hT2v]
+    have hL : b52L.eval (bv w vf gs T fend p) = wordnum t2.encode := by
+      simp only [b52L, eval_ifEq_nat, hIns, h49n, ↓reduceIte, hT2v]
+    have ht2 : t2.scope = 0 := by rw [WireProg.num_of_numer t2 m htm]; exact Term.scope_num m
+    have ht2n : t2.noParam = true := by
+      rw [WireProg.num_of_numer t2 m htm]; exact Lob.Term.noParam_num m
+    have hLL : t2.bind (Formula.substVar 0 (Term.num kk) 1 1) Term.param = t2.shift 1 0 := by
+      rw [Lob.Term.bind_closed ht2, Lob.Term.shift_closed ht2]
     rcases hc : c p5 with _ | ⟨q, ec⟩
     · rw [hc] at hC
       simp [hC, optC]
     rw [hc] at hC
-    have hBox := boxC_nat bVF (.sub b52Phi .one) (.sub b52K .one) b52Lim vf phi kk _ bVF_nat hPh
-      hKv hLim
+    have hBox := b52End_nat w vf gs T fend p hPh hKv hL hLim ht2n hLL
     have hR : (resC (.fst (.sub b52C .one)) bF).eval (bv w vf gs T fend p) =
         pair q (wordnum fend.encode) + 1 := by
       simp [resC, hC, optC, bF_nat]
@@ -935,8 +1174,8 @@ theorem b52P_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ) (fend 
     have hE : (Fn.snd (Fn.sub b52C .one) : Fn 3).eval (bv w vf gs T fend p) =
         wordnum ec.encode := by
       simp [hC, optC]
-    simp only [hC, optC, Nat.add_one_ne_zero, ↓reduceIte, eval_ltP_nat, hBd, hQ, eval_ifEq₂_nat,
-      hE, hFin, hBox, hR, bF_nat, fcode_inj, Option.bind_some, Fn.eval_zero]
+    simp only [b52Fin, hC, optC, Nat.add_one_ne_zero, ↓reduceIte, eval_ltP_nat, hBd, hQ,
+      eval_ifEq₂_nat, hE, hFin, hBox, hR, bF_nat, fcode_inj, Option.bind_some, Fn.eval_zero]
     by_cases hb : m < q - p5 <;> by_cases he : ec = phi.instantiate (Term.num kk) <;>
       by_cases hf : boxend vf phi kk t2 = fend <;> simp [hb, he, hf]
   have h48n : ins.toNat ≠ 48 := fun e => h48 (UInt8.toNat_inj.mp (by rw [e]; rfl))
@@ -962,7 +1201,7 @@ theorem toNat_ne {t n : UInt8} (h : t ≠ n) : t.toNat ≠ n.toNat := fun e => h
 
 theorem dispP_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ)
     {c : ℕ → Option (ℕ × Formula)} (hT : ∀ e, nthP.eval ![e, T] = optC (c e)) (tag : UInt8)
-    (fend : Formula) (p : ℕ) :
+    (fend : Formula) (p : ℕ) (hf : Abstract.fNoParam fend) :
     dispP.eval ![xC w vf gs, T, pair tag.toNat (pair (wordnum fend.encode) p)] =
       optC (dispR w vf gs c tag fend p) := by
   have e : ∀ P : Fn 3, (Fn.call₃ P (.var 0) (.var 1) (.snd (.var 2))).eval
@@ -972,7 +1211,7 @@ theorem dispP_nat (w : Bytes) (vf : Formula) (gs : List Formula) (T : ℕ)
   have ht : (Fn.fst (.var 2) : Fn 3).eval
       ![xC w vf gs, T, pair tag.toNat (pair (wordnum fend.encode) p)] = tag.toNat := by simp
   simp only [dispP, eval_ifEq_nat, ht, e, b48P_nat, b49P_nat w vf gs T fend p hT,
-    b53P_nat w vf gs T fend p hT, b50P_nat w vf gs T fend p hT, b51P_nat,
+    b53P_nat w vf gs T fend p hT, b50P_nat w vf gs T fend p hT hf, b51P_nat,
     b52P_nat w vf gs T fend p hT, dispR_eq]
   by_cases h48 : tag = 48
   · subst h48; rfl
@@ -1064,11 +1303,13 @@ theorem stepC_nat (pad : Bool) (w : Bytes) (vf : Formula) (gs : List Formula) (T
     simp [hH, hR, optNB, optW, optC]
   rw [hrf] at hR
   simp only [Option.bind_some]
-  have hsc : (Fn.call₂ fscopeLeP (.sub sR .one) .zero : Fn 3).eval ![e, T, xC w vf gs] =
+  have hf : Abstract.fNoParam fend := (readFormulaAll_eq_some_iff.mp hrf).2
+  have hsc : (closedP (.sub sR .one) : Fn 3).eval ![e, T, xC w vf gs] =
       if fend.scope ≤ 0 then 1 else 0 := by
-    simp only [Fn.eval_call₂, Fn.eval_sub, Fn.eval_one, hR, optW, fsub_nat, Nat.add_sub_cancel,
-      Fn.eval_zero]
-    exact SubstProg.fscopeLeP_nat fend 0
+    rw [closedP_nat _ hf (by simp [hR, optW])]
+    by_cases h0 : fend.scope = 0
+    · simp [h0]
+    · simp [h0, show ¬ fend.scope ≤ 0 by omega]
   by_cases hs : fend.scope = 0
   swap
   · have hs' : ¬ fend.scope ≤ 0 := by omega
@@ -1088,7 +1329,7 @@ theorem stepC_nat (pad : Bool) (w : Bytes) (vf : Formula) (gs : List Formula) (T
     simp [hH, hR, hsc, hs', hP, optNB, optW, optN, optC]
   rw [hpd] at hP
   simp only [Option.bind_some]
-  have hd := dispP_nat w vf gs T hT w[e] fend p2
+  have hd := dispP_nat w vf gs T hT w[e] fend p2 hf
   simp only [hH, hR, hsc, hs', hP, optNB, optW, optN, Nat.add_one_ne_zero, ↓reduceIte,
     Fn.eval_call₃, Fn.eval_var, Fn.eval_pr, hTag, Fn.eval_sub, Fn.eval_one, fsub_nat,
     Nat.add_sub_cancel, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
