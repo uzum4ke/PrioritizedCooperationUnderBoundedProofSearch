@@ -12,7 +12,7 @@ the surface coding, the diagonal lemma, and the bridge to Foundation's provabili
 (owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
-**Milestones.** M17a, M17b, M18, M19.
+**Milestones.** M17a, M17b, M18, M19, M20a.
 
 **Contents so far.**
 
@@ -58,6 +58,20 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     (`hprov_of_sThy`);
   * `Complete.lean`: completeness of the payload calculus for PA; payloads and PA agree on the
     ordinary sentences (`payload_iff_paThm`), and the field `base` of `CertLaws` (`thm_base`).
+* The syntax layer of the checker as compiler programs, each computing its function on word codes
+  in ℕ (M20a):
+  * `Scan.lean`, `ScanComplete.lean`: one scanner for the whole substitution family, which emits
+    a hole at each variable and template argument, sound (`fEnc_bind`) and accepting exactly the
+    encodings (`lang_of_accepts`);
+  * `ScanProg.lean`: the scanner as programs (`scanP_nat`, `outP_nat`);
+  * `Subst.lean`: `shift`, `subst`, `instantiate`, `general`, `many` and `plug`, the tests
+    `scope ≤ s` and `frees`, and the flags `ordinary` and `noParam`;
+  * `Wire.lean`: the wire fields `chunk`, `numField` and `hexField`, `decodeWord`, and `numer`;
+  * `ReadProg.lean`: the readers with payload declarations and template arguments, by a table
+    over fuel (`readTermAllP_nat`, `readFormulaAllP_nat`, `readSynAllP_nat`);
+  * `LowerProg.lean`: tables of attributes over the positions of a word (`attr_table`), and
+    `lower` (`lowerP_nat`);
+  * `TrProg.lean`: the graph translation `tr gs` for every registry `gs` (`trP_nat`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.

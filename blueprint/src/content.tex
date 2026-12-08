@@ -610,7 +610,7 @@ $\ell(0) = 1$.
   \label{prop:erasure}
   % M10 proves soundness in N (checkerSoundness). M19 proves that payloads and PA agree on the
   % ordinary sentences (payload_iff_paThm), the converse included; the expansion of certificates
-  % to PA derivations is M20a, so there is no \leanok yet.
+  % to PA derivations is M20c, so there is no \leanok yet.
   \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness,
     PriorityGames.Arith.payload_iff_paThm}
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
@@ -620,7 +620,7 @@ $\ell(0) = 1$.
 \begin{proof}
   Induction on the accepted certificate (Appendix~B).
 \end{proof}
-\milestones{M10, M19, M20a}
+\milestones{M10, M19, M20c}
 \unnumbered{Appendix~B: $\PA \vdash \exists! v\, D_S(v)$ for the value graph of every ground term
   $S$, and the translation identity (15), $\PA \vdash (F[S/x])^\circ \leftrightarrow
   F^\circ[\bar n/x]$ where $n$ is the value of $S$, for every graph provider

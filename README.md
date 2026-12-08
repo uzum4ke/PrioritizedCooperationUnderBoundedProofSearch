@@ -88,6 +88,13 @@ may import `Abstract`. So far it covers:
   `Translate.lean` (Foundation's formulas as surface formulas), `Simulate.lean` (Foundation's
   sequent calculus simulated in the payload calculus) and `Complete.lean` (completeness:
   payloads and PA agree on the ordinary sentences, and the field `base` of `CertLaws`).
+- M20a, the syntax layer of the checker as compiler programs, each correct in ℕ on word codes:
+  `Scan.lean` and `ScanComplete.lean` (one scanner for the whole substitution family, sound and
+  accepting exactly the encodings), `ScanProg.lean` (the scanner as programs), `Subst.lean`
+  (`shift`, `subst`, `instantiate`, `general`, `many`, `plug`, `scope`, `frees`, `ordinary`),
+  `Wire.lean` (the wire fields, `decodeWord` and `numer`), `ReadProg.lean` (the readers with
+  payload declarations and template arguments), `LowerProg.lean` (`lower`) and `TrProg.lean`
+  (the graph translation `tr gs`).
 
 ## Building
 

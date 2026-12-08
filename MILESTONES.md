@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 7 December 2026 (M0 to M19 done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
+**Plan drafted:** 5 December 2026. **Last updated:** 8 December 2026 (M0 to M20a done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -53,7 +53,8 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M17b | Definable functions with provable equations | L | Done | 2026-12-07 | `ValueGraphUnique` and `Translation15` proved for every graph provider, through completeness of PA ([`Arith/Extension.lean`](PriorityGames/Arith/Extension.lean)). The graphs of `cat`, `dec`, `len` and `quot` are correct in ℕ and meet every provider law ([`Arith/Ground.lean`](PriorityGames/Arith/Ground.lean)). No frozen statement changed. See [section 5, M17b](#m17b-definable-functions-with-provable-equations-l). Green CI: [run 47877181314](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47877181314) on commit [`ea770db`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/ea770db). |
 | M18 | Internal syntax and diagonalization | L | Done | 2026-12-07 | Scope settled with the owner: the core and the internal equations. The graphs of `d` and `inst` meet every provider law ([`Arith/InstModel.lean`](PriorityGames/Arith/InstModel.lean)). The parameterized diagonal lemma is proved for PA over every graph provider, which gives the field `diag` of `CertLaws` ([`Arith/Diag.lean`](PriorityGames/Arith/Diag.lean)). In every model of IΣ₁, numeral codes satisfy Horner's rule and `inst` satisfies the instance equation. `Arith` may import `Abstract` (owner decision). No frozen statement changed. See [section 5, M18](#m18-internal-syntax-and-diagonalization-for-the-surface-coding-l). Green CI: [run 47904745582](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47904745582) on commit [`6ab56c4`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/6ab56c4). |
 | M19 | Bridge to Foundation's provability | L | Done | 2026-12-07 | Scope settled with the owner: the external bridge. Payloads and PA agree on the ordinary sentences, by soundness and completeness of the payload calculus (`payload_iff_paThm`, [`Arith/Complete.lean`](PriorityGames/Arith/Complete.lean)). This gives the fields `base` of `CertLaws` for every installation over PA, and `mp`, `allMp`, `taut`, `spec`, `ltMono`, `groundEq` and `groundLt` for every installation over PA whose registry is a graph provider ([`Arith/Logic.lean`](PriorityGames/Arith/Logic.lean)). The internal converse of decision 6 moves to M24. `Arith` may import `Lob` (owner decision). No frozen statement changed. See [section 5, M19](#m19-bridge-to-foundations-provability-l). Green CI: [run 47940137175](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47940137175) on commit [`ce1fcce`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/ce1fcce). |
-| M20a | Closed checker installed | L | Not started | | Split from M20 in M17a (owner decision, 2026-12-07): the checker arithmetized, the verifier fixed point (16), erasure (Proposition 32), the five-constructor variant and the padded mode. |
+| M20a | Syntax layer of the checker | L | Done | 2026-12-08 | Split from M20 in M17a (owner decision, 2026-12-07). Split again when it started (owner decision, 2026-12-07): M20a arithmetizes the syntax layer of the checker, and the new M20c installs the checker. Every syntax function the checker calls is a program of the M17a compiler that computes it in ℕ on word codes: the wire fields, `decodeWord` and `numer` ([`Arith/Wire.lean`](PriorityGames/Arith/Wire.lean)), the readers with payload declarations and template arguments ([`Arith/ReadProg.lean`](PriorityGames/Arith/ReadProg.lean)), the substitution family, `scope`, `frees` and `ordinary` by one scanner ([`Arith/Subst.lean`](PriorityGames/Arith/Subst.lean)), `lower` ([`Arith/LowerProg.lean`](PriorityGames/Arith/LowerProg.lean)) and `tr gs` for every registry ([`Arith/TrProg.lean`](PriorityGames/Arith/TrProg.lean)). The five-constructor variant is dropped (section 10). No frozen statement changed. See [section 5, M20a](#m20a-syntax-layer-of-the-checker-l). |
+| M20c | Closed checker installed | L | Not started | | Split from M20a when it started (owner decision, 2026-12-07): the payload and certificate checkers as programs, the verifier fixed point (16) in both modes, erasure (Proposition 32). |
 | M20b | Uniform bounded quotation in PA | L | Not started | | Split from M20 in M17a: Proposition 33 with its length bounds, uniformly in PA (`CertLaws.uniform`). Discharges the M13 interface for `S_*`. |
 | M21 | Return predicate installed | L | Not started | | Re-sized in M17a: stays L, and builds the graphs of `β` and `good`, completing the graph provider. |
 | M22a | Range identity (4) with the budget free | L | Not started | | Stays L in M17a. Its statement is frozen when it starts (decision 9). |
@@ -61,7 +62,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M22c | Lemma 16 | L | Not started | | Stays L in M17a. |
 | M22d | Corollary 20 membership computation | M | Not started | | Stays M in M17a. Its statement is frozen when it starts (decision 9). |
 | M23 | Unconditional theorems | M | Not started | | Gate G3 |
-| M24 | Limits of internalization | L | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Back to L in M19 (owner decision, 2026-12-07): it also proves the converse half of M19 inside an arbitrary model of PA, after M20a (decision 6). Its statements are frozen when it starts (decision 9). |
+| M24 | Limits of internalization | L | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Back to L in M19 (owner decision, 2026-12-07): it also proves the converse half of M19 inside an arbitrary model of PA, after M20c (decision 6). Its statements are frozen when it starts (decision 9). |
 | M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. Its statements are frozen when it starts (decision 9). |
 | M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
 | M27a | Compilation invariant | L | Optional | | Phase 6, pending decision 1 |
@@ -464,10 +465,29 @@ Design work for M17a can start during Phase 1 (stream D in section 6), since it 
 
 ### Phase 5. Concrete installation
 
-M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together they were past L.
+M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together they were past L. When M20a started, it was split again into M20a and M20c (owner decision, 2026-12-07). Decision 2 asks for the whole checker `checkC` as programs of the compiler, because M20b and the M22 group reason about it inside PA. That is about three times the size of M19.
 
-#### M20a. Closed checker installed (L)
-- **Covers:** the checker arithmetized. The verifier fixed point (16). Proposition 32 as erasure to a PA derivation. The five-constructor variant. The padded mode with its own verifier.
+#### M20a. Syntax layer of the checker (L)
+- **Covers:** the syntax functions the checker calls, as programs of the M17a compiler, each with its value in ℕ:
+  - the wire fields: `chunk`, `numField`, `hexField` and `decodeWord`;
+  - the readers `readTermAll`, `readFormulaAll` and `readSynAll`, with payload declarations and template arguments;
+  - the substitution family, as one generic transducer for `Formula.bind`: `shift`, `plug`, `subst`, `many`, `instantiate` and `general`;
+  - `scope`, `frees`, `ordinary` and `numer`;
+  - `lower`, and the graph translation `tr gs` for every fixed registry `gs`.
+- **Done when:** each of these functions is computed in ℕ by a program, on the word codes of its arguments and result.
+- **Dropped** (owner decision, 2026-12-07): the five-constructor variant (section 10).
+
+**M20a results (2026-12-08).** Every function of the list is done, in eight new files of [`Arith/`](PriorityGames/Arith/) (about 4,780 lines). Each program `fooP` comes with a theorem `fooP_nat`: on the word codes of the arguments it evaluates to the word code of the result, and an optional result is coded by `0` for `none` and one more than the code of the value for `some`.
+- *One scanner for the substitution family* ([`Scan.lean`](PriorityGames/Arith/Scan.lean), [`ScanComplete.lean`](PriorityGames/Arith/ScanComplete.lean), [`ScanProg.lean`](PriorityGames/Arith/ScanProg.lean)). The reading machine of M18 is generalized to template arguments. At each variable and template argument it emits a hole with the binder depth, and a caller renders the holes. When the rendering prints the replacements of `Formula.bind`, the output is the encoding of the bound formula (`fEnc_bind`). The scanner accepts exactly the encodings (`lang_of_accepts`), so the readers without declarations succeed exactly when it accepts (`readFormulaAll_iff`). It also keeps the flags `ordinary` and `noParam`.
+- *The substitution family* ([`Subst.lean`](PriorityGames/Arith/Subst.lean)). `shift`, `subst`, `instantiate`, `general`, `many` and `plug` are the scanner with one rendering program each. The tests `scope ≤ s` and `frees` reduce to substitutions that leave a formula unchanged (`shift_eq_self_iff`, `subst_zero_eq_self_iff`), and `ordinary` and `noParam` are read off the flags.
+- *Wire fields* ([`Wire.lean`](PriorityGames/Arith/Wire.lean)). `chunk`, `numField`, `hexField` and `decodeWord`, and `numer` by a bounded search: the code of a numeral bounds the numeral.
+- *Readers* ([`ReadProg.lean`](PriorityGames/Arith/ReadProg.lean)). `readTermAll`, `readFormulaAll` and `readSynAll`, with payload declarations and template arguments. The readers recurse on fuel, so the program computes the table of all their values at one fuel from the table at the fuel below (`table_spec`); a declaration use plugs its arguments into the shifted body.
+- *`lower` and `tr gs`* ([`LowerProg.lean`](PriorityGames/Arith/LowerProg.lean), [`TrProg.lean`](PriorityGames/Arith/TrProg.lean)). One table over the positions of the word holds, for each term or formula starting there, its end and an attribute computed from its children's (`attr_table`). For `lower` the attribute of a formula is the code of its lowering (`lowerP_nat`). For `tr gs` the attribute of a term is the code of its value graph: for each tag, a fixed core, or an entry of the registry, which comes in as an input, instantiated by `many`. The attribute of a formula is the code of its graph translation (`trP_nat`).
+- *Blueprint.* Proposition 32 now lists M20c, which expands certificates to PA derivations, instead of M20a.
+
+#### M20c. Closed checker installed (L)
+- **Covers:** the payload calculus `payload` and the certificate checker `cert`, `decode` and `checkC` as programs, for both values of the padding flag. The verifier `V` by diagonalization, with the verifier fixed point (16) in ℕ (`VerifierSpec`) and in PA, for the closed mode and for the padded mode with its own verifier. Proposition 32 as erasure to a PA derivation (`CertLaws.erasure`), and the verifier part of `CertLaws.wf`.
+- **Done when:** for every graph provider `gs`, `VerifierSpec false gs V` and `VerifierSpec true gs V†` hold, and every installation over PA with verifier `V` and registry `gs` satisfies `CertLaws.erasure`.
 
 #### M20b. Uniform bounded quotation in PA (L)
 - **Covers:** Proposition 33 with its length bounds, uniformly in PA: the law `CertLaws.uniform`.
@@ -497,7 +517,7 @@ Milestones M22a to M22d replace the original single M22. They share one rule: pr
 #### M24. Limits of internalization (L)
 - **Covers:** Appendix C: for each fixed budget, PA proves protection (partial satisfaction at bounded depth). PA proves that protection at every budget implies Con(PA). Unprovability of uniform protection.
 - **Notes:** the last step needs the second incompleteness theorem for the payload provability predicate. Either verify the derivability conditions for it or prove it PA-equivalent to Foundation's predicate (decision 6).
-- **Added in M19** (owner decision, 2026-12-07): the converse half of M19 proved inside an arbitrary model of PA, on M20a's arithmetized payload predicate. M19 proved it externally (`payload_iff_paThm`), and its route can be reused: completeness for the theory of sentences with derivable translations, and a simulation of Foundation's sequent calculus.
+- **Added in M19** (owner decision, 2026-12-07): the converse half of M19 proved inside an arbitrary model of PA, on the arithmetized payload predicate of M20c (M20a before its split). M19 proved it externally (`payload_iff_paThm`), and its route can be reused: completeness for the theory of sentences with derivable translations, and a simulation of Foundation's sequent calculus.
 
 #### M25. Constructive companions (M to L)
 - **Covers:** Corollary 28: Π2-conservativity of PA over HA by the negative and A-translations, then recursive selectors of the two traces. The Friedman-and-realizability extractor of Proposition 15 as a second proof.
@@ -533,11 +553,11 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 ## 6. Critical path, parallel work and scale
 
-**Critical path to G3.** M0 → M17a → M17b → M18 → M20a → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20a starts. M20b runs alongside M21 and the M22 group; M22b and M22d run alongside M22a and M22c.
+**Critical path to G3.** M0 → M17a → M17b → M18 → M20a → M20c → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20a starts. M20b runs alongside M21 and the M22 group, after M20c; M22b and M22d run alongside M22a and M22c.
 
 **Critical path to G4 (if Phase 6 is kept).** G3 → M26 → M27a → M27b → M27c → M28.
 
-**Cost drivers.** The M22 group, then M20a and M20b. After M17a, M17b costs less than planned: the compiler makes graphs and definability free. If Phase 6 is kept, the M27 group is the largest block in the project. Everything before G2 is comparatively cheap and already yields a checkable result.
+**Cost drivers.** The M22 group, then M20a, M20c and M20b. After M17a, M17b costs less than planned: the compiler makes graphs and definability free. If Phase 6 is kept, the M27 group is the largest block in the project. Everything before G2 is comparatively cheap and already yields a checkable result.
 
 **Parallel workstreams once M5 is done.**
 
@@ -593,7 +613,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 29 | Comparison at a fixed endpoint | M15 |
 | Definition 30 | Designer game | M12 |
 | Proposition 31 | Two designer incentives | M12, M23 |
-| Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20a |
+| Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20c |
 | Proposition 33 | Uniform bounded quotation | M13, M20b |
 | Lemma 34 | Half-budget closure, compared calculus | M16 |
 | Proposition 35 | Trace adequacy | M8 |
@@ -611,9 +631,9 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
 | Appendix A | Installation, equations (13) and (14) | M5, M21 |
 | Appendix B | Checker rules, payload format, example byte vectors | M4, M6 |
-| Appendix B | Translation (15); verifier fixed point (16) | M17b, M20a |
+| Appendix B | Translation (15); verifier fixed point (16) | M17b, M20c |
 | Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
-| Appendix C | Padded checker counterexample | M16, M20a |
+| Appendix C | Padded checker counterexample | M16, M20c |
 | Appendix C | Protection provable at each fixed budget | M24 |
 | Appendix C | Protection at every budget implies Con(PA) | M24 |
 | Appendix D | Equations (18), (19), (20) | M3, M5 |
@@ -662,6 +682,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 Statement changes and errors found during formalization. Each entry: date, manuscript location, issue, resolution, Lean declaration.
 
+- **2026-12-07, proof of Proposition 33 (Appendix B), the five-constructor version.** *Issue:* the manuscript remarks that the checker without exact quotation also works, with its own `V` and `R_D` closed in the same order, and that it has the same gameplay and length theorems with its own cutoffs. The frozen checker (`Surface/Checker.lean`) always has exact quotation, and no frozen statement mentions the variant. Formalizing it would need a second checker and a second pass through Phases 2 and 3. *Resolution:* not formalized, by decision of the project owner (2026-12-07). The main theorem uses the six-constructor checker and does not depend on the remark. No statement changed. *Lean:* none.
 - **2026-12-07, Appendix B, translation (15); the graph-provider laws.** *Issue:* as first frozen in M17a, `GraphProvider` asked for graphs correct in ℕ, without template arguments, and total and single-valued in PA. Under these laws (15) is false. Take `G(x, y) := (Con(PA) ∧ y = f(x)) ∨ (¬Con(PA) ∧ y = f(x) + 1)` for a provably total `f`: it is correct in ℕ and PA proves it total, but in a model of `PA + ¬Con(PA)` it takes the value `f(n) + 1` at a numeral `n̄`. *Resolution:* the laws `numerals` (PA proves every true closed instance of each graph) and `ordinary` (each graph lowers to an ordinary formula of its arity) were added. The manuscript is unaffected: it states (15) for its own compiler-generated graphs, not for an arbitrary provider. Reviewed and approved by the project owner on 2026-12-07; `Claims/Phase5.lean` re-frozen and `scripts/frozen.sha256` regenerated. *Lean:* `PriorityGames.Claims.GraphProvider`, `PriorityGames.Claims.Translation15`.
 - **2026-12-07, Appendix F.4 (quantitative rules), the literal-bound lifting proof in `S_*`.** *Issue:* the manuscript states that the literal-bound proof of Lemma 17 in `S_*` costs `2m + O((1 + ℓ(k))²)`. The direct proof, with the quotient instruction, costs `2m + a + b ℓ(k)`. *Resolution:* this cost is not formalized, by decision of the project owner (2026-12-07). Lemma 17 is proved by the direct construction (M14). The literal-bound route is proved in the compared calculus (Lemma 34). Its two parts in `S_*` are proved separately: the literal division proof (`DivisionPrinter`) and literal quotation on a genuine template (`LiteralExpansion`). No statement changed. *Lean:* `PriorityGames.Lob.lemma17`, `PriorityGames.Lob.lemma34`, `PriorityGames.Lob.divisionPrinter`, `PriorityGames.Lob.literalExpansion`.
 - **2026-12-06, Proposition 6 (Section 3), the encounter.** *Issue:* the first clause, values in `Part(A)`, fails on a menu that is not installed: two distinct labels can share an action identifier (for example `C` and `act_1` both have identifier `1`), so a single return puts both labels in `e(x)`. The frozen statement had no menu hypothesis and was false (counterexample: menu `[C, act_1]`, a printed leaf returning `act_1`). *Resolution:* the hypothesis `Installed.menugood m = true` is added to the first clause only; the other two clauses are unchanged. Reviewed and approved by the project owner on 2026-12-06; `Claims/Phase2.lean` re-frozen and `scripts/frozen.sha256` regenerated. *Lean:* `PriorityGames.Claims.Encounter`.
@@ -672,6 +693,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-08** M20a done. Every syntax function of the checker is a compiler program, correct in ℕ on word codes: the wire fields, `decodeWord`, `numer`, the readers with payload declarations and template arguments, the substitution family by one scanner, `scope`, `frees`, `ordinary`, `lower` and `tr gs` for every registry (section 5, M20a results). No frozen statement changed.
+- **2026-12-07** M20a started. Decided with the owner: M20a is split into M20a, the syntax layer of the checker as programs, and the new M20c, which installs the checker, the verifier fixed point (16) and erasure (section 5, M20a). The critical path gains M20c. The five-constructor variant is not formalized (section 10).
 - **2026-12-07** M19 passes CI on commit [`ce1fcce`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/ce1fcce): [run 47940137175](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/47940137175).
 - **2026-12-07** M19 done. Payloads and PA agree on the ordinary sentences, by soundness and completeness of the payload calculus (`payload_iff_paThm`, tagged `@[headline]`). This gives the field `base` of `CertLaws` for every installation over PA, and the logic fields `mp`, `allMp`, `taut`, `spec`, `ltMono`, `groundEq` and `groundLt` for every installation over PA whose registry is a graph provider (section 5, M19 results). Decided with the owner: `Arith` may import `Lob` (section 3, `scripts/check_hygiene.py`). No frozen statement changed.
 - **2026-12-07** M19 started. Decided with the owner: the scope is the external bridge (section 5, M19). The internal converse of decision 6 moves to M24, which goes back from M to L.
