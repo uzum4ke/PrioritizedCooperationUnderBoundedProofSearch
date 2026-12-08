@@ -8,7 +8,8 @@ import PriorityGames.Abstract.Semantics
 For a formula `G(u, x₁, …, xₙ)` let `H(z, x⃗) = G(d(z), x⃗)` (`diagH`), `h = ⌜H⌝` and
 `ψ(x⃗) = H(h̄, x⃗)` (`fixpt`). The ground calculation `d(h̄) = inst(h, h) = ⌜ψ⌝`
 (`instcode_diagH`) and the numeral law of the provider give, in every model of PA, `d(h̄) = ⌜ψ⌝`
-read as a numeral; so `PA ⊢ ∀x⃗ (ψ(x⃗) ↔ G(⌜ψ⌝, x⃗))` over every graph provider (`diagonal`).
+read as a numeral (`sat_fixpt`); so `PA ⊢ ∀x⃗ (ψ(x⃗) ↔ G(⌜ψ⌝, x⃗))` over every graph provider
+(`fixpt_paThm`, `diagonal`).
 
 The case `n = 1` is the field `diag` of the certificate-calculus interface for any installation
 over PA whose registry is a graph provider (`certLaws_diag`).
@@ -110,14 +111,32 @@ theorem teval_d_diagH {G : Formula} (hG : G.noParam = true) :
 
 /-! ## The diagonal lemma -/
 
-/-- **The parameterized diagonal lemma** for PA over every graph provider: for `G(u, x₁, …, xₙ)`
-without template arguments there is `ψ(x₁, …, xₙ)` with `PA ⊢ ∀x⃗ (ψ(x⃗) ↔ G(⌜ψ⌝, x⃗))`, the
-ground symbols read through the provider's graphs. -/
-@[headline] theorem diagonal {gs : List Formula} (hP : GraphProvider gs) (n : ℕ) {G : Formula}
+/-- **The fixed point in a model of PA**: at every assignment `ψ(x⃗) ↔ G(⌜ψ⌝, x⃗)`, the ground
+symbols read through the provider's graphs. -/
+theorem sat_fixpt {gs : List Formula} (hP : GraphProvider gs) {G : Formula}
+    (hGp : G.noParam = true) (M : Type*) [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔] (σ : ℕ → M) :
+    sat (provOps M gs) σ (fixpt G) ↔
+      sat (provOps M gs) σ (G.instantiate (Term.num (wordnum (fixpt G).encode))) := by
+  have hd : (provOps M gs).d ((wordnum (diagH G).encode : ℕ) : M) =
+      ((wordnum (fixpt G).encode : ℕ) : M) := by
+    have := tval_ground hP (.d (Term.num (wordnum (diagH G).encode))) (by simp [Term.scope])
+      (by simpa [Term.noParam] using Term.noParam_of_ordinary (Term.ordinary_num _)) σ
+    rw [teval_d_diagH hGp] at this
+    simpa [tval] using this
+  refine (sat_instantiate _ σ _ (diagH G)).trans ?_
+  rw [tval_num, sat_diagH, sat_instantiate, tval_num]
+  apply iff_of_eq
+  congr 1
+  funext i
+  rcases i with _ | i
+  · simp [hd]
+  · simp
+
+/-- **The fixed point in PA**: `PA ⊢ ∀x⃗ (ψ(x⃗) ↔ G(⌜ψ⌝, x⃗))` for `ψ = fixpt G`. -/
+theorem fixpt_paThm {gs : List Formula} (hP : GraphProvider gs) (n : ℕ) {G : Formula}
     (hG : G.scope ≤ n + 1) (hGp : G.noParam = true) :
-    ∃ ψ : Formula, ψ.scope ≤ n ∧ ψ.noParam = true ∧
-      paThm (tr gs (foralln n (iff ψ (G.instantiate (Term.num (wordnum ψ.encode)))))) := by
-  refine ⟨fixpt G, fixpt_scope hG, fixpt_noParam hGp, ?_⟩
+    paThm (tr gs (foralln n
+      (iff (fixpt G) (G.instantiate (Term.num (wordnum (fixpt G).encode)))))) := by
   have hord : ∀ n < 8, (graphAt gs n).ordTerms = true := fun n hn => ordTerms_of_provider hP hn
   have hG' : (G.instantiate (Term.num (wordnum (fixpt G).encode))).noParam = true :=
     Formula.noParam_instantiate hGp (Term.noParam_of_ordinary (Term.ordinary_num _))
@@ -139,24 +158,18 @@ ground symbols read through the provider's graphs. -/
   refine paThm_of_sat hFo hFs fun M _ _ => ?_
   rw [sat_ops_congr _ (provOps M gs) _ _ hFo, sat_tr (realizes hP) _ hFp, sat_foralln]
   intro σ _
-  have hd : (provOps M gs).d ((wordnum (diagH G).encode : ℕ) : M) =
-      ((wordnum (fixpt G).encode : ℕ) : M) := by
-    have := tval_ground hP (.d (Term.num (wordnum (diagH G).encode))) (by simp [Term.scope])
-      (by simpa [Term.noParam] using Term.noParam_of_ordinary (Term.ordinary_num _)) σ
-    rw [teval_d_diagH hGp] at this
-    simpa [tval] using this
-  have key : sat (provOps M gs) σ (fixpt G) ↔
-      sat (provOps M gs) σ (G.instantiate (Term.num (wordnum (fixpt G).encode))) := by
-    refine (sat_instantiate _ σ _ (diagH G)).trans ?_
-    rw [tval_num, sat_diagH, sat_instantiate, tval_num]
-    apply iff_of_eq
-    congr 1
-    funext i
-    rcases i with _ | i
-    · simp [hd]
-    · simp
+  have key := sat_fixpt hP hGp M σ
   simp only [iff, sat]
   exact ⟨key.mp, key.mpr⟩
+
+/-- **The parameterized diagonal lemma** for PA over every graph provider: for `G(u, x₁, …, xₙ)`
+without template arguments there is `ψ(x₁, …, xₙ)` with `PA ⊢ ∀x⃗ (ψ(x⃗) ↔ G(⌜ψ⌝, x⃗))`, the
+ground symbols read through the provider's graphs. -/
+@[headline] theorem diagonal {gs : List Formula} (hP : GraphProvider gs) (n : ℕ) {G : Formula}
+    (hG : G.scope ≤ n + 1) (hGp : G.noParam = true) :
+    ∃ ψ : Formula, ψ.scope ≤ n ∧ ψ.noParam = true ∧
+      paThm (tr gs (foralln n (iff ψ (G.instantiate (Term.num (wordnum ψ.encode)))))) :=
+  ⟨fixpt G, fixpt_scope hG, fixpt_noParam hGp, fixpt_paThm hP n hG hGp⟩
 
 /-- **The field `diag` of `CertLaws`** for an installation over PA whose registry is a graph
 provider: the diagonal lemma with one parameter, the budget. -/

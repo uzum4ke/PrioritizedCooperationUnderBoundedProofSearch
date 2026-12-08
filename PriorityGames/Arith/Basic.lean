@@ -12,7 +12,7 @@ the surface coding, the diagonal lemma, and the bridge to Foundation's provabili
 (owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
-**Milestones.** M17a, M17b, M18, M19, M20a.
+**Milestones.** M17a, M17b, M18, M19, M20a, M20c.
 
 **Contents so far.**
 
@@ -39,8 +39,9 @@ Foundation. `scripts/check_hygiene.py` enforces this.
   * `InstModel.lean`: Horner's rule (`numcodeM_horner`) and the instance equation
     (`instM_formula`) in every model of IΣ₁; registry entries `4` and `5`, the graphs of `d` and
     `inst`, with every provider law;
-  * `Diag.lean`: the parameterized diagonal lemma for PA over every graph provider (`diagonal`)
-    and the field `diag` of `CertLaws` (`certLaws_diag`).
+  * `Diag.lean`: the fixed point `fixpt G` in every model of PA (`sat_fixpt`) and in PA
+    (`fixpt_paThm`), the parameterized diagonal lemma for PA over every graph provider
+    (`diagonal`) and the field `diag` of `CertLaws` (`certLaws_diag`).
 * The bridge to Foundation's provability (M19):
   * `Vars.lean`: occurrences of free variables; the graph translation and the lowering keep the
     scope;
@@ -72,6 +73,14 @@ Foundation. `scripts/check_hygiene.py` enforces this.
   * `LowerProg.lean`: tables of attributes over the positions of a word (`attr_table`), and
     `lower` (`lowerP_nat`);
   * `TrProg.lean`: the graph translation `tr gs` for every registry `gs` (`trP_nat`).
+* The checker installed (M20c):
+  * `PayloadProg.lean`: the payload calculus `payload` as a program (`payloadP_nat`);
+  * `CertProg.lean`: the certificate checker `cert`, `decode` and `checkC` as programs, for both
+    values of the padding flag, by a table over fuel (`decodeCP_nat`, `checkCP_nat`);
+  * `Verifier.lean`: the verifiers `V` and `V†` by diagonalization, with the verifier fixed point
+    (16) in ℕ (`verifierSpec`) and in PA (`verifier_paThm`); erasure (Proposition 32): the end of
+    an accepted closed certificate is a theorem of PA (`decode_paThm`), the field `erasure` of
+    `CertLaws` (`certLaws_erasure`) and the verifier part of the field `wf` (`certLaws_wf_vf`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.

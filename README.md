@@ -95,6 +95,11 @@ may import `Abstract`. So far it covers:
   `Wire.lean` (the wire fields, `decodeWord` and `numer`), `ReadProg.lean` (the readers with
   payload declarations and template arguments), `LowerProg.lean` (`lower`) and `TrProg.lean`
   (the graph translation `tr gs`).
+- M20c, the checker installed: `PayloadProg.lean` (the payload calculus as a program),
+  `CertProg.lean` (the certificate checker `cert`, `decode` and `checkC` as programs, for both
+  values of the padding flag) and `Verifier.lean` (the verifiers `V` and `V†` by
+  diagonalization, the verifier fixed point (16) in ℕ and in PA, and erasure, Proposition 32:
+  the end of an accepted closed certificate is a theorem of PA).
 
 ## Building
 

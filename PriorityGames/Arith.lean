@@ -1,4 +1,5 @@
 import PriorityGames.Arith.Basic
+import PriorityGames.Arith.CertProg
 import PriorityGames.Arith.Complete
 import PriorityGames.Arith.Diag
 import PriorityGames.Arith.Encode
@@ -15,6 +16,7 @@ import PriorityGames.Arith.LowerProg
 import PriorityGames.Arith.Machine
 import PriorityGames.Arith.MachineComplete
 import PriorityGames.Arith.OfFoundation
+import PriorityGames.Arith.PayloadProg
 import PriorityGames.Arith.ReadProg
 import PriorityGames.Arith.Scan
 import PriorityGames.Arith.ScanComplete
@@ -28,5 +30,6 @@ import PriorityGames.Arith.Translate
 import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
 import PriorityGames.Arith.Vars
+import PriorityGames.Arith.Verifier
 import PriorityGames.Arith.Wire
 import PriorityGames.Arith.WireExact

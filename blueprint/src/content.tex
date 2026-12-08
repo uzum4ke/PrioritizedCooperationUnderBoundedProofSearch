@@ -609,10 +609,14 @@ $\ell(0) = 1$.
 \begin{proposition}[Erasure to ordinary arithmetic]
   \label{prop:erasure}
   % M10 proves soundness in N (checkerSoundness). M19 proves that payloads and PA agree on the
-  % ordinary sentences (payload_iff_paThm), the converse included; the expansion of certificates
-  % to PA derivations is M20c, so there is no \leanok yet.
+  % ordinary sentences (payload_iff_paThm), the converse included. M20c proves that the end of an
+  % accepted closed certificate for the verifier V is a theorem of PA (decode_paThm), the field
+  % erasure of CertLaws (certLaws_erasure); a PA derivation then exists, and is found effectively
+  % by search over derivations.
   \lean{PriorityGames.Claims.CheckerSoundness, PriorityGames.Abstract.checkerSoundness,
-    PriorityGames.Arith.payload_iff_paThm}
+    PriorityGames.Arith.payload_iff_paThm, PriorityGames.Arith.Verifier.decode_paThm,
+    PriorityGames.Arith.Verifier.certLaws_erasure}
+  \leanok
   An $\Sstar$ certificate of a sentence can effectively be expanded to a $\PA$ derivation of that
   sentence, with the fixed graph abbreviations expanded. Conversely every $\PA$ proof has an
   $\Sstar$ base encoding.
@@ -634,6 +638,12 @@ $\ell(0) = 1$.
   The graphs of $d$ and $\mathrm{inst}$ meet the provider laws, and in every model of
   $\mathrm{I}\Sigma_1$ numeral codes satisfy Horner's rule and $\mathrm{inst}$ satisfies the
   instance equation (M18).}
+\unnumbered{Appendix~B: the verifier fixed point (16): the verifier $V$, and $V^\dagger$ for the
+  padded checker, defined by the diagonal lemma from the graph of the checker program, satisfy
+  $V(w, f) \leftrightarrow C(\code(V), w, f)$ in $\mathbb{N}$ for every registry
+  (\texttt{verifierSpec}) and in $\PA$ over every graph provider (\texttt{verifier\_paThm})
+  (M20c; proved). The payload calculus and the certificate checker are programs of the compiler
+  of M17a, for both values of the padding flag (M20c).}
 
 \begin{proposition}[Uniform bounded quotation]
   \label{prop:bounded-quotation}
