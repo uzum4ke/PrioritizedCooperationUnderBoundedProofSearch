@@ -3,6 +3,7 @@ import PriorityGames.Arith.CertProg
 import PriorityGames.Arith.Complete
 import PriorityGames.Arith.Diag
 import PriorityGames.Arith.Encode
+import PriorityGames.Arith.EntryModel
 import PriorityGames.Arith.Equality
 import PriorityGames.Arith.Extension
 import PriorityGames.Arith.Graph
@@ -12,6 +13,7 @@ import PriorityGames.Arith.Hilbert
 import PriorityGames.Arith.Inst
 import PriorityGames.Arith.InstModel
 import PriorityGames.Arith.Kalmar
+import PriorityGames.Arith.LengthModel
 import PriorityGames.Arith.Logic
 import PriorityGames.Arith.LowerProg
 import PriorityGames.Arith.Machine
@@ -26,17 +28,20 @@ import PriorityGames.Arith.RunModel
 import PriorityGames.Arith.Scan
 import PriorityGames.Arith.ScanComplete
 import PriorityGames.Arith.ScanProg
+import PriorityGames.Arith.SchemeModel
 import PriorityGames.Arith.Semantics
 import PriorityGames.Arith.Simulate
 import PriorityGames.Arith.Subst
 import PriorityGames.Arith.Syntax
 import PriorityGames.Arith.TableModel
+import PriorityGames.Arith.TableTransport
 import PriorityGames.Arith.TemplateModel
 import PriorityGames.Arith.TrProg
 import PriorityGames.Arith.Translate
 import PriorityGames.Arith.TransportModel
 import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
+import PriorityGames.Arith.Uniform
 import PriorityGames.Arith.Vars
 import PriorityGames.Arith.Verifier
 import PriorityGames.Arith.VerifierModel

@@ -12,7 +12,7 @@ the surface coding, the diagonal lemma, and the bridge to Foundation's provabili
 (owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
-**Milestones.** M17a, M17b, M18, M19, M20a, M20b, M20c, M20d.
+**Milestones.** M17a, M17b, M18, M19, M20a, M20b, M20c, M20d, M20e.
 
 **Contents so far.**
 
@@ -102,6 +102,18 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     templates (`instM_specBody`);
   * `NodeModel.lean`: the node equations of the checker table (`mp_node`, `spec_node`, `cmp_node`,
     `qhole_node`) and its leaves (`word_leaf`, `input_leaf`, `input_leaf_verifier`).
+* Uniform bounded quotation in PA (M20e):
+  * `TableTransport.lean`: entries of the checker table move into any word holding the certificate,
+    at any larger fuel (`tabM_transport`, `leaf_transport`), by a Π₁ induction on the rounds;
+  * `LengthModel.lean`: the length recursion (17) and the thresholds inside a model
+    (`length_sq_le`, `thresholdM`, `grade_step`), and the length of a printed scheme beyond its
+    cutoff (`schemeM_len`);
+  * `EntryModel.lean`: the entries of printed node words (`entry_mp`, `entry_spec`, `entry_cmp`,
+    `entry_qhole`, `entry_leaf`), and acceptance from the root entry (`accept_of_entry`);
+  * `SchemeModel.lean`: the induction on certificate schemes (`scheme_entry`) and acceptance of a
+    printed scheme with its length bound (`scheme_accept`);
+  * `Uniform.lean`: the box in a model of PA (`sat_boxDiv_iff`), the PA-uniform form of
+    Proposition 33 (`uniform_paThm`) and the field `uniform` of `CertLaws` (`certLaws_uniform`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.
