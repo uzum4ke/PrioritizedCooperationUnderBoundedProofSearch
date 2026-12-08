@@ -16,10 +16,13 @@ import PriorityGames.Arith.Logic
 import PriorityGames.Arith.LowerProg
 import PriorityGames.Arith.Machine
 import PriorityGames.Arith.MachineComplete
+import PriorityGames.Arith.NodeModel
 import PriorityGames.Arith.NumeralModel
 import PriorityGames.Arith.OfFoundation
 import PriorityGames.Arith.PayloadProg
+import PriorityGames.Arith.PrintModel
 import PriorityGames.Arith.ReadProg
+import PriorityGames.Arith.RunModel
 import PriorityGames.Arith.Scan
 import PriorityGames.Arith.ScanComplete
 import PriorityGames.Arith.ScanProg
@@ -28,6 +31,7 @@ import PriorityGames.Arith.Simulate
 import PriorityGames.Arith.Subst
 import PriorityGames.Arith.Syntax
 import PriorityGames.Arith.TableModel
+import PriorityGames.Arith.TemplateModel
 import PriorityGames.Arith.TrProg
 import PriorityGames.Arith.Translate
 import PriorityGames.Arith.TransportModel

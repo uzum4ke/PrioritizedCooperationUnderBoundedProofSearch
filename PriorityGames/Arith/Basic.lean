@@ -12,7 +12,7 @@ the surface coding, the diagonal lemma, and the bridge to Foundation's provabili
 (owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
-**Milestones.** M17a, M17b, M18, M19, M20a, M20c.
+**Milestones.** M17a, M17b, M18, M19, M20a, M20b, M20c, M20d.
 
 **Contents so far.**
 
@@ -81,6 +81,27 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     (16) in ℕ (`verifierSpec`) and in PA (`verifier_paThm`); erasure (Proposition 32): the end of
     an accepted closed certificate is a theorem of PA (`decode_paThm`), the field `erasure` of
     `CertLaws` (`certLaws_erasure`) and the verifier part of the field `wf` (`certLaws_wf_vf`).
+* Checker foundations in every model of IΣ₁ and of PA (M20b):
+  * `WordModel.lean`: words in a model: concatenation, lengths and bytes;
+  * `NumeralModel.lean`: the code of a numeral by Horner's rule, its length bounds, and `numer`;
+  * `TableModel.lean`: stacks and the table equation (`nthM_tableM_succ`);
+  * `WireModel.lean`, `HexProg.lean`: slices, separators and hexadecimal fields at any position of
+    any word, and the program `xfieldP` that prints a field;
+  * `VerifierModel.lean`: the verifier at any values of a model of PA (`sat_verifier_iff`), and
+    `ConcreteOps`, which fixes the meaning of `len`, `quot` and `inst`;
+  * `TransportModel.lean`: fields inside a window, one round of the checker table, and the
+    transport of a modus ponens node into a larger word (`mp_transport`).
+* The checker engine in every model of IΣ₁ (M20d):
+  * `RunModel.lean`: the instance machine from any state on any word of the model, on
+    concatenations (`runA_wcat`, `outA_wcat`), and the code of a numeral as a block
+    (`isBlock_numcodeM`);
+  * `PrintModel.lean`: printed words with words of the model in the free slots (`fPrintM`), and
+    printer expressions in a model (`printerM_formulaPrinter`, `printerM_cast`);
+  * `TemplateModel.lean`: the template principle (`run_formulaM`): a printed formula is accepted
+    (`acceptAtP_fPrintM`) and closed (`instM_fPrintM_closed`), and specialization works on printed
+    templates (`instM_specBody`);
+  * `NodeModel.lean`: the node equations of the checker table (`mp_node`, `spec_node`, `cmp_node`,
+    `qhole_node`) and its leaves (`word_leaf`, `input_leaf`, `input_leaf_verifier`).
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.
