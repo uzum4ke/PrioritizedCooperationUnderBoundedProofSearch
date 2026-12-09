@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 8 December 2026 (M0 to M20c done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
+**Plan drafted:** 5 December 2026. **Last updated:** 9 December 2026 (M0 to M20e done, except M10b, the computability half of Proposition 15, split off from M10; M21 split into M21a–M21d and started; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -58,7 +58,10 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M20b | Checker foundations in PA | L | Done | 2026-12-08 | Split from M20 in M17a. Split again when it started (owner decision, 2026-12-08) into M20b, M20d and M20e: about 7–11k lines in three reviews. Words, numerals, tables and the wire fields hold in every model of IΣ₁ ([`Arith/WordModel.lean`](PriorityGames/Arith/WordModel.lean), [`Arith/NumeralModel.lean`](PriorityGames/Arith/NumeralModel.lean), [`Arith/TableModel.lean`](PriorityGames/Arith/TableModel.lean), [`Arith/WireModel.lean`](PriorityGames/Arith/WireModel.lean), [`Arith/HexProg.lean`](PriorityGames/Arith/HexProg.lean)). In every model of PA the verifier holds exactly when the checker program accepts, and `ConcreteOps` fixes the meaning of `len`, `quot` and `inst` ([`Arith/VerifierModel.lean`](PriorityGames/Arith/VerifierModel.lean)). The facts about schemes are in [`Lob/Schemes.lean`](PriorityGames/Lob/Schemes.lean). The checker change (owner decision, 2026-12-08) runs every test on a word that may contain the budget numeral through the instance machine of M18. It changes the verifier `V`, but no statement of M20c ([`Arith/CertProg.lean`](PriorityGames/Arith/CertProg.lean)). The transport spike moves the entry of a modus ponens node into a larger word inside every model ([`Arith/TransportModel.lean`](PriorityGames/Arith/TransportModel.lean)). No frozen statement changed. See [section 5, M20b](#m20b-checker-foundations-in-pa-l). Green CI: [run 48127094297](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48127094297) on commit [`7fbfa7f`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/7fbfa7f). |
 | M20d | Checker engine in PA | L | Done | 2026-12-08 | Split from M20b when it started (owner decision, 2026-12-08). In every model of IΣ₁ the instance machine of M18 runs from any state on words that contain the code of a nonstandard numeral, with concatenation and the numeral block by Horner's rule ([`Arith/RunModel.lean`](PriorityGames/Arith/RunModel.lean)). Printed words carry words of the model in their free slots, and printer expressions evaluate in a model ([`Arith/PrintModel.lean`](PriorityGames/Arith/PrintModel.lean)). By the template principle a printed end is accepted and closed, and specialization works on printed templates ([`Arith/TemplateModel.lean`](PriorityGames/Arith/TemplateModel.lean)). The table entry of every node a scheme prints is computed from its fields and from the entries of its children; the leaves come from ℕ and from the verifier ([`Arith/NodeModel.lean`](PriorityGames/Arith/NodeModel.lean)). No frozen statement changed. See [section 5, M20d](#m20d-checker-engine-in-pa-l). Green CI: [run 48176525751](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48176525751) on commit [`acd9e50`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/acd9e50). |
 | M20e | Uniform bounded quotation in PA | L | Done | 2026-12-08 | Split from M20b when it started (owner decision, 2026-12-08). PA proves Proposition 33 uniformly in the budget and the input word: for the verifier `V` over a graph provider with concrete ground symbols, the tail of the internal statement of every well-typed certificate scheme is a theorem of PA (`uniform_paThm`), which gives the field `uniform` of `CertLaws` (`certLaws_uniform`, [`Arith/Uniform.lean`](PriorityGames/Arith/Uniform.lean)). In every model of IΣ₁, entries of the checker table move into larger words at larger fuel ([`Arith/TableTransport.lean`](PriorityGames/Arith/TableTransport.lean)), the length recursion and the thresholds hold ([`Arith/LengthModel.lean`](PriorityGames/Arith/LengthModel.lean)), printed node words have their entries ([`Arith/EntryModel.lean`](PriorityGames/Arith/EntryModel.lean)), and a printed scheme is accepted with its length bound, by induction on schemes ([`Arith/SchemeModel.lean`](PriorityGames/Arith/SchemeModel.lean)). With M21, discharges the M13 interface for `S_*`. No frozen statement changed. See [section 5, M20e](#m20e-uniform-bounded-quotation-in-pa-l). Green CI: [run 48187216856](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48187216856) on commit [`a47b073`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a47b073). |
-| M21 | Return predicate installed | L | Not started | | Re-sized in M17a: stays L, and builds the graphs of `β` and `good`, completing the graph provider. |
+| M21a | Graphs of `β` and `good`; registry completed | L | In progress | 2026-12-09 | M21 split into M21a–M21d when it started (decision 10, 2026-12-09): a design review put M21 at about 10.5k lines, past one L. M21a builds the text, menu, canonical-parser and ladder programs, the graphs of `β` and `good`, and the completed registry `gsC` with `GraphProvider` and `ConcreteOps`. See [section 5, M21a](#m21a-graphs-of-β-and-good-registry-completed-l). |
+| M21b | Literal parser and source-level programs | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21b](#m21b-literal-parser-and-source-level-programs-l). |
+| M21c | Trace check, the three return formulas, and the concrete installation | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21c](#m21c-trace-check-the-three-return-formulas-and-the-concrete-installation-l). |
+| M21d | Proposition 8 and determinism inside PA | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21d](#m21d-proposition-8-and-determinism-inside-pa-l). |
 | M22a | Range identity (4) with the budget free | L | Not started | | Stays L in M17a. Its statement is frozen when it starts (decision 9). |
 | M22b | Lemma 25 | L | Not started | | Stays L in M17a. |
 | M22c | Lemma 16 | L | Not started | | Stays L in M17a. |
@@ -543,13 +546,40 @@ M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together 
 - *Handed to M21.* `certLaws_uniform` assumes `ConcreteOps`: registry entries 2, 3 and 5 are `lenGraph`, `quotGraph` and `instGraph`. These graphs carry their entry laws at exactly those indices, so the registry that M21 completes satisfies it by `rfl`. `ConcreteOps` is not a field of `ConcreteInstallation`, so the final assembly supplies it.
 - *Checking single files.* `lake env lean` runs without the `[leanOptions]` of `lakefile.toml`. Passing them as flags (`-DautoImplicit=false -DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3 -Dweak.linter.mathlibStandardSet=true -Dweak.linter.style.header=false`) makes a check of one file report what `lake build --wfail` reports. This closes the pitfall noted in M20d.
 
-#### M21. Return predicate installed (L)
+#### M21. Return predicate installed: split into M21a–M21d
 - **Covers:** the trace check arithmetized. The return predicate (14) for the closed, contextual and padded modes. Determinism of traces inside PA. The PA-internal half of Proposition 8. Lemma 26 for the concrete contextual checker. The graphs of `β` and `good`, which complete the graph provider (re-sizing of M17a). The completed registry has `lenGraph`, `quotGraph` and `instGraph` at entries 2, 3 and 5, so it satisfies `ConcreteOps`, which `certLaws_uniform` (M20e) assumes.
+- **Split when it started** (decision 10, 2026-12-09). A design review of five reports put M21 at about 10.5k lines (range 7.4k–15k), more than twice the largest L so far (M20a, 4.8k). It splits into four parts, each at most L and each ending in theorems that CI checks. The design choices are decision 10: design B for traces, `dec` and `rdec` as compiler programs, goal codes through the instance machine of M18, and the constants of `R` as formula-level numerals.
+- **Shared rules.** Never compute `⌜V⌝`, `⌜R⌝` or `gsCode gsC`: prove facts at a generic code and plug the concrete one in syntactically, and keep `retFormula` irreducible, as `verifier` is (section 5, M20c results). Every program is at most 3-ary in its calls, so wider inputs are packed with `pr`.
+
+#### M21a. Graphs of `β` and `good`; registry completed (L)
+- **Covers:** decimals as programs (`decP`, `rdecP`, `canonP`, identified with the hand-written `dec` and `rdec` in every model of IΣ₁); a text toolkit (byte classes, scans, occurrences, lines, `validtext`, identifiers, reserved words); the menu (`numbertag`, `aid`, `menugood`, `getmenu`, `validid`); the canonical line classifier and parser (`canonask`, `classify`, `headname`, `parseText`); the ladder print and `ladread` by extraction and reprint; `head` and `β`; the recognizer `good`; the completed registry.
+- **Done when:** `betaP_nat` and `goodP_nat` hold, with the program lemmas they rest on (`ladreadP_nat`, `headP_nat`, `getmenuP_nat`, `parseTextP_nat`); the registry `gsC = [catGraph, decGraph, lenGraph, quotGraph, dGraph, instGraph, betaGraph, goodGraph]` satisfies `GroundSpec`, `@[headline] graphProvider_gsC : GraphProvider gsC` and `concreteOps_gsC : ConcreteOps gsC`; and in every model of PA the operations of the registry read as the model functions (`provOps_gsC_cat`, `_dec`, `_d`, `_beta`, `_good`). The blueprint note on Appendix B covers all eight graphs. No frozen statement changes.
+- **Depends on:** M18 and M20c (done).
+- **Estimate:** about 3.4k lines (range 2.4k–4.8k) in nine new Arith files. Pre-agreed contingency: if it grows past L, `good` and the registry move to an M21a2.
+
+#### M21b. Literal parser and source-level programs (L)
+- **Covers:** the literal parser `parseRaw`, `treeview` and `ret` (`Guest/Literal.lean`); the compiled instruction list of a tree and its fetch; the register machine (`rmProgram`, `writeReg`); `rankword`; `name`; and the ground evaluator `teval` of the elaborator.
+- **Done when:** `parseRawP_nat`, `treeviewP_nat`, `retP_nat`, `compileP_nat`, `rmProgramP_nat`, `rmInstrP_nat`, `writeRegP_nat`, `rankwordP_nat`, `nameP_nat` and `tevalP_nat` hold. These are the program names the M22a statement will cite.
+- **Depends on:** M21a.
+- **Estimate:** about 3.1k lines (range 2.3k–4.4k).
+
+#### M21c. Trace check, the three return formulas, and the concrete installation (L)
+- **Covers:** goal codes (`instTP`, `eventgoal`), the elaborator, the step function on configuration codes, the trace check by step count (design B), the return formulas for the closed, padded and contextual modes, and the concrete installation `dC`.
+- **Done when:** `returns_iff_iterate`, `trCP_nat`, `@[headline] returnSpec` for the three modes, `ret_paThm`, `RetIff`, the run API in models (`iterM_add`, `iterM_halt`, `stepM` at `halt` and `sink`), `certLaws_dC`, `standardModel_closed`, `standardModel_contextual`, `concreteInstallation_of`, `lemma26_dC` and `exceptions_padded_dC` hold. Lemma 17 and Lemma 26 get `\leanok` in the blueprint. The coverage row of Appendix A records design B.
+- **Depends on:** M21b.
+- **Estimate:** about 2.7k lines (range 1.9k–3.9k).
+
+#### M21d. Proposition 8 and determinism inside PA (L)
+- **Covers:** Proposition 8 (a) inside PA, `val ∘ name = id` with the source free, where `val` is the ground evaluator of the elaborator (M22b and M22c run the elaborator on `good(…, name t)`, M24 disquotes the joint template); determinism of traces inside PA (M24).
+- **Done when:** `ret_functional_model`, `@[headline] ret_functional_paThm`, `tevalM_nameM`, `@[headline] literalRetraction_pa` and `name_paThm` hold, and Proposition 8 has `\leanok`. These are unfrozen `@[headline]` theorems in `Arith`, as `verifier_paThm` and `uniform_paThm` are (decision 10).
+- **Depends on:** M21b for Proposition 8; M21c for determinism.
+- **Estimate:** about 1.3k lines (range 0.9k–1.9k).
+- **Not in M21:** Proposition 8 (b), the specialization clause inside PA (the name of the ladder print `s_k` is the instance `U(k̄)`, with `k` free), goes to M22a (decision 10). The readings of `cat`, `dec`, `β` and `good` as model functions that it needs come from M21a.
 
 Milestones M22a to M22d replace the original single M22. They share one rule: prove parser and scan lemmas once over an arbitrary model of PA and specialize to ℕ, so that Phase 2 facts are not re-proved internally.
 
 #### M22a. Range identity with the budget free (L)
-- **Covers:** equation (4), `Ret(t_k) = {a_i} ∪ supp(T)`, proved in PA with `k` free, including preservation of delimiters and leaf labels under budget substitution (Section 4.1).
+- **Covers:** equation (4), `Ret(t_k) = {a_i} ∪ supp(T)`, proved in PA with `k` free, including preservation of delimiters and leaf labels under budget substitution (Section 4.1). Also Proposition 8 (b) inside PA, with `k` free: the name of the ladder print `s_k` is the instance `U(k̄)`, and `U(k)` evaluated through the registry is `s_k` (decision 10, 2026-12-09). M22c uses it to match the goal code of the scan with the end of the box.
 
 #### M22b. Lemma 25 (L)
 - **Covers:** uniform access to the two local calls: for all `k, t` with `g_i(k, t) = 1`, the ladder reaches its `a_i` call first and `t` reaches its root test, both at budget `k`. Uses the parser and address equations (18)–(19) internally.
@@ -604,7 +634,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 
 ## 6. Critical path, parallel work and scale
 
-**Critical path to G3.** M0 → M17a → M17b → M18 → M20a → M20c → M21 → M22a → M22c → M23. M4, M5 and M13 must also land before M20a starts. M20b, M20d and M20e run alongside M21 and the M22 group, after M20c, and M20e must land before M22c and M22d (all three are done, 2026-12-08); M22b and M22d run alongside M22a and M22c.
+**Critical path to G3.** M0 → M17a → M17b → M18 → M20a → M20c → M21a → M21b → M21c and M22a → M22c → M23. M21c and M22a both need M21b and run side by side; M22c needs both. M4, M5 and M13 must also land before M20a starts. M20b, M20d and M20e run alongside M21 and the M22 group, after M20c, and M20e must land before M22c and M22d (all three are done, 2026-12-08); M22b and M22d run alongside M22a and M22c.
 
 **Critical path to G4 (if Phase 6 is kept).** G3 → M26 → M27a → M27b → M27c → M28.
 
@@ -640,7 +670,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 5 | Exposing an implementation | M12 |
 | Proposition 6 | The encounter | M12 |
 | Proposition 7 | Source inspection distinguishes equal plays | M7 |
-| Proposition 8 | Literal retraction and specialization | M3 (`Q` on literal strings), M9, M21 |
+| Proposition 8 | Literal retraction and specialization | M3 (`Q` on literal strings), M9, M21d (`val ∘ name = id` in PA), M22a (specialization in PA) |
 | Definition 9 | Certificate for a goal | M9 |
 | Lemma 10 | Change of source and budget | M9 |
 | Proposition 11 | Leaf support | M7 |
@@ -649,7 +679,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Proposition 14 | Action adequacy | M8 |
 | Proposition 15 | Protection as a map to the trace wire | M10, M10b, M25 |
 | Lemma 16 | Positive branches | M22c |
-| Lemma 17 | Closed half-budget lifting | M14, M20e |
+| Lemma 17 | Closed half-budget lifting | M14, M20e, M21c |
 | Theorem 18 | Logarithmic certificates | M14, M23 |
 | Corollary 19 | Lengths of the first accepted words | M14, M23 |
 | Corollary 20 | Common first choice | M14, M22d, M23 |
@@ -658,7 +688,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Corollary 23 | Computing the least cutoff | M11, M23 |
 | Proposition 24 | Lower bound for printed combs | M11 |
 | Lemma 25 | Uniform access to the two local calls | M22b |
-| Lemma 26 | Conservative elaboration | M10, M15, M21 |
+| Lemma 26 | Conservative elaboration | M10, M15, M21c |
 | Theorem 27 | One contextual cutoff | M15, M23 |
 | Corollary 28 | Trace sections in HA | M25 |
 | Proposition 29 | Comparison at a fixed endpoint | M15 |
@@ -680,7 +710,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Section 8 | Proportion bound; failing template at any budget | M11 |
 | Section 9.3 | Contextual sections; no uniform closed section | M15 |
 | Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
-| Appendix A | Installation, equations (13) and (14) | M5, M21 |
+| Appendix A | Installation, equations (13) and (14) | M5, M21c |
 | Appendix B | Checker rules, payload format, example byte vectors | M4, M6 |
 | Appendix B | Translation (15); verifier fixed point (16) | M17b, M20c |
 | Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
@@ -726,6 +756,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
 | 9 | Where the Phase 3 statements are frozen. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze each statement at the first point where its form is fixed, and before work on its proof starts: the Phase 2 statements at G1, the Phase 3 statements at M13 together with the interface (M6 hands over drafts parametric in `Laws : LobData → Prop`), the Phase 5 statements at M17a. Lemmas 16 and 25 enter through their premise displays. Revised 2026-12-06 with the owner: the laws of Lemma 34's compared calculus are written and frozen in M16, against the proof that uses them (`Claims/Compared.lean`); the other Phase 3 statements were frozen at M13. `Claims/Compared.lean` and the G2 statement `Claims/Main.lean` were frozen on 2026-12-07 with the owner's approval. Revised 2026-12-07 with the owner: M17a freezes the graph-provider laws, (15), the concrete installation and Theorem 2 over PA (`Claims/Phase5.lean`). The statements of M22a, M22d, M24 and M25 depend on the internal syntax of M18 and are frozen when each milestone starts. | Adopted 2026-12-05 (plan revised); revised 2026-12-06; M16 freeze 2026-12-07; revised and M17a freeze 2026-12-07 |
+| 10 | The design of M21 (design review of 2026-12-09, five reports). (a) Split M21? (b) How is a return witnessed? (c) How do `dec` and `rdec` enter programs? (d) How are goal codes built? (e) How do the constants `⌜V⌝`, `gsCode gs` and the menu code enter `R`? (f) What is frozen: the definitions behind the frozen statements, and the new PA results? (g) Which milestone proves Proposition 8 (b) inside PA? (h) Option: move determinism in PA to M24. | (a) Four parts, M21a–M21d, each L, with the contingency M21a2. (b) Design B: a step count `n` with `(step I m x)^[n] .init = .halt a`; `halt` is absorbing, and `returns_iff_iterate` bridges to the list witness of (13). Determinism then follows in about 150 lines. (c) Two new compiler constructors, `Fn.dec` and `Fn.rdec`. (d) The instance machine of M18 with a closed-term filler (`instTP`), not the ℕ-only `finstP`/`fmanyP`, whose model theory does not exist. (e) Formula-level numerals, so that each mode has one closed program; never bake `⌜V⌝`. (f) Add `Statements/Interpreter/*`, `Statements/Guest/*`, `Statements/Surface/*`, `Statements/Bytes.lean`, `Words.lean` and `Menu.lean` to `scripts/frozen.sha256`; state the new PA results as unfrozen `@[headline]` theorems in `Arith`, as `verifier_paThm` and `uniform_paThm` are. (g) M22a, whose cover already includes budget substitution. (h) No recommendation. | Adopted 2026-12-09, on the owner's standing instruction of that night to proceed with the review's recommendations without waiting for answers, unless destructive; not chosen item by item by the owner. (a), (b), (d), (e), (f) and (g) follow the recommendation. (c) departs from it: `dec` and `rdec` are compiler programs (`Arith/DecProg.lean`), identified with the hand-written functions in every model of IΣ₁, so that `Compiler.lean` and the Arith files built on it are unchanged and need no rebuild on the 8 GB machine; the owner may still ask for the constructors. (h) is not taken: determinism stays in M21d. |
 
 ---
 
@@ -744,6 +775,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-09** Definition files added to the frozen list (decision 10 (f)): `Statements/Interpreter/*`, `Statements/Guest/*`, `Statements/Surface/*`, `Statements/Bytes.lean`, `Words.lean` and `Menu.lean`. A change to `step`, `good`, `name`, `treeview` or `ladread` would silently change what the frozen statements mean. No file changed; only hashes were added.
+- **2026-12-09** M21 started and split into M21a–M21d (decision 10). A design review put M21 at about 10.5k lines, past one L. Decision 10 was adopted on the owner's standing instruction to follow the review's recommendations overnight; the one departure is that `dec` and `rdec` are programs, not compiler constructors. Proposition 8 (b) inside PA goes to M22a. The critical path becomes M21a → M21b → M21c and M22a → M22c → M23.
 - **2026-12-08** M20e passes CI on commit [`a47b073`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a47b073): [run 48187216856](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48187216856).
 - **2026-12-08** M20e done. PA proves uniform acceptance of certificate schemes (Proposition 33, PA-uniform form) for the verifier `V` over a graph provider with concrete ground symbols (`uniform_paThm`), and so the field `uniform` of `CertLaws` (`certLaws_uniform`), whose type was checked against the frozen field. About 1,460 lines in five new Arith files and `Lob/Schemes.lean`. `ConcreteOps` is handed to the registry of M21. No frozen statement changed.
 - **2026-12-08** M20d passes CI on commit [`acd9e50`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/acd9e50): [run 48176525751](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48176525751).
