@@ -1,4 +1,5 @@
 import PriorityGames.Lob.Basic
+import PriorityGames.Lob.BoundedTransform
 import PriorityGames.Lob.Certs
 import PriorityGames.Lob.Closure
 import PriorityGames.Lob.Contextual

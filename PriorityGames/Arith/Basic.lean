@@ -12,7 +12,7 @@ the surface coding, the diagonal lemma, and the bridge to Foundation's provabili
 (owner decision, 2026-12-07, M19, for its syntax and encoding lemmas), Mathlib and all of
 Foundation. `scripts/check_hygiene.py` enforces this.
 
-**Milestones.** M17a, M17b, M18, M19, M20a, M20b, M20c, M20d, M20e.
+**Milestones.** M17a, M17b, M18, M19, M20a, M20b, M20c, M20d, M20e, M21a, M21b, M21c, M21d.
 
 **Contents so far.**
 
@@ -114,6 +114,64 @@ Foundation. `scripts/check_hygiene.py` enforces this.
     printed scheme with its length bound (`scheme_accept`);
   * `Uniform.lean`: the box in a model of PA (`sat_boxDiv_iff`), the PA-uniform form of
     Proposition 33 (`uniform_paThm`) and the field `uniform` of `CertLaws` (`certLaws_uniform`).
+* The graphs of `β` and `good`, and the completed registry (M21a):
+  * `DecProg.lean`: `dec`, `rdec` and `readCanonical` as programs, identified with the
+    hand-written functions in every model of IΣ₁ (`decP_eval`, `rdecP_eval`);
+  * `TextProg.lean`: byte classes, scans, occurrences, lines (`linesP_nat`), `validtext`,
+    identifiers and the reserved words;
+  * `MenuProg.lean`: membership in a stack, `numbertag`, `aid`, `menugood`, `getmenu` and
+    `validid`;
+  * `CanonProg.lean`: the canonical line classifier (`canonaskP_nat`, `classifyP_nat`,
+    `headnameP_nat`);
+  * `ParseProg.lean`: the parser on classified lines and the full parser `parseText`
+    (`parseTextP_nat`);
+  * `LadderProg.lean`: the ladder print and `ladread` by extraction and reprint (`ladreadP_nat`);
+  * `BetaProg.lean`: `head` and `β` on codes (`betaP_nat`);
+  * `GoodProg.lean`: the recognizer `good` on codes (`goodP_nat`);
+  * `Registry.lean`: registry entries `6` and `7`, the registry `gsC` of all eight graphs, the
+    provider `graphProvider_gsC`, `concreteOps_gsC`, and the readings `provOps_gsC_*` of its
+    operations in every model of PA.
+* The literal parser and source-level programs (M21b):
+  * `LiteralProg.lean`: literal rows and the shared tree parser, `treeview` and `ret`
+    (`parseRawP_nat`, `treeviewP_nat`, `retP_nat`);
+  * `CompileProg.lean`: the compiled instruction list and its fetch
+    (`compileP_nat`, `fetchP_nat`);
+  * `RegisterProg.lean`: register-machine program codes, instruction decoding and register
+    writes (`rmProgramP_nat`, `rmInstrP_nat`, `writeRegP_nat`);
+  * `RankProg.lean` and `NameProg.lean`: shortlex rank words and word names
+    (`rankwordP_nat`, `nameP_nat`);
+  * `ValueProg.lean`: ground term evaluation (`tevalP_nat`).
+* The trace check and return predicate (M21c):
+  * `GoalProg.lean`: closed-term substitution by the instance machine and the codes of the
+    interpreter's query goals (`instTP_nat`, `eventgoalP_nat`);
+  * `ElabProg.lean`: the program for contextual decoding (`elaborateP_nat`);
+  * `StepProg.lean`: the transition on paired configuration codes (`stepP_nat`);
+  * `RunTrace.lean`, `RunProg.lean`: the step-count witness, its relation to first-return
+    traces, the count checker and model iteration laws (`returns_iff_iterate`, `trCP_nat`,
+    `iterM_add`, `iterM_halt`);
+  * `Return.lean`: the three fixed points and their equations in ℕ and PA
+    (`returnSpec`, `ret_paThm`, `retIff`).
+* Literal retraction and determinism in PA (M21d):
+  * `TextModel.lean`: splitting a word and bounding a nonempty byte run in a model;
+  * `ValueProg.lean` and `NameProg.lean`: the value table on numeral, decimal-printing and
+    concatenation blocks, and the naming fold in models of IΣ₁ (`tevalM_nameM`);
+  * `LiteralRetraction.lean`: Proposition 8(a) and the name computation at each literal source
+    as PA theorems (`literalRetraction_pa`, `name_paThm`);
+  * `ReturnFunctional.lean`: compare two step counts at the same frame, in the model and in PA
+    (`ret_functional_model`, `ret_functional_paThm`).
+* Fixed templates at a free budget (M22a):
+  * `TemplateStatement.lean`: frozen PA statements for the range, name, and ladder value;
+  * `TemplatePA.lean` and `NameRun.lean`: evaluate the ladder name and identify its printed code
+    with the name output of the concrete program (`ladderValue_pa`, `ladderName_pa`);
+  * `FiniteStack.lean`, `TemplateText.lean`, `CanonicalModel.lean`, and `ParseModel.lean`:
+    fixed line lists and the canonical parser on stacks with model-valued entries;
+  * `TemplateParse.lean` and `TemplateRange.lean`: parse fixed opponent templates and read
+    their leaf labels in PA (`parseTextP_opponent`, `opponentRange_pa`).
+* Contextual calls at a free budget (M22b):
+  * `GoodEntry.lean` and `GoalQueryModel.lean` verify both call entries and the goal
+    selected by the tree's root query.
+  * `ReadEntryModel.lean` verifies the installed syntax reader on model words.
+    `ContextualDecoder.lean` uses it to check both contextual prefixes.
 
 The import of `Foundation.FirstOrder.Arithmetic.Basic` above dates from the M1 scaffold: it checks
 that Foundation's arithmetic builds with the pinned Mathlib.

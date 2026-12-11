@@ -13,4 +13,9 @@ range identity, Lemmas 16 and 25, and the unconditional theorems.
 `scripts/check_hygiene.py` enforces this.
 
 **Milestones.** M20 to M25; gate G3 is reached at M23.
+
+`Concrete.lean` assembles the verifier, registry and return formulas for a menu. It proves the
+certificate-calculus laws and the standard-model equations for the three modes.
+`OpponentReturn.lean` and `ContextualReturn.lean` supply the two scan lemmas for
+`concreteExists`. `LadderExchange.lean` verifies the corresponding premise for paired ladders.
 -/

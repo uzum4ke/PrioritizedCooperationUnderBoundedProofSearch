@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 9 December 2026 (M0 to M20e done, except M10b, the computability half of Proposition 15, split off from M10; M21 split into M21a–M21d and started; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
+**Plan drafted:** 5 December 2026. **Last updated:** 11 December 2026 (M0 to M22d done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -11,7 +11,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 - Add one dated line to the **progress log** (section 11) for each change of status, gate reached, or decision taken.
 - When an open decision (section 9) is settled, set its status there and log it.
 - If formalization changes a statement or finds an error in the manuscript, record it in **manuscript notes** (section 10).
-- Status values: `Not started`, `In progress`, `Blocked`, `Done`, `Optional`.
+- Status values: `Not started`, `In Progress`, `Blocked`, `Done`, `Optional`.
 - **Frozen statements** are the files listed with their SHA-256 in `scripts/frozen.sha256`, and CI fails if one of them changes. To change a frozen statement, record the change in section 10, get it reviewed, regenerate the hashes (`shasum -a 256 <files> > scripts/frozen.sha256`) and log the re-freeze. When a later gate freezes more files (M13, M17a), add them to that list.
 
 ---
@@ -58,14 +58,14 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M20b | Checker foundations in PA | L | Done | 2026-12-08 | Split from M20 in M17a. Split again when it started (owner decision, 2026-12-08) into M20b, M20d and M20e: about 7–11k lines in three reviews. Words, numerals, tables and the wire fields hold in every model of IΣ₁ ([`Arith/WordModel.lean`](PriorityGames/Arith/WordModel.lean), [`Arith/NumeralModel.lean`](PriorityGames/Arith/NumeralModel.lean), [`Arith/TableModel.lean`](PriorityGames/Arith/TableModel.lean), [`Arith/WireModel.lean`](PriorityGames/Arith/WireModel.lean), [`Arith/HexProg.lean`](PriorityGames/Arith/HexProg.lean)). In every model of PA the verifier holds exactly when the checker program accepts, and `ConcreteOps` fixes the meaning of `len`, `quot` and `inst` ([`Arith/VerifierModel.lean`](PriorityGames/Arith/VerifierModel.lean)). The facts about schemes are in [`Lob/Schemes.lean`](PriorityGames/Lob/Schemes.lean). The checker change (owner decision, 2026-12-08) runs every test on a word that may contain the budget numeral through the instance machine of M18. It changes the verifier `V`, but no statement of M20c ([`Arith/CertProg.lean`](PriorityGames/Arith/CertProg.lean)). The transport spike moves the entry of a modus ponens node into a larger word inside every model ([`Arith/TransportModel.lean`](PriorityGames/Arith/TransportModel.lean)). No frozen statement changed. See [section 5, M20b](#m20b-checker-foundations-in-pa-l). Green CI: [run 48127094297](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48127094297) on commit [`7fbfa7f`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/7fbfa7f). |
 | M20d | Checker engine in PA | L | Done | 2026-12-08 | Split from M20b when it started (owner decision, 2026-12-08). In every model of IΣ₁ the instance machine of M18 runs from any state on words that contain the code of a nonstandard numeral, with concatenation and the numeral block by Horner's rule ([`Arith/RunModel.lean`](PriorityGames/Arith/RunModel.lean)). Printed words carry words of the model in their free slots, and printer expressions evaluate in a model ([`Arith/PrintModel.lean`](PriorityGames/Arith/PrintModel.lean)). By the template principle a printed end is accepted and closed, and specialization works on printed templates ([`Arith/TemplateModel.lean`](PriorityGames/Arith/TemplateModel.lean)). The table entry of every node a scheme prints is computed from its fields and from the entries of its children; the leaves come from ℕ and from the verifier ([`Arith/NodeModel.lean`](PriorityGames/Arith/NodeModel.lean)). No frozen statement changed. See [section 5, M20d](#m20d-checker-engine-in-pa-l). Green CI: [run 48176525751](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48176525751) on commit [`acd9e50`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/acd9e50). |
 | M20e | Uniform bounded quotation in PA | L | Done | 2026-12-08 | Split from M20b when it started (owner decision, 2026-12-08). PA proves Proposition 33 uniformly in the budget and the input word: for the verifier `V` over a graph provider with concrete ground symbols, the tail of the internal statement of every well-typed certificate scheme is a theorem of PA (`uniform_paThm`), which gives the field `uniform` of `CertLaws` (`certLaws_uniform`, [`Arith/Uniform.lean`](PriorityGames/Arith/Uniform.lean)). In every model of IΣ₁, entries of the checker table move into larger words at larger fuel ([`Arith/TableTransport.lean`](PriorityGames/Arith/TableTransport.lean)), the length recursion and the thresholds hold ([`Arith/LengthModel.lean`](PriorityGames/Arith/LengthModel.lean)), printed node words have their entries ([`Arith/EntryModel.lean`](PriorityGames/Arith/EntryModel.lean)), and a printed scheme is accepted with its length bound, by induction on schemes ([`Arith/SchemeModel.lean`](PriorityGames/Arith/SchemeModel.lean)). With M21, discharges the M13 interface for `S_*`. No frozen statement changed. See [section 5, M20e](#m20e-uniform-bounded-quotation-in-pa-l). Green CI: [run 48187216856](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48187216856) on commit [`a47b073`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a47b073). |
-| M21a | Graphs of `β` and `good`; registry completed | L | In progress | 2026-12-09 | M21 split into M21a–M21d when it started (decision 10, 2026-12-09): a design review put M21 at about 10.5k lines, past one L. M21a builds the text, menu, canonical-parser and ladder programs, the graphs of `β` and `good`, and the completed registry `gsC` with `GraphProvider` and `ConcreteOps`. See [section 5, M21a](#m21a-graphs-of-β-and-good-registry-completed-l). |
-| M21b | Literal parser and source-level programs | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21b](#m21b-literal-parser-and-source-level-programs-l). |
-| M21c | Trace check, the three return formulas, and the concrete installation | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21c](#m21c-trace-check-the-three-return-formulas-and-the-concrete-installation-l). |
-| M21d | Proposition 8 and determinism inside PA | L | Not started | | Split from M21 (decision 10, 2026-12-09). See [section 5, M21d](#m21d-proposition-8-and-determinism-inside-pa-l). |
-| M22a | Range identity (4) with the budget free | L | Not started | | Stays L in M17a. Its statement is frozen when it starts (decision 9). |
-| M22b | Lemma 25 | L | Not started | | Stays L in M17a. |
-| M22c | Lemma 16 | L | Not started | | Stays L in M17a. |
-| M22d | Corollary 20 membership computation | M | Not started | | Stays M in M17a. Its statement is frozen when it starts (decision 9). |
+| M21a | Graphs of `β` and `good`; registry completed | L | Done | 2026-12-10 | The text, menu, canonical-parser and ladder programs establish `betaP_nat` and `goodP_nat`. The eight graphs form `gsC`, with `graphProvider_gsC`, `concreteOps_gsC` and the ground-operation readings in models of PA. Local strict build of [`Arith/Registry.lean`](PriorityGames/Arith/Registry.lean). See [section 5, M21a](#m21a-graphs-of-β-and-good-registry-completed-l). |
+| M21b | Literal parser and source-level programs | L | Done | 2026-12-10 | The literal parser, tree view, return labels, compiled instructions, register operations, rank words, names, and ground evaluation have correctness theorems in ℕ under [`Arith/`](PriorityGames/Arith/). See [section 5, M21b](#m21b-literal-parser-and-source-level-programs-l). |
+| M21c | Trace check, the three return formulas, and the concrete installation | L | Done | 2026-12-10 | The count checker implements the interpreter, and each mode has its return equation in ℕ and PA. The concrete installation gives the PA certificate laws and the standard-model equations. See [section 5, M21c](#m21c-trace-check-the-three-return-formulas-and-the-concrete-installation-l). |
+| M21d | Proposition 8 and determinism inside PA | L | Done | 2026-12-10 | PA proves literal retraction and return determinism in all three modes. See [section 5, M21d](#m21d-proposition-8-and-determinism-inside-pa-l). |
+| M22a | Range identity (4) with the budget free | L | Done | 2026-12-11 | `opponentRange_pa`, `ladderName_pa`, and `ladderValue_pa` prove the frozen statements in [`TemplateStatement.lean`](PriorityGames/Arith/TemplateStatement.lean). See [section 5, M22a](#m22a-range-identity-with-the-budget-free-l). |
+| M22b | Lemma 25 | L | Done | 2026-12-11 | [`lemma25_dC`](PriorityGames/Install/ContextualReturn.lean) proves the frozen contextual premise at cutoff seven. The two scan lemmas give `concreteExists`. See [section 5, M22b](#m22b-lemma-25-l). |
+| M22c | Lemma 16 | L | Done | 2026-12-11 | [`lemma16_dC`](PriorityGames/Install/OpponentReturn.lean) proves the frozen positive-branches premise for every recognized template. See [section 5, M22c](#m22c-lemma-16-l). |
+| M22d | Corollary 20 membership computation | M | Done | 2026-12-11 | `ladderOpaque_pa`, `ladderRange_pa`, and [`ladderExchange_dC`](PriorityGames/Install/LadderExchange.lean) prove the frozen statements. See [section 5, M22d](#m22d-common-first-choice-membership-m). |
 | M23 | Unconditional theorems | M | Not started | | Gate G3 |
 | M24 | Limits of internalization | L | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Back to L in M19 (owner decision, 2026-12-07): it also proves the converse half of M19 inside an arbitrary model of PA, after M20c (decision 6). Its statements are frozen when it starts (decision 9). |
 | M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. Its statements are frozen when it starts (decision 9). |
@@ -280,7 +280,7 @@ Foundation contains no `axiom` declaration, no `native_decide` and no live `sorr
 
 **M9 results (2026-12-06).** All in `PriorityGames.Abstract`, sorry-free.
 - *Evidence wires* (`Evidence.lean`). `evidenceConventions` (Definition 9: the empty word has no end under either principal installation, and the wires nest in the grade); `changeOfSource` (Lemma 10, with the explicit isomorphism `(d, (v d, w)) ↦ (d, w)`); `proofTransformations` (identities, and composites with the composite grade function); `closedEvidence` (a single-end decoder cuts out the wire at one frame).
-- *Names* (`Names.lean`). `literalRetraction` (Proposition 8, external parts). Runs split where the digit class changes (`runs_append`), so the budget `δ(k)`, which sits between `(` and `,` in every print, is one run, with chunk `dec(k‾)`. A print is written as `Block`s (literal text, or a hole `u δ(k) v` between non-digits), and `tmpl` folds them with `dec(#0)` at each hole (`tmpl_spec`, `name_flatMap`). The contexts `U` and `V` are `tmpl` of the ladder blocks and of the opponent blocks (the header, then one block per body line; `opponent_eq`), for every identifier, action and fallback tree. The identity `val ∘ name = id` inside PA remains with M21, so the blueprint item has no `\leanok` yet.
+- *Names* (`Names.lean`). `literalRetraction` (Proposition 8, external parts). Runs split where the digit class changes (`runs_append`), so the budget `δ(k)`, which sits between `(` and `,` in every print, is one run, with chunk `dec(k‾)`. A print is written as `Block`s (literal text, or a hole `u δ(k) v` between non-digits), and `tmpl` folds them with `dec(#0)` at each hole (`tmpl_spec`, `name_flatMap`). The contexts `U` and `V` are `tmpl` of the ladder blocks and of the opponent blocks (the header, then one block per body line; `opponent_eq`), for every identifier, action and fallback tree. M21d proves the retraction equation in PA, and M22a covers specialization inside PA with the budget free.
 - The eleven theorems of M7–M9 are tagged `@[headline]`, so CI prints their axioms (`PriorityGames/Audit.lean`): at most `propext`, `Classical.choice` and `Quot.sound`.
 
 #### M10. Soundness and protection (L)
@@ -557,17 +557,35 @@ M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together 
 - **Depends on:** M18 and M20c (done).
 - **Estimate:** about 3.4k lines (range 2.4k–4.8k) in nine new Arith files. Pre-agreed contingency: if it grows past L, `good` and the registry move to an M21a2.
 
+**M21a results (2026-12-10).** The canonical parser uses a table on classified rows. Each entry gives the end position for a parse at the level of that row, and the lookup checks the requested level. This table is shared with the literal parser. `betaP_nat` and `goodP_nat` prove agreement on all numeric inputs, including invalid word codes. The resulting `gsC` supplies `graphProvider_gsC`, `concreteOps_gsC` and the five model readings listed above. The targeted strict build and the axiom checks of the recognizers and registry pass locally.
+
 #### M21b. Literal parser and source-level programs (L)
 - **Covers:** the literal parser `parseRaw`, `treeview` and `ret` (`Guest/Literal.lean`); the compiled instruction list of a tree and its fetch; the register machine (`rmProgram`, `writeReg`); `rankword`; `name`; and the ground evaluator `teval` of the elaborator.
 - **Done when:** `parseRawP_nat`, `treeviewP_nat`, `retP_nat`, `compileP_nat`, `rmProgramP_nat`, `rmInstrP_nat`, `writeRegP_nat`, `rankwordP_nat`, `nameP_nat` and `tevalP_nat` hold. These are the program names the M22a statement will cite.
 - **Depends on:** M21a.
 - **Estimate:** about 3.1k lines (range 2.3k–4.4k).
 
+**M21b results (2026-12-10).** The literal parser classifies rows with an indentation stack and
+passes them to the positional parser from M21a. `treeviewP` selects the canonical or literal parse,
+and `retP` follows the menu-order filter on the resulting tree. The tree compiler and register
+machine include the fetch equations `fetchP_nat` and `rmFetchP_nat`. The ground evaluator uses
+a table over encoded term positions, with each entry storing the value and the end position.
+All ten correctness theorems listed above hold in ℕ.
+
 #### M21c. Trace check, the three return formulas, and the concrete installation (L)
 - **Covers:** goal codes (`instTP`, `eventgoal`), the elaborator, the step function on configuration codes, the trace check by step count (design B), the return formulas for the closed, padded and contextual modes, and the concrete installation `dC`.
 - **Done when:** `returns_iff_iterate`, `trCP_nat`, `@[headline] returnSpec` for the three modes, `ret_paThm`, `RetIff`, the run API in models (`iterM_add`, `iterM_halt`, `stepM` at `halt` and `sink`), `certLaws_dC`, `standardModel_closed`, `standardModel_contextual`, `concreteInstallation_of`, `lemma26_dC` and `exceptions_padded_dC` hold. Lemma 17 and Lemma 26 get `\leanok` in the blueprint. The coverage row of Appendix A records design B.
 - **Depends on:** M21b.
 - **Estimate:** about 2.7k lines (range 1.9k–3.9k).
+
+**M21c results (2026-12-10).** The count iterator carries the Appendix D configuration tag and
+a paired payload. It passes the immutable frame as part of the run data. The step-count
+equivalence connects the program with the first-return trace of (13), which retains its list
+representation. Each return fixed point inserts the verifier, registry and menu codes as
+formula-level numerals. Reflexive equations make both source slots occur in the formula.
+`dC` gives `CertLaws` and the standard-model equations. `concreteInstallation_of` takes Lemmas 16
+and 25 as inputs from M22c and M22b. The padded mode has an empty exception set.
+
 
 #### M21d. Proposition 8 and determinism inside PA (L)
 - **Covers:** Proposition 8 (a) inside PA, `val ∘ name = id` with the source free, where `val` is the ground evaluator of the elaborator (M22b and M22c run the elaborator on `good(…, name t)`, M24 disquotes the joint template); determinism of traces inside PA (M24).
@@ -576,21 +594,66 @@ M20 was split into M20a and M20b in M17a (owner decision, 2026-12-07): together 
 - **Estimate:** about 1.3k lines (range 0.9k–1.9k).
 - **Not in M21:** Proposition 8 (b), the specialization clause inside PA (the name of the ladder print `s_k` is the instance `U(k̄)`, with `k` free), goes to M22a (decision 10). The readings of `cat`, `dec`, `β` and `good` as model functions that it needs come from M21a.
 
+**M21d results (2026-12-10).** The value table reads numeral, decimal-printing and
+concatenation blocks in every model of IΣ₁. A Π₁ invariant for the naming fold tracks the value
+of the consumed source prefix. This gives `tevalM_nameM` for all source word codes.
+`literalRetraction_pa` states the retraction using the program graphs in PA, and `name_paThm`
+proves the computation of the name of each literal string. Proposition 8 has `\leanok`.
+For return determinism, two accepting counts at one frame are comparable, and the halt
+reached at the smaller count persists through the larger count. This gives `ret_functional_model` and
+`ret_functional_paThm` for all three decoder modes.
+
 Milestones M22a to M22d replace the original single M22. They share one rule: prove parser and scan lemmas once over an arbitrary model of PA and specialize to ℕ, so that Phase 2 facts are not re-proved internally.
 
 #### M22a. Range identity with the budget free (L)
 - **Covers:** equation (4), `Ret(t_k) = {a_i} ∪ supp(T)`, proved in PA with `k` free, including preservation of delimiters and leaf labels under budget substitution (Section 4.1). Also Proposition 8 (b) inside PA, with `k` free: the name of the ladder print `s_k` is the instance `U(k̄)`, and `U(k)` evaluated through the registry is `s_k` (decision 10, 2026-12-09). M22c uses it to match the goal code of the scan with the end of the box.
 
+**M22a results (2026-12-11).** [`TemplateRange.lean`](PriorityGames/Arith/TemplateRange.lean)
+proves `opponentRange_pa` for the installed return-range program. The model proof preserves the
+printed delimiters, indentation and leaf labels, and the parser recovers the guard budget even
+when its decimal print has nonstandard length. [`NameRun.lean`](PriorityGames/Arith/NameRun.lean)
+proves `ladderName_pa`, and [`TemplatePA.lean`](PriorityGames/Arith/TemplatePA.lean) proves
+`ladderValue_pa`. All three PA theorems quantify over the budget. The targeted strict builds
+checked the three theorems against the statements frozen at the start of M22a.
+
 #### M22b. Lemma 25 (L)
 - **Covers:** uniform access to the two local calls: for all `k, t` with `g_i(k, t) = 1`, the ladder reaches its `a_i` call first and `t` reaches its root test, both at budget `k`. Uses the parser and address equations (18)–(19) internally.
+
+**M22b results (2026-12-11).** [`GoodEntry.lean`](PriorityGames/Arith/GoodEntry.lean) proves that
+the ladder reaches its first enabled call and the recognized source reaches its root test at
+the same model budget. [`GoalQueryModel.lean`](PriorityGames/Arith/GoalQueryModel.lean) checks the
+root's selected goal for any recognized model identifier.
+[`ReadEntryModel.lean`](PriorityGames/Arith/ReadEntryModel.lean) verifies the installed
+subexpression reader on model-sized names and formulas.
+[`ContextualDecoder.lean`](PriorityGames/Arith/ContextualDecoder.lean) verifies specialization,
+discharge and projection for the two contextual prefixes.
+[`ContextualReturn.lean`](PriorityGames/Install/ContextualReturn.lean) uses the budget bounds and
+the first accepting rank of each scan to construct the two counted returns. The strict target
+build checked `lemma25_dC` at cutoff seven and `concreteExists` for every installed menu.
 
 #### M22c. Lemma 16 (L)
 - **Covers:** the uniform derivation (8), including the construction of the two return traces from accepting ranks of the scan (6) and the transition (20).
 - **Depends on:** M22a, and M20e. Inside PA the right call receives the word `MP(spec(base(Λ), k̄), w)`, and its acceptance with its length bound is `CertLaws.uniform` (found in M20d, 2026-12-08).
 
+**M22c results (2026-12-11).** The fixed PA implication supplies the base certificate for the
+specialization and modus ponens scheme in [`BoundedTransform.lean`](PriorityGames/Lob/BoundedTransform.lean).
+The strict target build checked its half-budget to full-budget projection and conjunction exchange.
+[`ScanModel.lean`](PriorityGames/Arith/ScanModel.lean) verifies that a bounded accepted closed
+certificate yields a first accepting scan in the installed interpreter.
+[`OpponentReturn.lean`](PriorityGames/Install/OpponentReturn.lean) connects that result to the
+ladder's joint call and the opponent's root call. Lean checks both return traces in every model of
+PA and derives the frozen `Lemma16 (dC m) m` as `lemma16_dC`.
+
 #### M22d. Common-first-choice membership (M)
 - **Covers:** the membership computation for ladder pairs in Corollary 20 (both ladder prints parse as opaque and receive the whole menu), and the conjunction-exchange variant of (8).
 - **Depends on:** M20e, for the word of the conjunction exchange, as in M22c (found in M20d, 2026-12-08).
+
+**M22d results (2026-12-11).** The frozen [`LadderPairStatement.lean`](PriorityGames/Arith/LadderPairStatement.lean)
+states the installed parser and range equations in PA and the premise for the exchange of the
+two joint queries. `ladderOpaque_pa` and `ladderRange_pa` establish the parser and range equations.
+[`LadderExchange.lean`](PriorityGames/Install/LadderExchange.lean) proves `ladderExchange_dC`.
+The exchange scheme fits the reversed joint certificate within budget beyond its cutoff, and the
+first-accepting-rank proof gives both interpreter traces in every model of PA.
 
 #### M23. Unconditional theorems (M) → G3
 - **Covers:** Theorem 2 in full. Theorems 18, 21, 22, 27. Corollaries 19, 20, 23. Propositions 29 and 31. The benchmark table of Section 7. The budget-one outcomes of Appendix D as theorems.
@@ -705,12 +768,12 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 |---|---|---|
 | Section 1.2 | Zero-budget convention | M2 |
 | Section 3 | Proof transformations and their grade maps; closed evidence `Γ ×_Sent Pr_n` | M9 |
-| Section 4.1 | Range identity (4) with the budget free | M22a |
+| Section 4.1 | Range identity (4) with the budget free | M22a (`opponentRange_pa`) |
 | Section 7 | Benchmark table (three rows) | M23 |
 | Section 8 | Proportion bound; failing template at any budget | M11 |
 | Section 9.3 | Contextual sections; no uniform closed section | M15 |
 | Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
-| Appendix A | Installation, equations (13) and (14) | M5, M21c |
+| Appendix A | First-return trace (13) and its step-count witness (design B). Return equation (14) for the three modes. | M5, M21c |
 | Appendix B | Checker rules, payload format, example byte vectors | M4, M6 |
 | Appendix B | Translation (15); verifier fixed point (16) | M17b, M20c |
 | Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
@@ -774,6 +837,19 @@ Statement changes and errors found during formalization. Each entry: date, manus
 ## 11. Progress log
 
 Newest first. One line per change of status, gate, or decision.
+
+- **2026-12-11** M22b done. The strict target build checked `lemma25_dC` and `concreteExists`, completing M22.
+- **2026-12-11** M22c done. The strict target build checked `lemma16_dC`, which proves the frozen premise (8) for the concrete closed installation.
+- **2026-12-11** M22d done. Lean checked the parser opacity, whole-menu range, and bounded conjunction-exchange theorems against the frozen statements.
+- **2026-12-11** M22d started. The PA statements were frozen in `Arith/LadderPairStatement.lean`.
+- **2026-12-11** M22a done. The target builds checked the PA range, name, and value theorems at a free budget.
+- **2026-12-11** M22c started. The projection and conjunction-exchange certificate schemes passed their target build.
+- **2026-12-11** M22b started. Internal stack lengths, suffix tests and the model ladder reader passed their target builds.
+- **2026-12-10** M22a started. The PA statements for the free-budget range and ladder specialization are frozen in `Arith/TemplateStatement.lean`.
+- **2026-12-10** M21d done locally, completing M21. The naming retraction and return determinism hold in PA (section 5, M21d).
+- **2026-12-10** M21c done locally. The count check gives the three return equations and the concrete PA installation (section 5, M21c).
+- **2026-12-10** M21b done locally. The literal parser uses M21a’s positional parser over classified lines, and the source-level programs have their correctness theorems in ℕ (section 5, M21b).
+- **2026-12-10** M21a done locally. The text, menu, canonical-parser and ladder programs give the last two ground graphs. The registry `gsC` satisfies `GraphProvider` and `ConcreteOps` (section 5, M21a).
 
 - **2026-12-09** Definition files added to the frozen list (decision 10 (f)): `Statements/Interpreter/*`, `Statements/Guest/*`, `Statements/Surface/*`, `Statements/Bytes.lean`, `Words.lean` and `Menu.lean`. A change to `step`, `good`, `name`, `treeview` or `ladread` would silently change what the frozen statements mean. No file changed; only hashes were added.
 - **2026-12-09** M21 started and split into M21a–M21d (decision 10). A design review put M21 at about 10.5k lines, past one L. Decision 10 was adopted on the owner's standing instruction to follow the review's recommendations overnight; the one departure is that `dec` and `rdec` are programs, not compiler constructors. Proposition 8 (b) inside PA goes to M22a. The critical path becomes M21a → M21b → M21c and M22a → M22c → M23.

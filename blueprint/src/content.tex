@@ -174,17 +174,20 @@ $\ell(0) = 1$.
 \begin{proposition}[Literal retraction and specialization]
   \label{prop:literal-retraction}
   % M3 and M9 formalize the external parts: Q on literal byte strings and the template terms of
-  % the ladder prints and the printed opponents (literalRetraction). The identity val . name = id
-  % inside PA is M21, so there is no \leanok yet.
+  % the ladder prints and the printed opponents (literalRetraction). M21d proves the retraction
+  % equation in PA. M22a proves specialization inside PA with the budget free.
   \lean{PriorityGames.Surface.evalWord_name, PriorityGames.Surface.name_injective,
     PriorityGames.Surface.unname_name, PriorityGames.Claims.LiteralRetraction,
-    PriorityGames.Abstract.literalRetraction}
+    PriorityGames.Abstract.literalRetraction, PriorityGames.Arith.literalRetraction_pa,
+    PriorityGames.Arith.name_paThm, PriorityGames.Arith.ladderName_pa,
+    PriorityGames.Arith.ladderValue_pa}
+  \leanok
   \uses{def:menu-source-budget}
   On source codes $\val \circ \name = \id$ in $\PA$. On literal byte strings $Q$ is monic and
   has a computable inverse on its image. On a fixed printed template its dependence on the budget
   is a fixed term context filled with $\bud$.
 \end{proposition}
-\milestones{M3, M9, M21}
+\milestones{M3, M9, M21d, M22a}
 
 \chapter{Evidence at the two play ports}
 
@@ -298,6 +301,9 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Positive branches]
   \label{lem:positive-branches}
+  \lean{PriorityGames.Claims.Lemma16, PriorityGames.Install.lemma16_dC,
+    PriorityGames.Arith.opponentJoint_uniform, PriorityGames.Lob.bounded_projection,
+    PriorityGames.Arith.RunProg.iterM_closedScan_of_check}
   There is an effective $K_0$ and a uniform derivation
   \[ S \vdash \forall k > K_0\, \bigl(\Box_{\lfloor k/2 \rfloor} P(k) \to P(k)\bigr). \tag{8} \]
   For the closed installation the turnstile is that of $\PA$ (with graph translation) and
@@ -313,15 +319,16 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Closed half-budget lifting]
   \label{lem:half-budget-lifting}
-  % Proved over the interface CertLaws (M13, M14: lemma17, with the length calculus and the
-  % dovetailing printer). The interface is discharged for PA by M20e (the field uniform) together
-  % with M21 (the field wf and the graph provider), so there is no \leanok yet.
+  % The interface proof uses the length calculus and dovetailing printer. The concrete theorem
+  % applies it with the PA certificate laws of M21c, including uniform acceptance from M20e.
   \lean{PriorityGames.Claims.Lemma17, PriorityGames.Claims.HalfBudgetLifting,
     PriorityGames.Claims.Thresholds, PriorityGames.Claims.LengthRecursion,
     PriorityGames.Claims.NumeralBounds, PriorityGames.Claims.DovetailPrinter,
     PriorityGames.Claims.CertLaws, PriorityGames.Lob.lemma17, PriorityGames.Lob.thresholds,
     PriorityGames.Lob.lengthRecursion, PriorityGames.Lob.numeralBounds,
-    PriorityGames.Lob.dovetailPrinter}
+    PriorityGames.Lob.dovetailPrinter, PriorityGames.Install.certLaws_dC,
+    PriorityGames.Install.lemma17_dC}
+  \leanok
   There is an algorithm taking a formula $F(x)$, an integer $K_0$, and a $\PA$ derivation of
   $\forall k > K_0\, (\Box^*_{\lfloor k/2 \rfloor} F(k) \to F(k))$ to an integer $K$ and a $\PA$
   derivation of $\forall k > K\, F(k)$. From the latter it prints a closed $\Sstar$ certificate
@@ -332,7 +339,7 @@ $\ell(0) = 1$.
   \uses{prop:bounded-quotation}
   The explicit construction is in Appendix~B.2.
 \end{proof}
-\milestones{M14, M20e}
+\milestones{M14, M20e, M21c}
 \unnumbered{Appendix~B.2: $a + b\ell(k) \le \lfloor k/h \rfloor$ for $k \ge T_h(a, b) = \max\{64,
   2ha, (2hb)^2\}$ (\texttt{Thresholds}, M13).}
 \unnumbered{Appendix~B.2: the length recursion (17) and the numeral bounds
@@ -383,7 +390,9 @@ $\ell(0) = 1$.
   \label{cor:common-first-choice}
   % Proved over the interface with the premise (8) of each ordered pair as a hypothesis (M14);
   % the membership computation is M22d and the unconditional form M23.
-  \lean{PriorityGames.Claims.Corollary20, PriorityGames.Lob.corollary20}
+  \lean{PriorityGames.Claims.Corollary20, PriorityGames.Lob.corollary20,
+    PriorityGames.Arith.ladderOpaque_pa, PriorityGames.Arith.ladderRange_pa,
+    PriorityGames.Lob.bounded_exchange, PriorityGames.Install.ladderExchange_dC}
   Two fixed orderings of the same finite menu of size at least two, with common first action
   $a$, give $(a, a)$ on a constructible tail. One cutoff works for all such pairs on that menu.
 \end{corollary}
@@ -475,6 +484,14 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Uniform access to the two local calls]
   \label{lem:uniform-access}
+  \lean{PriorityGames.Claims.Lemma25, PriorityGames.Install.lemma25_dC,
+    PriorityGames.Arith.GoodProg.goodP_rows,
+    PriorityGames.Arith.CompileProg.compileP_positive,
+    PriorityGames.Arith.contextualTemplate_uniform,
+    PriorityGames.Arith.RunProg.goodP_call_entries,
+    PriorityGames.Arith.contextualWords_decode,
+    PriorityGames.Install.contextualPremise_dC_of_traces}
+  \leanok
   $\PA$ proves, for all $k, t$ with $g_i(k, t) = 1$, that the installed ladder on $t$ reaches
   its $a_i$ call as its first enabled search, and that $t$ on the ladder reaches its root test.
   Their caller budgets are both $k$.
@@ -487,10 +504,12 @@ $\ell(0) = 1$.
 
 \begin{lemma}[Conservative elaboration]
   \label{lem:conservative-elaboration}
-  % The converse and erasure are proved at interface level (M15: lemma26); primitive
-  % recursiveness and the PA form are M21, so there is no \leanok yet.
+  % The context program computes the decoder in M21c. The concrete theorem specializes the
+  % converse and erasure of M15 using the PA certificate laws.
   \lean{PriorityGames.Claims.Lemma26, PriorityGames.Surface.elaborate_at,
-    PriorityGames.Lob.lemma26}
+    PriorityGames.Lob.lemma26, PriorityGames.Arith.ElabProg.elaborateP_nat,
+    PriorityGames.Install.lemma26_dC}
+  \leanok
   The contextual checker is primitive recursive. For every accepted $D_x(c, H)$ one can construct
   an ordinary $\PA$ derivation of $H^\circ$. Conversely every $\Sstar$ word of end $H$ gives an
   accepted contextual certificate of $H$ at every frame by prefixing @.
@@ -499,7 +518,7 @@ $\ell(0) = 1$.
   \uses{prop:erasure}
   Erase the base by Proposition~\ref{prop:erasure} and elaborate the instruction prefix.
 \end{proof}
-\milestones{M10, M15, M21}
+\milestones{M10, M15, M21c}
 
 \begin{theorem}[One contextual cutoff for all recognized trees]
   \label{thm:contextual-cutoff}
@@ -631,7 +650,9 @@ $\ell(0) = 1$.
   F^\circ[\bar n/x]$ where $n$ is the value of $S$, for every graph provider
   (\texttt{ValueGraphUnique}, \texttt{Translation15}, M17b; proved). The graphs of
   $\mathrm{cat}$, $\mathrm{dec}$, $\mathrm{len}$ and $\mathrm{quot}$ meet the provider laws
-  (M17b); the other four come in M18 and M21.}
+  (M17b), those of $d$ and $\mathrm{inst}$ too (M18), and those of $\beta$ and $\mathrm{good}$
+  (M21a), so the registry of all eight graphs is a graph provider (\texttt{graphProvider\_gsC},
+  M21a; proved).}
 \unnumbered{Appendix~B: the parameterized diagonal lemma for the surface coding: for
   $G(u, \vec x)$ there is $\psi(\vec x)$ with $\PA \vdash \forall \vec x\, (\psi(\vec x)
   \leftrightarrow G(\code(\psi), \vec x))$, the ground symbols read through any graph provider;
