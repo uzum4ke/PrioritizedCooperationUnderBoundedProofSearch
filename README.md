@@ -101,6 +101,12 @@ may import `Abstract`. So far it covers:
   diagonalization, the verifier fixed point (16) in ℕ and in PA, and erasure, Proposition 32:
   the end of an accepted closed certificate is a theorem of PA).
 
+`Install` links the arithmetized checker and return formulas to the abstract results.
+`Theorems.lean` proves the frozen `Theorem2PA` statement and the companion results for the
+concrete PA installation. `LadderBounds.lean` handles paired ladders, `Comparison.lean`
+verifies the fixed-endpoint translation, and `Benchmarks.lean` and `BudgetOne.lean` prove
+the Section 7 table, the designer incentives, and the two Appendix D outcomes.
+
 ## Building
 
 The toolchain, Mathlib and Foundation are pinned together (Lean and Mathlib `v4.36.0`;

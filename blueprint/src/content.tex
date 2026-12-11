@@ -49,13 +49,15 @@ $\ell(0) = 1$.
   % Parts 2 and 4 are proved over the certificate-calculus interface, with the premise displays
   % of Lemmas 16 and 25 as hypotheses (M14, M15: theorem2_2, theorem2_4). Gate G2 (M16) assembles
   % the four parts for an arbitrary installation from named hypotheses, Lemmas 16 and 25 among
-  % them (theorem2). The unconditional forms are M23, so there is no \leanok yet.
+  % them (theorem2). M23 supplies the hypotheses for the concrete PA installation.
   \lean{PriorityGames.Claims.Theorem2, PriorityGames.Claims.Lemma16,
     PriorityGames.Claims.Lemma25, PriorityGames.Claims.Theorem2_1,
     PriorityGames.Claims.Theorem2_2, PriorityGames.Claims.Theorem2_3,
     PriorityGames.Claims.Theorem2_4, PriorityGames.Abstract.theorem2_1,
     PriorityGames.Abstract.theorem2_3, PriorityGames.Lob.theorem2_2,
-    PriorityGames.Lob.theorem2_4, PriorityGames.Lob.theorem2}
+    PriorityGames.Lob.theorem2_4, PriorityGames.Lob.theorem2,
+    PriorityGames.Claims.Theorem2PA, PriorityGames.Install.theorem2_pa}
+  \leanok
   \uses{def:menu-source-budget}
   For every menu there is one family $L_k$ with the following properties.
   \begin{enumerate}
@@ -75,6 +77,7 @@ $\ell(0) = 1$.
   \end{enumerate}
 \end{theorem}
 \begin{proof}
+  \leanok
   \uses{prop:protection, lem:positive-branches, lem:half-budget-lifting,
     cor:first-word-lengths, cor:least-cutoff, thm:finite-support, thm:order-of-quantifiers,
     thm:contextual-cutoff}
@@ -276,6 +279,9 @@ $\ell(0) = 1$.
   $e(s_k, t) = \{D_k(s_k, t)\}$ even when the opponent is partial.
 \end{proposition}
 \milestones{M8}
+\unnumbered{Appendix~D: at budget one the concrete closed and contextual checkers yield
+  $(E,D)$ against $\mathrm{DU}_1$ and $(E,E)$ against $\mathrm{EU}_1$
+  (\texttt{Install.budget\_one}, M23).}
 
 \begin{proposition}[Protection as a map to the trace wire]
   \label{prop:protection}
@@ -352,9 +358,9 @@ $\ell(0) = 1$.
 
 \begin{theorem}[Logarithmic certificates in $\Sstar$]
   \label{thm:log-certificates}
-  % Proved over the interface with the premise (8) as a hypothesis (M14: theorem18); the
-  % unconditional form is M23, so there is no \leanok yet.
-  \lean{PriorityGames.Claims.Theorem18, PriorityGames.Lob.theorem18}
+  \lean{PriorityGames.Claims.Theorem18, PriorityGames.Lob.theorem18,
+    PriorityGames.Install.theorem18_dC, PriorityGames.Install.theorem18_ladder_pair_dC}
+  \leanok
   % Theorem 2 is cited only for its setting (the printed opponents B^{i,T}); its proof uses this
   % theorem, so a \uses edge here would be a cycle.
   For each fixed printed opponent of Theorem~\ref{thm:main}, the two installed calls admit
@@ -362,6 +368,7 @@ $\ell(0) = 1$.
   same holds for common-first-choice ladder pairs.
 \end{theorem}
 \begin{proof}
+  \leanok
   \uses{lem:positive-branches, lem:half-budget-lifting, cor:common-first-choice}
   Take $F = P$ in Lemma~\ref{lem:half-budget-lifting}; the premise is
   Lemma~\ref{lem:positive-branches} for the concrete checker. For paired ladders
@@ -371,13 +378,14 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Lengths of the first accepted words]
   \label{cor:first-word-lengths}
-  % Proved over the interface with the premise (8) as a hypothesis (M14); the unconditional form
-  % is M23.
-  \lean{PriorityGames.Claims.Corollary19, PriorityGames.Lob.corollary19}
+  \lean{PriorityGames.Claims.Corollary19, PriorityGames.Lob.corollary19,
+    PriorityGames.Install.corollary19_dC, PriorityGames.Install.corollary19_ladder_pair_dC}
+  \leanok
   For these encounters in $\Sstar$, each first accepted word has length $\Theta(\ell(k))$ on the
   tail.
 \end{corollary}
 \begin{proof}
+  \leanok
   \uses{thm:log-certificates, prop:literal-retraction}
   The generated witness bounds the first success from above; the Horner numeral $\bud$ in the
   quoted ladder print bounds every accepted word from below.
@@ -388,27 +396,31 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Different priorities below a common first choice]
   \label{cor:common-first-choice}
-  % Proved over the interface with the premise (8) of each ordered pair as a hypothesis (M14);
-  % the membership computation is M22d and the unconditional form M23.
   \lean{PriorityGames.Claims.Corollary20, PriorityGames.Lob.corollary20,
     PriorityGames.Arith.ladderOpaque_pa, PriorityGames.Arith.ladderRange_pa,
-    PriorityGames.Lob.bounded_exchange, PriorityGames.Install.ladderExchange_dC}
+    PriorityGames.Lob.bounded_exchange, PriorityGames.Install.ladderExchange_dC,
+    PriorityGames.Install.corollary20_dC}
+  \leanok
   Two fixed orderings of the same finite menu of size at least two, with common first action
   $a$, give $(a, a)$ on a constructible tail. One cutoff works for all such pairs on that menu.
 \end{corollary}
 \begin{proof}
+  \leanok
   \uses{lem:positive-branches, lem:half-budget-lifting, lem:compared-closure}
   Conjunction exchange costs $O(1 + \ell(k))$; the rank construction gives (8) and
   Lemma~\ref{lem:half-budget-lifting} yields the tail. Lemma~\ref{lem:compared-closure} gives
   the comparison with Critch's internal proof rules.
 \end{proof}
 \milestones{M14, M22d, M23}
+\unnumbered{Section~7: the computed support, selected stage and tail play of all three benchmark
+  rows for the concrete closed checker (\texttt{Install.benchmark\_table}, M23).}
 
 \chapter{Closed evidence has finite support at each budget}
 
 \begin{theorem}[Effective finite support]
   \label{thm:finite-support}
-  \lean{PriorityGames.Claims.FiniteSupport, PriorityGames.Abstract.finiteSupport}
+  \lean{PriorityGames.Claims.FiniteSupport, PriorityGames.Abstract.finiteSupport,
+    PriorityGames.Install.theorem21_dC}
   \leanok
   Let $b = |\Sigma| > 1$, $N_b(k) = \sum_{j=1}^{k} b^j$, and
   $E_k = \{t \in C : L_k(t) \ne a_r\}$. For each positive $k$ the single-end convention gives
@@ -422,19 +434,20 @@ $\ell(0) = 1$.
   The query map $(t, a) \mapsto J_a(s_k, t)$ is monic, and a nondefault return supplies its
   successful word.
 \end{proof}
-\milestones{M11}
+\milestones{M11, M23}
 
 \begin{theorem}[Sharp order of quantifiers]
   \label{thm:order-of-quantifiers}
-  % SharpOrder states the first two sentences in the standard-model reading; the third is
-  % Theorem 2(2) applied to the comb (M14), and the unconditional form is M23.
-  \lean{PriorityGames.Claims.SharpOrder, PriorityGames.Abstract.sharpOrder}
+  \lean{PriorityGames.Claims.SharpOrder, PriorityGames.Abstract.sharpOrder,
+    PriorityGames.Install.theorem22_dC}
+  \leanok
   In $\Sstar$, for $r \ge 2$ and each fixed $i < r$, there is no finite cutoff valid for all
   recognized printed fallback trees. At every $k > 0$, at least $2^m - N_b(k)$ of the length-$m$
   combs yield $(a_r, a_r)$ whenever this lower bound is positive. Each individual fixed comb
   eventually yields $(a_i, a_i)$.
 \end{theorem}
 \begin{proof}
+  \leanok
   \uses{thm:finite-support, prop:ret-soundness, prop:protection, thm:log-certificates}
   At most $N_b(k)$ combs lie in $E_k$; the others make the ladder return $a_r$, and return
   soundness forces the opponent's fallback.
@@ -443,8 +456,10 @@ $\ell(0) = 1$.
 
 \begin{corollary}[Computing the least cutoff for a given tree]
   \label{cor:least-cutoff}
-  % LeastCutoff assumes the upper cutoff U; the certified U comes from M14 and M23.
-  \lean{PriorityGames.Claims.LeastCutoff, PriorityGames.Abstract.leastCutoff}
+  \lean{PriorityGames.Claims.LeastCutoff, PriorityGames.Abstract.leastCutoff,
+    PriorityGames.Install.leastCutoffWithin_eq_kmin, PriorityGames.Install.corollary23_dC,
+    PriorityGames.Install.comb_least_cutoffs_unbounded_dC}
+  \leanok
   For each fixed printed template, its certified upper cutoff $U$ computes the least nonnegative
   cutoff for all positive common budgets:
   \[ \Kmin(i, T) = \max\bigl(\{0\} \cup
@@ -452,6 +467,7 @@ $\ell(0) = 1$.
   In the closed installation these least cutoffs are unbounded across the combs.
 \end{corollary}
 \begin{proof}
+  \leanok
   \uses{thm:order-of-quantifiers, thm:log-certificates}
   A finite search below $U$; unboundedness is Theorem~\ref{thm:order-of-quantifiers}.
 \end{proof}
@@ -522,9 +538,9 @@ $\ell(0) = 1$.
 
 \begin{theorem}[One contextual cutoff for all recognized trees]
   \label{thm:contextual-cutoff}
-  % Proved over the interface with the contextual premise as a hypothesis (M15: theorem27); the
-  % unconditional form is M23, so there is no \leanok yet.
-  \lean{PriorityGames.Claims.Theorem27, PriorityGames.Lob.theorem27}
+  \lean{PriorityGames.Claims.Theorem27, PriorityGames.Lob.theorem27,
+    PriorityGames.Install.theorem27_dC}
+  \leanok
   For each fixed menu there is an effective $K_A$ such that, in the contextual installation, at
   every $k > K_A$ the ladder coordinates at $a_i$ with every $t$ for which $i < r$ and
   $g_i(k, t) = 1$. Its nondefault returns are reciprocated against arbitrary partial opponents at
@@ -533,6 +549,7 @@ $\ell(0) = 1$.
   infinite at each such $k$.
 \end{theorem}
 \begin{proof}
+  \leanok
   \uses{lem:uniform-access, lem:conservative-elaboration, lem:positive-branches,
     lem:half-budget-lifting, prop:literal-retraction, prop:protection}
   Lemma~\ref{lem:half-budget-lifting} with $K_0 = 7$ gives a closed theorem; the words
@@ -557,7 +574,8 @@ $\ell(0) = 1$.
   \label{prop:fixed-endpoint}
   \lean{PriorityGames.Claims.Proposition29,
     PriorityGames.Claims.NoUniformClosedSection, PriorityGames.Lob.proposition29,
-    PriorityGames.Lob.noUniformClosedSection}
+    PriorityGames.Lob.noUniformClosedSection, PriorityGames.Install.proposition29_dC,
+    PriorityGames.Install.effective_endpoint_comparison}
   \leanok
   \uses{def:certificate}
   For the same surface sentence at a given frame, closed evidence embeds in contextual evidence
@@ -577,7 +595,7 @@ $\ell(0) = 1$.
   Lemma~\ref{lem:conservative-elaboration}. A uniform grade map would contradict the comb lower
   bound.
 \end{proof}
-\milestones{M15}
+\milestones{M15, M23}
 \unnumbered{Section~9.3: no section of closed evidence over all accepted templates on a common tail
   (\texttt{NoUniformClosedSection}, M15).}
 
@@ -601,8 +619,9 @@ $\ell(0) = 1$.
 
 \begin{proposition}[Two different designer incentives]
   \label{prop:designer-incentives}
-  % Proved conditional on the two benchmark outcomes (designerIncentives); M23 supplies them.
-  \lean{PriorityGames.Claims.DesignerIncentives, PriorityGames.Abstract.designerIncentives}
+  \lean{PriorityGames.Claims.DesignerIncentives, PriorityGames.Abstract.designerIncentives,
+    PriorityGames.Install.designer_incentives_dC}
+  \leanok
   \uses{def:designer-game}
   At every $k$ beyond the common benchmark cutoff, $(L_k, \mathrm{DUPOC}_k)$ is a pure Nash
   equilibrium in this open game for Critch, Dennis and Russell's three-action payoffs below. At
@@ -618,6 +637,7 @@ $\ell(0) = 1$.
   \]
 \end{proposition}
 \begin{proof}
+  \leanok
   \uses{prop:protection, prop:ret-soundness, thm:main}
   Return soundness bounds the column's possible deviations; Theorem~\ref{thm:main} gives the
   tail outcomes.

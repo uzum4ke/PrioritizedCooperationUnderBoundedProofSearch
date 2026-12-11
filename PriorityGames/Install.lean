@@ -1,7 +1,12 @@
 import PriorityGames.Install.Basic
+import PriorityGames.Install.Benchmarks
+import PriorityGames.Install.BudgetOne
 import PriorityGames.Install.ClosedCertificate
+import PriorityGames.Install.Comparison
 import PriorityGames.Install.Concrete
 import PriorityGames.Install.ContextualPremise
 import PriorityGames.Install.ContextualReturn
+import PriorityGames.Install.LadderBounds
 import PriorityGames.Install.LadderExchange
 import PriorityGames.Install.OpponentReturn
+import PriorityGames.Install.Theorems

@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 11 December 2026 (M0 to M22d done, except M10b, the computability half of Proposition 15, split off from M10; gates G1 and G2 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
+**Plan drafted:** 5 December 2026. **Last updated:** 11 December 2026 (M0 to M23 done, except M10b, the computability half of Proposition 15, split off from M10; gates G1, G2 and G3 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -24,7 +24,7 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 |---|---|---|---|
 | G1 | M6 | Done | 2026-12-05 |
 | G2 | M16 | Done | 2026-12-07 |
-| G3 | M23 | Not started | |
+| G3 | M23 | Done | 2026-12-11 |
 | G4 (optional) | M28 | Optional | |
 
 ### Milestones
@@ -60,13 +60,13 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M20e | Uniform bounded quotation in PA | L | Done | 2026-12-08 | Split from M20b when it started (owner decision, 2026-12-08). PA proves Proposition 33 uniformly in the budget and the input word: for the verifier `V` over a graph provider with concrete ground symbols, the tail of the internal statement of every well-typed certificate scheme is a theorem of PA (`uniform_paThm`), which gives the field `uniform` of `CertLaws` (`certLaws_uniform`, [`Arith/Uniform.lean`](PriorityGames/Arith/Uniform.lean)). In every model of IΣ₁, entries of the checker table move into larger words at larger fuel ([`Arith/TableTransport.lean`](PriorityGames/Arith/TableTransport.lean)), the length recursion and the thresholds hold ([`Arith/LengthModel.lean`](PriorityGames/Arith/LengthModel.lean)), printed node words have their entries ([`Arith/EntryModel.lean`](PriorityGames/Arith/EntryModel.lean)), and a printed scheme is accepted with its length bound, by induction on schemes ([`Arith/SchemeModel.lean`](PriorityGames/Arith/SchemeModel.lean)). With M21, discharges the M13 interface for `S_*`. No frozen statement changed. See [section 5, M20e](#m20e-uniform-bounded-quotation-in-pa-l). Green CI: [run 48187216856](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48187216856) on commit [`a47b073`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a47b073). |
 | M21a | Graphs of `β` and `good`; registry completed | L | Done | 2026-12-10 | The text, menu, canonical-parser and ladder programs establish `betaP_nat` and `goodP_nat`. The eight graphs form `gsC`, with `graphProvider_gsC`, `concreteOps_gsC` and the ground-operation readings in models of PA. Local strict build of [`Arith/Registry.lean`](PriorityGames/Arith/Registry.lean). See [section 5, M21a](#m21a-graphs-of-β-and-good-registry-completed-l). |
 | M21b | Literal parser and source-level programs | L | Done | 2026-12-10 | The literal parser, tree view, return labels, compiled instructions, register operations, rank words, names, and ground evaluation have correctness theorems in ℕ under [`Arith/`](PriorityGames/Arith/). See [section 5, M21b](#m21b-literal-parser-and-source-level-programs-l). |
-| M21c | Trace check, the three return formulas, and the concrete installation | L | Done | 2026-12-10 | The count checker implements the interpreter, and each mode has its return equation in ℕ and PA. The concrete installation gives the PA certificate laws and the standard-model equations. See [section 5, M21c](#m21c-trace-check-the-three-return-formulas-and-the-concrete-installation-l). |
+| M21c | Trace check, the three return formulas, and the concrete installation | L | Done | 2026-12-10 | The count checker implements the interpreter, and each mode has its return equation in ℕ and PA. The concrete installation gives the PA cer›tificate laws and the standard-model equations. See [section 5, M21c](#m21c-trace-check-the-three-return-formulas-and-the-concrete-installation-l). |
 | M21d | Proposition 8 and determinism inside PA | L | Done | 2026-12-10 | PA proves literal retraction and return determinism in all three modes. See [section 5, M21d](#m21d-proposition-8-and-determinism-inside-pa-l). |
 | M22a | Range identity (4) with the budget free | L | Done | 2026-12-11 | `opponentRange_pa`, `ladderName_pa`, and `ladderValue_pa` prove the frozen statements in [`TemplateStatement.lean`](PriorityGames/Arith/TemplateStatement.lean). See [section 5, M22a](#m22a-range-identity-with-the-budget-free-l). |
 | M22b | Lemma 25 | L | Done | 2026-12-11 | [`lemma25_dC`](PriorityGames/Install/ContextualReturn.lean) proves the frozen contextual premise at cutoff seven. The two scan lemmas give `concreteExists`. See [section 5, M22b](#m22b-lemma-25-l). |
 | M22c | Lemma 16 | L | Done | 2026-12-11 | [`lemma16_dC`](PriorityGames/Install/OpponentReturn.lean) proves the frozen positive-branches premise for every recognized template. See [section 5, M22c](#m22c-lemma-16-l). |
 | M22d | Corollary 20 membership computation | M | Done | 2026-12-11 | `ladderOpaque_pa`, `ladderRange_pa`, and [`ladderExchange_dC`](PriorityGames/Install/LadderExchange.lean) prove the frozen statements. See [section 5, M22d](#m22d-common-first-choice-membership-m). |
-| M23 | Unconditional theorems | M | Not started | | Gate G3 |
+| M23 | Unconditional theorems | M | Done | 2026-12-11 | Gate G3 reached. [`theorem2_pa`](PriorityGames/Install/Theorems.lean), the concrete companion results, the [benchmark table and designer incentives](PriorityGames/Install/Benchmarks.lean), and the [budget-one outcomes](PriorityGames/Install/BudgetOne.lean). See [section 5, M23](#m23-unconditional-theorems-m--g3). |
 | M24 | Limits of internalization | L | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Back to L in M19 (owner decision, 2026-12-07): it also proves the converse half of M19 inside an arbitrary model of PA, after M20c (decision 6). Its statements are frozen when it starts (decision 9). |
 | M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. Its statements are frozen when it starts (decision 9). |
 | M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
@@ -658,6 +658,21 @@ first-accepting-rank proof gives both interpreter traces in every model of PA.
 #### M23. Unconditional theorems (M) → G3
 - **Covers:** Theorem 2 in full. Theorems 18, 21, 22, 27. Corollaries 19, 20, 23. Propositions 29 and 31. The benchmark table of Section 7. The budget-one outcomes of Appendix D as theorems.
 
+**M23 results (2026-12-11).** [`Install/Theorems.lean`](PriorityGames/Install/Theorems.lean)
+proves the frozen `Theorem2PA` and the concrete forms of Theorems 18, 21, 22 and 27,
+Corollaries 19, 20 and 23, and Proposition 29. The finite least-cutoff search tests the ladder's
+selected action and agrees with `kmin` at a nondefault action by protection. Every fixed comb
+has a least cutoff, and these cutoffs are unbounded.
+[`LadderBounds.lean`](PriorityGames/Install/LadderBounds.lean) proves the logarithmic generator
+and first-word bounds for paired ladders. [`Comparison.lean`](PriorityGames/Install/Comparison.lean)
+computes the least output grade that covers a given input grade at a fixed frame and verifies
+the same-end translation.
+[`Benchmarks.lean`](PriorityGames/Install/Benchmarks.lean) proves all three rows of Section 7
+and Proposition 31 for both concrete checkers. [`BudgetOne.lean`](PriorityGames/Install/BudgetOne.lean)
+proves the Appendix D outcomes in both modes by bounding every trial word by one byte.
+The local strict build, headline axiom audit, reference tests, frozen hashes, and blueprint
+declaration check passed.
+
 #### M24. Limits of internalization (L)
 - **Covers:** Appendix C: for each fixed budget, PA proves protection (partial satisfaction at bounded depth). PA proves that protection at every budget implies Con(PA). Unprovability of uniform protection.
 - **Notes:** the last step needs the second incompleteness theorem for the payload provability predicate. Either verify the derivability conditions for it or prove it PA-equivalent to Foundation's predicate (decision 6).
@@ -746,7 +761,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Theorem 18 | Logarithmic certificates | M14, M23 |
 | Corollary 19 | Lengths of the first accepted words | M14, M23 |
 | Corollary 20 | Common first choice | M14, M22d, M23 |
-| Theorem 21 | Effective finite support | M11 |
+| Theorem 21 | Effective finite support | M11, M23 |
 | Theorem 22 | Sharp order of quantifiers | M11, M23 |
 | Corollary 23 | Computing the least cutoff | M11, M23 |
 | Proposition 24 | Lower bound for printed combs | M11 |
@@ -754,7 +769,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Lemma 26 | Conservative elaboration | M10, M15, M21c |
 | Theorem 27 | One contextual cutoff | M15, M23 |
 | Corollary 28 | Trace sections in HA | M25 |
-| Proposition 29 | Comparison at a fixed endpoint | M15 |
+| Proposition 29 | Comparison at a fixed endpoint | M15, M23 |
 | Definition 30 | Designer game | M12 |
 | Proposition 31 | Two designer incentives | M12, M23 |
 | Proposition 32 | Erasure to ordinary arithmetic | M10, M19, M20c |
@@ -769,7 +784,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Section 1.2 | Zero-budget convention | M2 |
 | Section 3 | Proof transformations and their grade maps; closed evidence `Γ ×_Sent Pr_n` | M9 |
 | Section 4.1 | Range identity (4) with the budget free | M22a (`opponentRange_pa`) |
-| Section 7 | Benchmark table (three rows) | M23 |
+| Section 7 | Benchmark table (three rows) | M23 ([`benchmark_table`](PriorityGames/Install/Benchmarks.lean)) |
 | Section 8 | Proportion bound; failing template at any budget | M11 |
 | Section 9.3 | Contextual sections; no uniform closed section | M15 |
 | Section 10 | Weak equilibrium; row best response at the defective profile | M12, M23 |
@@ -781,7 +796,7 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Appendix C | Protection provable at each fixed budget | M24 |
 | Appendix C | Protection at every budget implies Con(PA) | M24 |
 | Appendix D | Equations (18), (19), (20) | M3, M5 |
-| Appendix D | Budget-one outcomes | M6, M23 |
+| Appendix D | Budget-one outcomes | M6, M23 ([`budget_one`](PriorityGames/Install/BudgetOne.lean)) |
 | Appendix F.1 | Category of arithmetic maps | M17b |
 | Appendix F.2 | Compiler, run formula, termination in PA | M26, M27a–c (optional) |
 | Appendix F.3 | Linking, byte counts, numerical lower bound | M28 (optional) |
@@ -838,6 +853,9 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-11** Gate G3 reached. The concrete installation supplies the hypotheses of the conditional main theorem and Lean proves the frozen `Theorem2PA`.
+- **2026-12-11** M23 done. The concrete companion results include paired-ladder certificate lengths, the finite least-cutoff search, fixed-endpoint comparison, the Section 7 benchmark table, the designer incentives, and the Appendix D outcomes in both modes.
+- **2026-12-11** M23 started, assembling the unconditional results from the concrete PA installation and the two scan lemmas proved in M22.
 - **2026-12-11** M22b done. The strict target build checked `lemma25_dC` and `concreteExists`, completing M22.
 - **2026-12-11** M22c done. The strict target build checked `lemma16_dC`, which proves the frozen premise (8) for the concrete closed installation.
 - **2026-12-11** M22d done. Lean checked the parser opacity, whole-menu range, and bounded conjunction-exchange theorems against the frozen statements.
