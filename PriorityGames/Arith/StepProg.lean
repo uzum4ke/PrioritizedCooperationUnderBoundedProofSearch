@@ -77,10 +77,12 @@ noncomputable def configCode : Config → ℕ
 def stageC {k : ℕ} (i : Fn k) : Fn k := .pr .one i
 /-- Build the configuration for a tree instruction address. -/
 def pcC {k : ℕ} (i : Fn k) : Fn k := .pr (.num 2) i
-private def rmC {k : ℕ} (i m : Fn k) : Fn k := .pr (.num 4) (.pr i m)
+/-- Build the configuration for a register-machine address and register vector. -/
+def rmC {k : ℕ} (i m : Fn k) : Fn k := .pr (.num 4) (.pr i m)
 /-- Build the configuration for a completed return. -/
 def haltC {k : ℕ} (a : Fn k) : Fn k := .pr (.num 5) a
-private def sinkC {k : ℕ} : Fn k := .pr (.num 6) .zero
+/-- Build the sink configuration. -/
+def sinkC {k : ℕ} : Fn k := .pr (.num 6) .zero
 /-- Build an encoded scan configuration within a program. -/
 def scanC {r : ℕ} (q k j y n p : Fn r) : Fn r :=
   .pr (.num 3) (.pr q (.pr k (.pr j (.pr y (.pr n p)))))
@@ -318,7 +320,9 @@ private theorem scanP_nat (mode : Mode) (m : List Bytes) (x : Frame) (vf r : For
 
 /-! ## Register instructions -/
 
-private def rmRetP : Fn 2 :=
+/-- Return from the register machine: the menu action at a computed position, else the sink
+(inputs menu, position plus one). -/
+def rmRetP : Fn 2 :=
   let m : Fn 2 := .var 0
   let a : Fn 2 := .var 1
   .ite a (.ite (ltP (menuLen m) a) sinkC
@@ -339,7 +343,8 @@ private theorem rmRetP_nat (m : List Bytes) (a : ℕ) :
     · simp [sinkC, configCode]
     · simp [ha.ne', show m.length < a by omega, h, sinkC, configCode]
 
-private def rmInstrStepP : Fn 3 :=
+/-- Carry out a fetched register instruction (inputs menu, registers, instruction code). -/
+def rmInstrStepP : Fn 3 :=
   let m : Fn 3 := .var 0
   let regs : Fn 3 := .var 1
   let code : Fn 3 := .var 2
@@ -369,7 +374,9 @@ private theorem rmInstrStepP_nat (m : List Bytes) (mem : List ℕ) (i : Option R
     RegisterProg.writeRegP_nat, nthP_getD, rmRetP_nat, configCode]
   split <;> rfl
 
-private def registerP : Fn 3 :=
+/-- Read the program number of an `RM:` source and execute the instruction at the requested
+address (inputs menu, source, address and registers). -/
+def registerP : Fn 3 :=
   let m : Fn 3 := .var 0
   let s : Fn 3 := .var 1
   let data : Fn 3 := .var 2

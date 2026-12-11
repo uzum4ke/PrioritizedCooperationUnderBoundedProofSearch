@@ -1,3 +1,4 @@
+import PriorityGames.Arith.BaseNodeModel
 import PriorityGames.Arith.Basic
 import PriorityGames.Arith.BetaProg
 import PriorityGames.Arith.CanonProg
@@ -11,6 +12,7 @@ import PriorityGames.Arith.ContextualDecoder
 import PriorityGames.Arith.ContextualTemplate
 import PriorityGames.Arith.ContextualWordModel
 import PriorityGames.Arith.DecProg
+import PriorityGames.Arith.DecodeSound
 import PriorityGames.Arith.Diag
 import PriorityGames.Arith.ElabProg
 import PriorityGames.Arith.Encode
@@ -46,6 +48,7 @@ import PriorityGames.Arith.LengthModel
 import PriorityGames.Arith.LiteralProg
 import PriorityGames.Arith.LiteralRetraction
 import PriorityGames.Arith.Logic
+import PriorityGames.Arith.LoopModel
 import PriorityGames.Arith.LowerProg
 import PriorityGames.Arith.Machine
 import PriorityGames.Arith.MachineComplete
@@ -108,6 +111,7 @@ import PriorityGames.Arith.Trial.Compiler
 import PriorityGames.Arith.Trial.HandWritten
 import PriorityGames.Arith.Uniform
 import PriorityGames.Arith.ValueProg
+import PriorityGames.Arith.ValueSlots
 import PriorityGames.Arith.Vars
 import PriorityGames.Arith.Verifier
 import PriorityGames.Arith.VerifierModel

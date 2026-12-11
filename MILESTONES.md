@@ -1,7 +1,7 @@
 # Lean formalization milestones
 
 **Manuscript:** *Closed and contextual certificates in source-visible priority games* (C. Sheridan), [PDF in this repo](Prioritized_Cooperation_Under_Bounded_Proof_Search.pdf)
-**Plan drafted:** 5 December 2026. **Last updated:** 11 December 2026 (M0 to M23 done, except M10b, the computability half of Proposition 15, split off from M10; gates G1, G2 and G3 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
+**Plan drafted:** 5 December 2026. **Last updated:** 11 December 2026 (M0 to M24 done, except M10b, the computability half of Proposition 15, split off from M10; M24b, the link to Foundation's consistency sentence, is optional; gates G1, G2 and G3 reached; Phase 3 statements frozen at M13, Phase 5 statements at M17a).
 
 References use the manuscript's compiled numbering: Definition 1 to Proposition 35, equations (1) to (20), Sections 1 to 11, Appendices A to H.
 
@@ -67,7 +67,8 @@ References use the manuscript's compiled numbering: Definition 1 to Proposition 
 | M22c | Lemma 16 | L | Done | 2026-12-11 | [`lemma16_dC`](PriorityGames/Install/OpponentReturn.lean) proves the frozen positive-branches premise for every recognized template. See [section 5, M22c](#m22c-lemma-16-l). Green CI: [run 48707961196](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48707961196) on commit [`a1794e0`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a1794e0). |
 | M22d | Corollary 20 membership computation | M | Done | 2026-12-11 | `ladderOpaque_pa`, `ladderRange_pa`, and [`ladderExchange_dC`](PriorityGames/Install/LadderExchange.lean) prove the frozen statements. See [section 5, M22d](#m22d-common-first-choice-membership-m). Green CI: [run 48707961196](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48707961196) on commit [`a1794e0`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a1794e0). |
 | M23 | Unconditional theorems | M | Done | 2026-12-11 | Gate G3 reached. [`theorem2_pa`](PriorityGames/Install/Theorems.lean), the concrete companion results, the [benchmark table and designer incentives](PriorityGames/Install/Benchmarks.lean), and the [budget-one outcomes](PriorityGames/Install/BudgetOne.lean). See [section 5, M23](#m23-unconditional-theorems-m--g3). Green CI: [run 48848446379](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48848446379) on commit [`e195095`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/e195095), the clean-up commit after M23. |
-| M24 | Limits of internalization | L | Not started | | Re-sized in M0 (was L), assuming the one-way route of decision 6. Back to L in M19 (owner decision, 2026-12-07): it also proves the converse half of M19 inside an arbitrary model of PA, after M20c (decision 6). Its statements are frozen when it starts (decision 9). |
+| M24 | Limits of internalization | L | Done | 2026-12-11 | The six statements frozen in [`Install/ProtectionStatement.lean`](PriorityGames/Install/ProtectionStatement.lean) are proved. `Prot_D` holds in ℕ ([`protectionTrue`](PriorityGames/Install/ProtectionTrue.lean)). PA proves it at each fixed budget ([`fixedProtection_provable`](PriorityGames/Install/FixedProtection.lean)). On a menu with at least two actions PA proves `Prot_D → Con(S_*)`, and PA proves neither `Con(S_*)` nor `Prot_D` ([`Install/ProtectionConsistency.lean`](PriorityGames/Install/ProtectionConsistency.lean)). PA proves that `Con(S_*)` implies consistency of the payload calculus ([`certPayloadConsistency`](PriorityGames/Install/PayloadConsistency.lean)). The consistency sentence is that of the installed calculus, and the milestone was not split (decision 11). The link to Foundation's consistency sentence is the optional M24b. See [section 5, M24](#m24-limits-of-internalization-l). |
+| M24b | Foundation's consistency sentence | L | Optional | | Split off M24 on 2026-12-11 (decision 11): PA proves that consistency of the installed calculus implies Foundation's `𝗣𝗔.consistent`, by the converse half of M19 inside an arbitrary model of PA. No other milestone depends on it. |
 | M25 | Constructive companions | L | Not started | | Re-sized in M0 (was M–L): HA and both translations must be built. Off the critical path; split before starting. Its statements are frozen when it starts (decision 9). |
 | M26 | Compiler pipeline in Lean | L | Optional | | Phase 6, pending decision 1 |
 | M27a | Compilation invariant | L | Optional | | Phase 6, pending decision 1 |
@@ -673,9 +674,54 @@ The local strict build, headline axiom audit, reference tests, frozen hashes, an
 declaration check passed.
 
 #### M24. Limits of internalization (L)
-- **Covers:** Appendix C: for each fixed budget, PA proves protection (partial satisfaction at bounded depth). PA proves that protection at every budget implies Con(PA). Unprovability of uniform protection.
+- **Covers:** Appendix C: for each fixed budget, PA proves protection (partial satisfaction at bounded depth). PA proves that protection at every budget implies consistency (`Con(S_*)`, decision 11; the plan said Con(PA)). Unprovability of uniform protection.
 - **Notes:** the last step needs the second incompleteness theorem for the payload provability predicate. Either verify the derivability conditions for it or prove it PA-equivalent to Foundation's predicate (decision 6).
-- **Added in M19** (owner decision, 2026-12-07): the converse half of M19 proved inside an arbitrary model of PA, on the arithmetized payload predicate of M20c (M20a before its split). M19 proved it externally (`payload_iff_paThm`), and its route can be reused: completeness for the theory of sentences with derivable translations, and a simulation of Foundation's sequent calculus.
+- **Added in M19** (owner decision, 2026-12-07): the converse half of M19 proved inside an arbitrary model of PA, on the arithmetized payload predicate of M20c (M20a before its split). M19 proved it externally (`payload_iff_paThm`), and its route can be reused: completeness for the theory of sentences with derivable translations, and a simulation of Foundation's sequent calculus. Moved to M24b on 2026-12-11 (decision 11).
+- **Design (2026-12-11, decision 11).** `Con` is the consistency sentence of the installed calculus: no certificate of `⊥` in `S_*` (`certConsistency`), with the payload form `payloadConsistency` as a consequence inside PA. Its unprovability is Lemma 17 at `F := ⊥`, a second incompleteness theorem for the bounded certificate predicate, so neither the derivability conditions for the payload predicate nor Foundation's theorem is needed. The statements are in [`Install/ProtectionStatement.lean`](PriorityGames/Install/ProtectionStatement.lean), frozen on 2026-12-11 after `ProtectionTrue` was proved against them:
+  - `ProtectionTrue`: the sentence `Prot_D` holds in ℕ, for both principal checkers.
+  - `FixedProtection`: for each budget `j`, PA proves `∀t Prot_D(j̄, t)`.
+  - `ProtectionConsistency`: on a menu with at least two actions, PA proves `Prot_D → Con(S_*)`.
+  - `CertPayloadConsistency`: PA proves `Con(S_*) → Con` of the payload calculus.
+  - `CertConsistencyUnprovable` and `ProtectionUnprovable`: PA proves neither `Con(S_*)` nor, on such a menu, `Prot_D`.
+
+**M24 results (2026-12-11).** The six statements are proved and tagged `@[headline]`, in about
+2,700 lines. The frozen file did not change.
+- [`Install/ProtectionTrue.lean`](PriorityGames/Install/ProtectionTrue.lean): `protectionTrue`,
+  from Theorem 2(1) and the return equation (14).
+- [`Install/FixedProtection.lean`](PriorityGames/Install/FixedProtection.lean):
+  `fixedProtection_provable`. The proof works in an arbitrary model of PA, against a partner word
+  of the model that may be nonstandard. The budget is standard, so the ladder scans finitely many
+  standard words ([`RunProg.iterM_ladder_standard`](PriorityGames/Arith/LadderRun.lean)). A
+  decoded end is the print of a standard formula over valued slots and is true in the model
+  ([`Arith/DecodeSound.lean`](PriorityGames/Arith/DecodeSound.lean)), and truth depends only on
+  the code ([`sat_of_code_eq`](PriorityGames/Arith/ValueSlots.lean)). This replaces the
+  manuscript's partial satisfaction predicate: truth is read off a standard formula outside the
+  model, and the model only supplies the values of the terms. The argument is the same for the
+  closed and for the contextual checker.
+- [`Install/ProtectionConsistency.lean`](PriorityGames/Install/ProtectionConsistency.lean):
+  `protectionConsistency`, `certConsistencyUnprovable` and `protectionUnprovable`. In a model with
+  a certificate of `⊥`, the ladder returns its first action against the opaque source `RM:0`,
+  which never returns ([`Arith/LoopModel.lean`](PriorityGames/Arith/LoopModel.lean)), so
+  protection fails at some budget of the model. Unprovability of `Con(S_*)` is Lemma 17 at
+  `F := ⊥` ([`boundedSecond`](PriorityGames/Lob/Consistency.lean)), with soundness of PA in ℕ
+  for the consistency of the installation.
+- [`Install/PayloadConsistency.lean`](PriorityGames/Install/PayloadConsistency.lean):
+  `certPayloadConsistency`. A payload of the model for `⊥` is wrapped into a base node word,
+  which the checker accepts ([`CertProg.accept_base`](PriorityGames/Arith/BaseNodeModel.lean)).
+  The payload program rejects a code that is not a word, so the statement needed no change.
+- Existing files changed: new lemmas in `Arith/ElabProg.lean` (the instructions of the contextual
+  elaborator in a model, and an induction principle over a standard instruction word),
+  `Arith/LadderRun.lean` (the ladder at a standard budget) and `Arith/ValueProg.lean`;
+  `halt_of_count` in `Arith/ReturnFunctional.lean` and five definitions in `Arith/StepProg.lean`
+  are no longer private.
+
+The local strict build, the headline axiom audit (the six theorems use only `propext`,
+`Classical.choice` and `Quot.sound`), the tests, the frozen hashes, the hygiene check and the
+blueprint declaration check passed.
+
+#### M24b. Foundation's consistency sentence (L, optional)
+- **Covers:** PA proves that `certConsistency` implies Foundation's `𝗣𝗔.consistent`. With M24 this restates Appendix C for Foundation's sentence, and Foundation's `consistent_unprovable` gives a second proof of unprovability.
+- **Notes:** the converse half of M19 inside an arbitrary model of PA: a simulation of Foundation's internal Tait calculus by payload proofs, estimated at 3,000 to 6,000 lines in the design review of 2026-12-11. No other milestone depends on it.
 
 #### M25. Constructive companions (M to L)
 - **Covers:** Corollary 28: Π2-conservativity of PA over HA by the negative and A-translations, then recursive selectors of the two traces. The Friedman-and-realizability extractor of Proposition 15 as a second proof.
@@ -792,8 +838,8 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | Appendix B | Translation (15); verifier fixed point (16) | M17b, M20c |
 | Appendix B.2 | Length recursion (17); thresholds `T_h` | M13 |
 | Appendix C | Padded checker counterexample | M16, M20c |
-| Appendix C | Protection provable at each fixed budget | M24 |
-| Appendix C | Protection at every budget implies Con(PA) | M24 |
+| Appendix C | Protection provable at each fixed budget | M24 ([`fixedProtection_provable`](PriorityGames/Install/FixedProtection.lean)) |
+| Appendix C | Protection at every budget implies consistency, and is unprovable | M24, for the consistency sentence of the installed calculus `S_*` ([`protectionConsistency`, `protectionUnprovable`](PriorityGames/Install/ProtectionConsistency.lean)); M24b (optional) for Foundation's sentence |
 | Appendix D | Equations (18), (19), (20) | M3, M5 |
 | Appendix D | Budget-one outcomes | M6, M23 ([`budget_one`](PriorityGames/Install/BudgetOne.lean)) |
 | Appendix F.1 | Category of arithmetic maps | M17b |
@@ -829,11 +875,12 @@ Milestones M27a to M27c replace the original single M27 (Appendix F.2).
 | 3 | Depth of the categorical layer (M12): full Mathlib `CategoryTheory` objects, or plain structures with the same universal properties. | Plain structures first; upgrade only if needed. | Adopted in M6: the frozen statements use plain structures (`Claims/Games.lean`) |
 | 4 | Reuse of existing developments: whether the Duclaux et al. code and Foundation's internal proof predicate can replace parts of M18 to M21. | M0 audit: neither replaces M18 to M21. The Duclaux et al. code has no licence and different pins, and its bounded Löb theorem is specific to the Prisoner's Dilemma: use it as a reference only. Foundation's internal proof predicate is a different calculus and coding with no length accounting: use it as a template. Reuse Foundation's coding-independent toolkit in M17b and M18. | Adopted 2026-12-05 (proposed in M0) |
 | 5 | Scope of M25: soundness-based extraction only, or also the Friedman-and-realizability route and the effective-topos bridge. | Soundness-based extraction is already in M10; treat the rest as optional. | Open |
-| 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. M19 proved the converse externally, and the internal converse moved to M24 (owner decision, 2026-12-07). | Adopted 2026-12-05 (proposed in M0); revised 2026-12-07 (M19) |
+| 6 | Route for M24: derivability conditions for the payload predicate, or PA-provable equivalence with Foundation's predicate. | M0 audit: neither. Prove, in an arbitrary model of PA, that Foundation-provability of ⊥ gives a payload proof of 0=1. Then PA proves that payload consistency implies Foundation's `Con`, and Foundation's `consistent_unprovable` finishes the argument. This avoids D3 for the payload calculus, which is its largest cost. Its core is the converse half of M19 proved internally. M19 proved the converse externally, and the internal converse moved to M24 (owner decision, 2026-12-07). Revised 2026-12-11 with the owner (decision 11): M24 states `Con` for the installed calculus and proves its unprovability from Lemma 17, and the route through Foundation's sentence is the optional M24b. | Adopted 2026-12-05 (proposed in M0); revised 2026-12-07 (M19); revised 2026-12-11 (M24) |
 | 7 | Formula language of the `Lob` package. | Foundation syntax (D5). | Adopted |
 | 8 | Lean module system (`module`, `public import`) for project files. Mathlib and Foundation use it; plain files can import module files. | Plain files for now; revisit if build times or the API surface call for it. Mathlib's files declare themselves for the module system, so `lakefile.toml` sets `allowNonModules = true`; without it Lake warns on every plain file importing Mathlib, and `--wfail` fails. | Adopted in M1 |
 | 9 | Where the Phase 3 statements are frozen. Their hypotheses are PA-internal laws of the certificate calculus, which M13 designs against M18 and M20. | Freeze each statement at the first point where its form is fixed, and before work on its proof starts: the Phase 2 statements at G1, the Phase 3 statements at M13 together with the interface (M6 hands over drafts parametric in `Laws : LobData → Prop`), the Phase 5 statements at M17a. Lemmas 16 and 25 enter through their premise displays. Revised 2026-12-06 with the owner: the laws of Lemma 34's compared calculus are written and frozen in M16, against the proof that uses them (`Claims/Compared.lean`); the other Phase 3 statements were frozen at M13. `Claims/Compared.lean` and the G2 statement `Claims/Main.lean` were frozen on 2026-12-07 with the owner's approval. Revised 2026-12-07 with the owner: M17a freezes the graph-provider laws, (15), the concrete installation and Theorem 2 over PA (`Claims/Phase5.lean`). The statements of M22a, M22d, M24 and M25 depend on the internal syntax of M18 and are frozen when each milestone starts. | Adopted 2026-12-05 (plan revised); revised 2026-12-06; M16 freeze 2026-12-07; revised and M17a freeze 2026-12-07 |
 | 10 | The design of M21 (design review of 2026-12-09, five reports). (a) Split M21? (b) How is a return witnessed? (c) How do `dec` and `rdec` enter programs? (d) How are goal codes built? (e) How do the constants `⌜V⌝`, `gsCode gs` and the menu code enter `R`? (f) What is frozen: the definitions behind the frozen statements, and the new PA results? (g) Which milestone proves Proposition 8 (b) inside PA? (h) Option: move determinism in PA to M24. | (a) Four parts, M21a–M21d, each L, with the contingency M21a2. (b) Design B: a step count `n` with `(step I m x)^[n] .init = .halt a`; `halt` is absorbing, and `returns_iff_iterate` bridges to the list witness of (13). Determinism then follows in about 150 lines. (c) Two new compiler constructors, `Fn.dec` and `Fn.rdec`. (d) The instance machine of M18 with a closed-term filler (`instTP`), not the ℕ-only `finstP`/`fmanyP`, whose model theory does not exist. (e) Formula-level numerals, so that each mode has one closed program; never bake `⌜V⌝`. (f) Add `Statements/Interpreter/*`, `Statements/Guest/*`, `Statements/Surface/*`, `Statements/Bytes.lean`, `Words.lean` and `Menu.lean` to `scripts/frozen.sha256`; state the new PA results as unfrozen `@[headline]` theorems in `Arith`, as `verifier_paThm` and `uniform_paThm` are. (g) M22a, whose cover already includes budget substitution. (h) No recommendation. | Adopted 2026-12-09, on the owner's standing instruction of that night to proceed with the review's recommendations without waiting for answers, unless destructive; not chosen item by item by the owner. (a), (b), (d), (e), (f) and (g) follow the recommendation. (c) departs from it: `dec` and `rdec` are compiler programs (`Arith/DecProg.lean`), identified with the hand-written functions in every model of IΣ₁, so that `Compiler.lean` and the Arith files built on it are unchanged and need no rebuild on the 8 GB machine; the owner may still ask for the constructors. (h) is not taken: determinism stays in M21d. |
+| 11 | The design of M24 (design review of 2026-12-11). (a) Which consistency sentence does `Prot_D → Con` use: that of the installed calculus, or Foundation's `𝗣𝗔.consistent` as decision 6 planned? (b) Split M24, at an estimated 4,500 to 6,000 lines without the Foundation link? (c) When are the statements frozen? | (a) The installed calculus. `certConsistency` says that no certificate of `⊥` exists in `S_*`, and `payloadConsistency` says the same of the payload calculus; PA proves the first implies the second. Unprovability follows from Lemma 17 at `F := ⊥`. The link to Foundation's sentence, with the internal converse of M19, becomes the optional M24b. (b) No split: one milestone, with one commit at the end. (c) The owner approved the statements as drafted in `Install/ProtectionStatement.lean`; the file is frozen once `ProtectionTrue` is proved against it, and returns to the owner only if that proof forces a definition to change. It did not. | Adopted 2026-12-11 with the owner (M24) |
 
 ---
 
@@ -852,6 +899,8 @@ Statement changes and errors found during formalization. Each entry: date, manus
 
 Newest first. One line per change of status, gate, or decision.
 
+- **2026-12-11** M24 done. The six frozen statements of `Install/ProtectionStatement.lean` are proved and tagged `@[headline]`: `protectionTrue`, `fixedProtection_provable`, `protectionConsistency`, `certPayloadConsistency`, `certConsistencyUnprovable` and `protectionUnprovable` (section 5, M24 results). The frozen file did not change. M24b, the link to Foundation's consistency sentence, stays optional.
+- **2026-12-11** M24 started. Decision 11 adopted with the owner: `Con` is the consistency sentence of the installed calculus, the link to Foundation's sentence is the optional M24b (decision 6 revised), and M24 is not split. `protectionTrue` proves the protection sentence in ℕ for both principal checkers ([`Install/ProtectionTrue.lean`](PriorityGames/Install/ProtectionTrue.lean)), and the statements in `Install/ProtectionStatement.lean` are frozen.
 - **2026-12-11** M23 passes CI on commit [`e195095`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/e195095): [run 48848446379](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48848446379). Every step ran, including the build with `--wfail`, the tests and the axiom audit.
 - **2026-12-11** Clean-up before M24. The run on [`35a4018`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/35a4018) stopped at the hygiene step ([run 48805844004](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48805844004)), before the Lean build: `Install/TraceSectionStatement.lean`, an unfrozen statement draft for M25, was in the library folder but not in its root. It moved to `drafts/m25/`, beside the M24 drafts in `drafts/m24/`; no library builds the files under `drafts/`. The committed `Install/BudgetOne.lean` was rebuilt locally with `--wfail`. No frozen statement changed.
 - **2026-12-11** M21a to M22d pass CI on commit [`a1794e0`](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/commit/a1794e0): [run 48707961196](https://github.com/uzum4ke/PrioritizedCooperationUnderBoundedProofSearch/actions/runs/48707961196).

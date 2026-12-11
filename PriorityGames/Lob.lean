@@ -2,6 +2,7 @@ import PriorityGames.Lob.Basic
 import PriorityGames.Lob.BoundedTransform
 import PriorityGames.Lob.Certs
 import PriorityGames.Lob.Closure
+import PriorityGames.Lob.Consistency
 import PriorityGames.Lob.Contextual
 import PriorityGames.Lob.Coordinate
 import PriorityGames.Lob.Division

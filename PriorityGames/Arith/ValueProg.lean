@@ -503,6 +503,67 @@ theorem numcodeM_value : ∀ n : V, IsValueBlock (InstProg.numcodeM n) n := by
     have hB := addBlock hmul h₁
     simpa only [h] using hB
 
+/-! The remaining term symbols (M24). Each block lemma has the shape in which the printer
+`tPrintM` writes the term: the tag, then the argument blocks. -/
+
+/-- The term `0`. -/
+theorem IsValueBlock.zero : IsValueBlock (tagWord 49 : V) 0 := zeroBlock
+
+/-- A successor term. -/
+theorem IsValueBlock.succ {u a : V} (h : IsValueBlock u a) :
+    IsValueBlock (wcat (tagWord 50) u) (a + 1) := succBlock h
+
+/-- A sum. -/
+theorem IsValueBlock.add {u v a b : V} (hu : IsValueBlock u a) (hv : IsValueBlock v b) :
+    IsValueBlock (wcat (tagWord 51) (wcat u v)) (a + b) := by
+  rw [← wcat_assoc (tagWord_isWord _) hu.1 hv.1]
+  exact addBlock hu hv
+
+/-- A product. -/
+theorem IsValueBlock.mul {u v a b : V} (hu : IsValueBlock u a) (hv : IsValueBlock v b) :
+    IsValueBlock (wcat (tagWord 52) (wcat u v)) (a * b) := by
+  rw [← wcat_assoc (tagWord_isWord _) hu.1 hv.1]
+  exact mulBlock hu hv
+
+/-- Word length on a value block. -/
+theorem IsValueBlock.len {u a : V} (h : IsValueBlock u a) :
+    IsValueBlock (wcat (tagWord 55) u) (wlen a) := by
+  let op : Fn 1 := .len (.var 0)
+  simpa [op] using unaryBlock 55 op h (by
+    intro p T w hb
+    simp [valueStepP, byteAt, byteM_eval, hb, op])
+
+/-- Integer quotient on value blocks. -/
+theorem IsValueBlock.quot {u v a b : V} (hu : IsValueBlock u a) (hv : IsValueBlock v b) :
+    IsValueBlock (wcat (tagWord 56) (wcat u v)) (a / b) := by
+  let op : Fn 2 := .div (.var 0) (.var 1)
+  rw [← wcat_assoc (tagWord_isWord _) hu.1 hv.1]
+  simpa [op] using binaryBlock 56 op hu hv (by
+    intro p T w hb
+    simp [valueStepP, byteAt, byteM_eval, hb, op])
+
+/-- Formula self-substitution on a value block. -/
+theorem IsValueBlock.d {u a : V} (h : IsValueBlock u a) :
+    IsValueBlock (wcat (tagWord 57) u) (InstProg.dP.eval ![a]) :=
+  unaryBlock 57 InstProg.dP h (by
+    intro p T w hb
+    simp [valueStepP, byteAt, byteM_eval, hb])
+
+/-- Numeral instantiation on value blocks. -/
+theorem IsValueBlock.inst {u v a b : V} (hu : IsValueBlock u a) (hv : IsValueBlock v b) :
+    IsValueBlock (wcat (tagWord 97) (wcat u v)) (instP.eval ![a, b]) := by
+  rw [← wcat_assoc (tagWord_isWord _) hu.1 hv.1]
+  exact binaryBlock 97 instP hu hv (by
+    intro p T w hb
+    simp [valueStepP, byteAt, byteM_eval, hb])
+
+/-- The budget reader on a value block. -/
+theorem IsValueBlock.beta {u a : V} (h : IsValueBlock u a) :
+    IsValueBlock (wcat (tagWord 98) u) (BetaProg.betaP.eval ![a]) :=
+  unaryBlock 98 BetaProg.betaP h (by
+    intro p T w hb
+    simp [valueStepP, byteAt, byteM_eval, hb])
+
 /-- The ground evaluator from M21b in an arbitrary model. -/
 noncomputable def tevalM (u : V) : V := tevalP.eval ![u]
 

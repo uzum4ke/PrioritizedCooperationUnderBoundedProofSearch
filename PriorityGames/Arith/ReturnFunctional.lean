@@ -19,7 +19,8 @@ section Model
 
 variable {M : Type*} [ORingStructure M] [M↓[ℒₒᵣ] ⊧* 𝗣𝗔]
 
-private theorem halt_of_count (mode : Mode) {ctx n a : M} (h : (trCP mode).eval ![ctx, n, a] = 1) :
+/-- An accepted step count reaches the halt with its action. -/
+theorem halt_of_count (mode : Mode) {ctx n a : M} (h : (trCP mode).eval ![ctx, n, a] = 1) :
     iterM mode n ctx (pair 0 0) = pair 5 a := by
   by_contra hn
   unfold iterM at hn

@@ -714,7 +714,13 @@ $\ell(0) = 1$.
     PriorityGames.Claims.PolynomialTail, PriorityGames.Claims.ComparedThresholds,
     PriorityGames.Claims.DivisionPrinter, PriorityGames.Lob.lemma34,
     PriorityGames.Lob.polynomialTail, PriorityGames.Lob.comparedThresholds,
-    PriorityGames.Lob.divisionPrinter}
+    PriorityGames.Lob.divisionPrinter,
+    PriorityGames.Install.ProtectionTrue, PriorityGames.Install.FixedProtection,
+    PriorityGames.Install.ProtectionConsistency, PriorityGames.Install.CertPayloadConsistency,
+    PriorityGames.Install.CertConsistencyUnprovable, PriorityGames.Install.ProtectionUnprovable,
+    PriorityGames.Install.protectionTrue, PriorityGames.Install.fixedProtection_provable,
+    PriorityGames.Install.protectionConsistency, PriorityGames.Install.certPayloadConsistency,
+    PriorityGames.Install.certConsistencyUnprovable, PriorityGames.Install.protectionUnprovable}
   \leanok
   From the display (8) of Lemma~\ref{lem:positive-branches}, read in the compared calculus $S$,
   one constructs $K$ and an $S$-proof of $\forall k > K\, P(k)$.
@@ -733,6 +739,21 @@ $\ell(0) = 1$.
 \unnumbered{Appendix~C: the literal division proof of $\lfloor \bar n/\bar D \rfloor$ has
   $O((1 + \ell(n))^2)$ bytes, and $h u \ell(k)^t \le k$ for $k \ge 2^M$
   (\texttt{DivisionPrinter}, \texttt{PolynomialTail}, M16).}
+\unnumbered{Appendix~C, the limits of internalization, for either principal checker $D$ of the
+  concrete installation. The protection sentence
+  $\mathrm{Prot}_D = \forall k\, \forall t\, (\mathrm{Src}(t) \to \bigwedge_{h < r}
+  (R_D(S_A(k), t, a_h) \to R_D(t, S_A(k), a_h)))$ holds in $\mathbb{N}$
+  (\texttt{protectionTrue}), and for each fixed budget $j$, $\PA$ proves its instance at
+  $\bar j$ with the partner quantified (\texttt{fixedProtection\_provable}). On a menu
+  with at least two actions $\PA$ proves $\mathrm{Prot}_D \to \mathrm{Con}(\Sstar)$
+  (\texttt{protectionConsistency}), where $\mathrm{Con}(\Sstar)$ says that no closed
+  certificate of $\Sstar$ has the end $\bot$, and $\PA$ proves that $\mathrm{Con}(\Sstar)$
+  implies consistency of the payload calculus of Appendix~B
+  (\texttt{certPayloadConsistency}). $\PA$ proves neither $\mathrm{Con}(\Sstar)$, by
+  Lemma~\ref{lem:half-budget-lifting} at $F = \bot$ (\texttt{certConsistencyUnprovable}), nor,
+  on such a menu, $\mathrm{Prot}_D$ (\texttt{protectionUnprovable}) (M24; proved). The link
+  from $\mathrm{Con}(\Sstar)$ to Foundation's consistency sentence for $\PA$ is the optional
+  M24b.}
 \unnumbered{Appendix~F.4: literal quotation costs $O(m)$ bytes when the slot of the template
   occurs, and no uniform linear rule exists on a dummy slot (\texttt{LiteralExpansion},
   \texttt{DummySlot}, M16).}

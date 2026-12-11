@@ -107,6 +107,20 @@ concrete PA installation. `LadderBounds.lean` handles paired ladders, `Compariso
 verifies the fixed-endpoint translation, and `Benchmarks.lean` and `BudgetOne.lean` prove
 the Section 7 table, the designer incentives, and the two Appendix D outcomes.
 
+M24, the limits of internalization of Appendix C, is also in `Install`.
+`ProtectionStatement.lean` holds the frozen statements: the protection sentence `Prot_D` and
+two consistency sentences for the installed calculus `S_*`. `ProtectionTrue.lean` proves that
+`Prot_D` holds in ℕ. `FixedProtection.lean` proves that PA proves it at each fixed budget, for
+every partner. `ProtectionConsistency.lean` proves that, on a menu with at least two actions,
+PA proves `Prot_D → Con(S_*)`, and that PA proves neither `Con(S_*)` nor `Prot_D`.
+`PayloadConsistency.lean` proves in PA that `Con(S_*)` implies consistency of the payload
+calculus. Here `Con(S_*)` says that no closed certificate of `S_*` has the end `⊥`. Its
+unprovability is Lemma 17 at `⊥` (`Lob/Consistency.lean`). The proofs inside PA work in an
+arbitrary model, on `Arith/ValueSlots.lean` (truth of a printed code with valued slots),
+`Arith/DecodeSound.lean` (a decoded end is true in the model), `Arith/LoopModel.lean` (the
+source `RM:0` never returns) and `Arith/BaseNodeModel.lean` (base nodes with a payload of the
+model).
+
 ## Building
 
 The toolchain, Mathlib and Foundation are pinned together (Lean and Mathlib `v4.36.0`;

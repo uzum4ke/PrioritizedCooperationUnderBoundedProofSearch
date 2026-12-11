@@ -6,7 +6,13 @@ import PriorityGames.Install.Comparison
 import PriorityGames.Install.Concrete
 import PriorityGames.Install.ContextualPremise
 import PriorityGames.Install.ContextualReturn
+import PriorityGames.Install.FixedProtection
 import PriorityGames.Install.LadderBounds
 import PriorityGames.Install.LadderExchange
 import PriorityGames.Install.OpponentReturn
+import PriorityGames.Install.PayloadConsistency
+import PriorityGames.Install.ProtectionConsistency
+import PriorityGames.Install.ProtectionModel
+import PriorityGames.Install.ProtectionStatement
+import PriorityGames.Install.ProtectionTrue
 import PriorityGames.Install.Theorems

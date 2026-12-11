@@ -504,6 +504,262 @@ theorem elabStepP_specialize_names (H : Formula) (hH : Abstract.fNoParam H) (k s
   have hs := instantiateEndP_model H hH k (InstProg.nameM_block s).1
   simpa [elabStepP, NameProg.nameM] using And.intro ht hs
 
+/-! ### Every standard instruction on an arbitrary end (M24)
+
+The lemmas above follow an accepted instruction. Appendix C needs the converse reading: a
+standard instruction on any end returns `0` or the code of the new end, and the tests it makes
+are the ones stated here. -/
+
+private theorem tagP_zero_model (f : V) : (tagP 0).eval ![f] = byteM f 0 := by
+  change byteM f (↑(0 : ℕ) : V) = _
+  rw [Nat.cast_zero]
+
+private theorem tagP_one_model (f : V) : (tagP 1).eval ![f] = byteM f 1 := by
+  change byteM f (↑(1 : ℕ) : V) = _
+  rw [Nat.cast_one]
+
+private theorem instantiateEndP_all {body : V} (hB : IsWord body) (c : V) :
+    instantiateEndP.eval ![wcat (wordnum [54] : V) body, c] =
+      GoalProg.instTP.eval ![body, c] + 1 := by
+  let all := (wordnum [54] : V)
+  have hA := (isWord_cast (V := V) [54]).1
+  have hlen : wlen all = 1 := by simpa using (isWord_cast (V := V) [54]).2
+  have htag : (tagP 0).eval ![wcat all body] = (54 : V) := by
+    change byteM (wcat all body) (↑(0 : ℕ) : V) = _
+    rw [Nat.cast_zero, TrialC.byteM_wcat_left hA hB (by rw [hlen]; exact one_pos)]
+    exact TrialC.byteM_cast (V := V) [54] (i := 0) (by decide)
+  have hs : (dropFn (.var 0) 1 : Fn 2).eval ![wcat all body, c] = body := by
+    simp only [dropFn, dropWordP, Fn.eval_call₃, Fn.eval_var, Fn.eval_num, Nat.cast_one,
+      Fn.eval_len, Matrix.cons_val_zero]
+    rw [← hlen]
+    exact TextModel.dropWordP_join hA hB
+  change instantiateEndP.eval ![wcat all body, c] = _
+  simp [instantiateEndP, htag, hs]
+
+private theorem instantiateEndP_other {f : V} (h : byteM f 0 ≠ 54) (c : V) :
+    instantiateEndP.eval ![f, c] = 0 := by
+  have ht : (tagP 0).eval ![f] ≠ (54 : V) := by rw [tagP_zero_model]; exact h
+  simp [instantiateEndP, ht]
+
+/-- The three specialization instructions on a universal end instantiate its body: with the name
+of the source, with the name of the partner, and with the numeral of the source's budget. -/
+theorem elabStepP_specialize_all (s t : V) {body : V} (hB : IsWord body) :
+    elabStepP.eval ![pair s t, 115, wcat (wordnum [54] : V) body] =
+        GoalProg.instTP.eval ![body, NameProg.nameM s] + 1 ∧
+      elabStepP.eval ![pair s t, 97, wcat (wordnum [54] : V) body] =
+        GoalProg.instTP.eval ![body, NameProg.nameM t] + 1 ∧
+      elabStepP.eval ![pair s t, 98, wcat (wordnum [54] : V) body] =
+        GoalProg.instTP.eval ![body, numcodeM (BetaProg.betaP.eval ![s])] + 1 := by
+  have h1 := instantiateEndP_all hB (NameProg.nameM s)
+  have h2 := instantiateEndP_all hB (NameProg.nameM t)
+  have h3 := instantiateEndP_all hB (numcodeM (BetaProg.betaP.eval ![s]))
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [elabStepP, NameProg.nameM] using h1
+  · simpa [elabStepP, NameProg.nameM] using h2
+  · simpa [elabStepP, numcodeM] using h3
+
+/-- A specialization instruction fails on an end that is not universal. -/
+theorem elabStepP_specialize_other (frame : V) {f : V} (h : byteM f 0 ≠ 54) :
+    elabStepP.eval ![frame, 115, f] = 0 ∧ elabStepP.eval ![frame, 97, f] = 0 ∧
+      elabStepP.eval ![frame, 98, f] = 0 := by
+  have h0 (c : V) : instantiateEndP.eval ![f, c] = 0 := instantiateEndP_other h c
+  refine ⟨?_, ?_, ?_⟩ <;> simp [elabStepP, h0]
+
+private theorem comparison_facts (j : UInt8) {A B R : V}
+    (hA : ReadBlock 0 A) (hB : ReadBlock 0 B) (hR : IsWord R) :
+    (subExprP 0).eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R)), 2] =
+        pair (2 + wlen A) A + 1 ∧
+      (subExprP 0).eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R)), 2 + wlen A] =
+        pair (2 + wlen A + wlen B) B + 1 ∧
+      sliceP.eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R)), 2 + wlen A + wlen B,
+        wlen (wcat (wordnum [51, j] : V) (wcat A (wcat B R)))] = R ∧
+      (tagP 0).eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R))] = 51 ∧
+      (tagP 1).eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R))] = (j.toNat : V) := by
+  let tag := (wordnum [51, j] : V)
+  let w := wcat tag (wcat A (wcat B R))
+  have hTag := (isWord_cast (V := V) [51, j]).1
+  have hTagLen : wlen tag = 2 := by simpa [tag] using (isWord_cast (V := V) [51, j]).2
+  have hBR := isWord_wcat hB.1 hR
+  have hABR := isWord_wcat hA.1 hBR
+  have hAt : HasAt w (wcat A (wcat B R)) 2 := by
+    rw [← hTagLen]
+    exact hasAt_wcat_right hTag hABR
+  have hReadA : (subExprP 0).eval ![w, 2] = pair (2 + wlen A) A + 1 :=
+    subExprP_readBlock 0 (by simpa only [Nat.cast_zero] using hA)
+      (hAt.of_wcat_left hA.1 hBR)
+  have hReadB : (subExprP 0).eval ![w, 2 + wlen A] = pair (2 + wlen A + wlen B) B + 1 :=
+    subExprP_readBlock 0 (by simpa only [Nat.cast_zero] using hB)
+      ((hAt.of_wcat_right hA.1 hBR).of_wcat_left hB.1 hR)
+  have hReadR := (hAt.of_wcat_right hA.1 hBR).of_wcat_right hB.1 hR
+  have hlen : wlen w = 2 + wlen A + wlen B + wlen R := by
+    rw [show w = wcat tag (wcat A (wcat B R)) from rfl, wlen_wcat hTag hABR,
+      wlen_wcat hA.1 hBR, wlen_wcat hB.1 hR, hTagLen]
+    ring
+  have hdrop : sliceP.eval ![w, 2 + wlen A + wlen B, wlen w] = R := by
+    rw [hlen]
+    exact WireProg.sliceM_hasAt hR hReadR
+  have hb0 : (tagP 0).eval ![w] = 51 := by
+    change byteM w (↑(0 : ℕ) : V) = _
+    rw [Nat.cast_zero, byteM_wcat_left hTag hABR (by rw [hTagLen]; norm_num)]
+    exact byteM_cast (V := V) [51, j] (i := 0) (by simp)
+  have hb1 : (tagP 1).eval ![w] = (j.toNat : V) := by
+    change byteM w (↑(1 : ℕ) : V) = _
+    rw [byteM_wcat_left hTag hABR (by rw [hTagLen]; norm_num),
+      byteM_cast (V := V) [51, j] (i := 1) (by simp)]
+    rfl
+  exact ⟨hReadA, hReadB, hdrop, hb0, hb1⟩
+
+private theorem comparisonEndP_model (j : UInt8) {A B R : V}
+    (hA : ReadBlock 0 A) (hB : ReadBlock 0 B) (hR : IsWord R) :
+    comparisonEndP.eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R))] =
+      if (j.toNat : V) = 48 then
+        (if ValueProg.tevalM A = ValueProg.tevalM B then R + 1 else 0)
+      else if (j.toNat : V) = 49 then
+        (if ValueProg.tevalM A < ValueProg.tevalM B then R + 1 else 0)
+      else 0 := by
+  obtain ⟨hReadA, hReadB, hdrop, -, hb1⟩ := comparison_facts j hA hB hR
+  have hx : ValueProg.tevalP.eval ![A] = ValueProg.tevalM A := rfl
+  have hy : ValueProg.tevalP.eval ![B] = ValueProg.tevalM B := rfl
+  simp only [comparisonEndP, eval_ifEq, eval_ifEq₂, InstProg.eval_ltP, Fn.eval_ite,
+    Fn.eval_call₂, Fn.eval_call₁, Fn.eval_var, Fn.eval_add, Fn.eval_sub, Fn.eval_one,
+    Fn.eval_zero, Fn.eval_num, Nat.cast_ofNat, Fn.eval_fst, Fn.eval_snd, Matrix.cons_val_zero,
+    hReadA, hReadB, hb1, add_tsub_cancel_right, pi₁_pair, pi₂_pair, hx, hy, dropWordP,
+    Fn.eval_call₃, Fn.eval_len, hdrop]
+  by_cases h : ValueProg.tevalM A < ValueProg.tevalM B <;> simp [h]
+
+private theorem elabStepP_discharge_eval (frame f : V) :
+    elabStepP.eval ![frame, 100, f] = dischargeP.eval ![f] := by
+  norm_num [elabStepP]
+
+private theorem elabStepP_project_eval (frame f : V) :
+    elabStepP.eval ![frame, 112, f] = projectEndP.eval ![f] := by
+  norm_num [elabStepP]
+
+/-- **The discharge instruction** on an implication whose antecedent is an atom of two readable
+terms (tag `j`: `48` equality, `49` order): the consequent is returned when the ground
+evaluator finds the atom true, and the instruction fails otherwise. -/
+theorem elabStepP_discharge (frame : V) (j : UInt8) {A B R : V}
+    (hA : ReadBlock 0 A) (hB : ReadBlock 0 B) (hR : IsWord R) :
+    elabStepP.eval ![frame, 100, wcat (wordnum [51, j] : V) (wcat A (wcat B R))] =
+      if (j.toNat : V) = 48 then
+        (if ValueProg.tevalM A = ValueProg.tevalM B then R + 1 else 0)
+      else if (j.toNat : V) = 49 then
+        (if ValueProg.tevalM A < ValueProg.tevalM B then R + 1 else 0)
+      else 0 := by
+  obtain ⟨-, -, -, hb0, -⟩ := comparison_facts j hA hB hR
+  have hd : dischargeP.eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R))] =
+      comparisonEndP.eval ![wcat (wordnum [51, j] : V) (wcat A (wcat B R))] := by
+    simp [dischargeP, hb0]
+  rw [elabStepP_discharge_eval, hd]
+  exact comparisonEndP_model j hA hB hR
+
+/-- The discharge instruction fails on an end that is not an implication, and on an implication
+whose antecedent is not an atom. -/
+theorem elabStepP_discharge_other (frame : V) {f : V}
+    (h : byteM f 0 ≠ 51 ∨ (byteM f 1 ≠ 48 ∧ byteM f 1 ≠ 49)) :
+    elabStepP.eval ![frame, 100, f] = 0 := by
+  rw [elabStepP_discharge_eval]
+  by_cases h0 : (tagP 0).eval ![f] = (51 : V)
+  · rcases h with h | ⟨h1, h2⟩
+    · rw [tagP_zero_model] at h0
+      exact absurd h0 h
+    · have h1' : (tagP 1).eval ![f] ≠ (48 : V) := by rw [tagP_one_model]; exact h1
+      have h2' : (tagP 1).eval ![f] ≠ (49 : V) := by rw [tagP_one_model]; exact h2
+      simp only [dischargeP, comparisonEndP, eval_ifEq, Fn.eval_call₁, Fn.eval_var,
+        Matrix.cons_val_zero, Nat.cast_ofNat, h0, h1', h2', ↓reduceIte, Fn.eval_zero]
+  · simp [dischargeP, h0]
+
+/-- The projection instruction fails on an end that is not a conjunction. -/
+theorem elabStepP_project_other (frame : V) {f : V} (h : byteM f 0 ≠ 52) :
+    elabStepP.eval ![frame, 112, f] = 0 := by
+  have ht : (tagP 0).eval ![f] ≠ (52 : V) := by rw [tagP_zero_model]; exact h
+  rw [elabStepP_project_eval]
+  simp [projectEndP, ht]
+
+/-- A byte that is not one of the five instructions fails. -/
+theorem elabStepP_no_instruction (frame f : V) {i : ℕ} (h1 : i ≠ 115) (h2 : i ≠ 97)
+    (h3 : i ≠ 98) (h4 : i ≠ 100) (h5 : i ≠ 112) : elabStepP.eval ![frame, (i : V), f] = 0 := by
+  have e1 : (i : V) ≠ 115 := by exact_mod_cast h1
+  have e2 : (i : V) ≠ 97 := by exact_mod_cast h2
+  have e3 : (i : V) ≠ 98 := by exact_mod_cast h3
+  have e4 : (i : V) ≠ 100 := by exact_mod_cast h4
+  have e5 : (i : V) ≠ 112 := by exact_mod_cast h5
+  simp [elabStepP, e1, e2, e3, e4, e5]
+
+/-- A failed end stays failed. -/
+private theorem elabFoldStepP_zero (frame i : V) :
+    elabFoldStepP.eval ![pair frame 0, i] = pair frame 0 := by
+  simp [elabFoldStepP]
+
+/-- A standard word without the delimiter has no contextual end. -/
+theorem elaborateP_no_delimiter (w : Bytes) (hw : (64 : UInt8) ∉ w) (check frame : V) :
+    elaborateP.eval ![(wordnum w : V), check, frame] = 0 := by
+  have hsep : sep w 0 64 = w.length := by
+    have ht : ∀ l : Bytes, (64 : UInt8) ∉ l → l.takeWhile (· != (64 : UInt8)) = l := by
+      intro l
+      induction l with
+      | nil => exact fun _ => rfl
+      | cons a l ih =>
+        intro h
+        have ha : a ≠ 64 := fun e => h (by simp [e])
+        have hl : (64 : UInt8) ∉ l := fun e => h (List.mem_cons_of_mem _ e)
+        simp [ha, ih hl]
+    unfold sep
+    rw [List.drop_zero, ht w hw]
+    split_ifs <;> omega
+  have hs : sepP.eval ![(wordnum w : V), (0 : V), 64] = (w.length : V) := by
+    have h := InstProg.eval_cast (V := V) sepP ![wordnum w, 0, 64]
+    have hv : (fun i => ((![wordnum w, 0, 64] i : ℕ) : V)) =
+        ![(wordnum w : V), ((0 : ℕ) : V), ((64 : ℕ) : V)] := by
+      funext i
+      refine Fin.cases rfl
+        (fun j => Fin.cases rfl (fun k => Fin.cases rfl (fun l => l.elim0) k) j) i
+    have h2 : sepP.eval ![wordnum w, 0, 64] = sep w 0 64 := sepP_nat w 0 64
+    rw [hv, h2, hsep] at h
+    simpa using h.symm
+  have hl : wlen (wordnum w : V) = (w.length : V) := (isWord_cast w).2
+  simp [elaborateP, hs, hl]
+
+/-- **Invariants of the contextual decoder on standard words.** A property of decoder results
+(`0`, or an end code plus one) that holds of `0` and of every closed result, and that every
+standard instruction preserves, holds of the contextual result of every standard word. The
+frame and the checker data are arbitrary elements of the model. -/
+theorem elaborateP_standard_induction (P : V → Prop) (check frame : V) (h0 : P 0)
+    (hclosed : ∀ rest : Bytes, P ((closedP false).eval ![(wordnum rest : V), check]))
+    (hstep : ∀ (i : UInt8) (f : V), P (f + 1) →
+      P (elabStepP.eval ![frame, (i.toNat : V), f])) (w : Bytes) :
+    P (elaborateP.eval ![(wordnum w : V), check, frame]) := by
+  by_cases hw : (64 : UInt8) ∈ w
+  · obtain ⟨ops, rest, rfl, hp⟩ := List.eq_append_cons_of_mem hw
+    have he : (wordnum (ops ++ 64 :: rest) : V) = contextualWord ops (wordnum rest : V) := by
+      rw [contextualWord, TrialC.wcat_cast]
+      simp
+    rw [he, elaborateP_contextualWord ops hp (isWord_cast rest).1 check frame]
+    have hfold : ∀ u : Bytes, ∃ st : V,
+        u.foldr (fun b acc => elabFoldStepP.eval ![acc, (b.toNat : V)])
+          (pair frame ((closedP false).eval ![(wordnum rest : V), check])) = pair frame st ∧
+          P st := by
+      intro u
+      induction u with
+      | nil => exact ⟨_, rfl, hclosed rest⟩
+      | cons b u ih =>
+        obtain ⟨st, hst, hP⟩ := ih
+        rw [List.foldr_cons, hst]
+        by_cases hz : st = 0
+        · exact ⟨0, by rw [hz, elabFoldStepP_zero], h0⟩
+        · have hst' : st = (st - 1) + 1 :=
+            (tsub_add_cancel_of_le (pos_iff_one_le.mp (pos_iff_ne_zero.mpr hz))).symm
+          refine ⟨elabStepP.eval ![frame, (b.toNat : V), st - 1], ?_, hstep b (st - 1) ?_⟩
+          · conv_lhs => rw [hst']
+            exact elabFoldStepP_enabled frame (st - 1) (b.toNat : V)
+          · rw [← hst']
+            exact hP
+    obtain ⟨st, hst, hP⟩ := hfold ops
+    rw [hst, pi₂_pair]
+    exact hP
+  · rw [elaborateP_no_delimiter w hw]
+    exact h0
+
 end Model
 
 end PriorityGames.Arith.ElabProg
